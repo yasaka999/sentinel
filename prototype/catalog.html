@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瞭望塔 Sentinel · 监控项目录</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="shared.js"></script>
+</head>
+<body class="bg-[#060b18] text-slate-300 min-h-screen relative overflow-x-hidden">
+<div class="ambient bg-cyan-500" style="top:-180px;right:-120px"></div>
+<div class="ambient bg-indigo-600" style="bottom:-200px;left:-80px"></div>
+<div class="ml-[212px] min-h-screen relative z-10 main-content"></div>
+<script>
+initLayout('catalog', `<i class="fa-solid fa-list-tree text-cyan-400"></i><span class="text-slate-500">盘点</span><i class="fa-solid fa-angle-right text-slate-600 text-[10px]"></i><span class="text-slate-200">监控项目录</span>`);
+</script>
+
+<main class="px-7 py-6 space-y-5 relative z-10">
+  <div class="flex items-end justify-between rise">
+    <div>
+      <h1 class="text-slate-100 text-[22px] font-semibold tracking-tight">监控项目录</h1>
+      <p class="text-slate-500 text-[13px] mt-1">按站点浏览全部 host / item / trigger 清单 · 来自最新监控项快照</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <select class="bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-400 focus:outline-none focus:border-cyan-500/50"><option>全部站点</option><option>上海机房</option><option>北京机房</option><option>广州机房</option><option>成都机房</option></select>
+      <button class="px-3.5 py-2 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 text-[13px] transition flex items-center gap-2"><i class="fa-solid fa-download text-[11px]"></i>导出 CSV</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-12 gap-5">
+    <!-- 左：Host 树 -->
+    <div class="col-span-4 space-y-4">
+      <div class="card rounded-2xl p-5 rise">
+        <div class="relative mb-4">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 text-[11px]"></i>
+          <input type="text" placeholder="搜索主机…" class="w-full bg-slate-900/60 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-[12px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 transition">
+        </div>
+        <div class="text-[11px] text-slate-500 mb-2 flex items-center justify-between"><span>主机分组</span><span class="num">4 组 · 38 台</span></div>
+        <div class="space-y-1" id="hostTree"></div>
+      </div>
+    </div>
+
+    <!-- 右：选中主机的 Item/Trigger 明细 -->
+    <div class="col-span-8 space-y-4">
+      <div class="card rounded-2xl p-5 rise" style="animation-delay:.05s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center"><i class="fa-solid fa-server text-cyan-400 text-[15px]"></i></div>
+            <div>
+              <h2 class="text-slate-100 font-semibold text-[15px]">db-master-01</h2>
+              <p class="text-slate-500 text-[11px]">上海机房 · 数据库组 · CentOS 7.9 · 32C/128GB</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="px-2 py-1 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">env:prod</span>
+            <span class="px-2 py-1 rounded bg-violet-500/10 text-violet-300 border border-violet-500/20">role:master</span>
+            <span class="px-2 py-1 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Monitored</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-3 mb-4">
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60"><div class="text-[11px] text-slate-500 mb-1">监控项总数</div><div class="num text-[18px] font-bold text-slate-100">86</div></div>
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60"><div class="text-[11px] text-slate-500 mb-1">触发器数</div><div class="num text-[18px] font-bold text-slate-100">34</div></div>
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60"><div class="text-[11px] text-slate-500 mb-1">应用集</div><div class="num text-[18px] font-bold text-slate-100">7</div></div>
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60"><div class="text-[11px] text-slate-500 mb-1">快照时间</div><div class="num text-[13px] font-bold text-slate-200">07-25 09:00</div></div>
+        </div>
+      </div>
+
+      <!-- 应用集 tabs -->
+      <div class="card rounded-2xl overflow-hidden rise" style="animation-delay:.1s">
+        <div class="flex items-center gap-1 px-4 py-3 border-b border-slate-800/60 overflow-x-auto scrollbar-hide">
+          <button class="px-3 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 text-[12px] font-medium whitespace-nowrap">CPU 性能 (12)</button>
+          <button class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-300 text-[12px] whitespace-nowrap transition">内存 (8)</button>
+          <button class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-300 text-[12px] whitespace-nowrap transition">磁盘 (15)</button>
+          <button class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-300 text-[12px] whitespace-nowrap transition">网络 (10)</button>
+          <button class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-300 text-[12px] whitespace-nowrap transition">MySQL (18)</button>
+          <button class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-300 text-[12px] whitespace-nowrap transition">系统 (12)</button>
+          <button class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-300 text-[12px] whitespace-nowrap transition">进程 (11)</button>
+        </div>
+        <table class="w-full text-[12px]">
+          <thead><tr class="text-[10px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60"><th class="px-5 py-3 text-left">Item Key</th><th class="px-5 py-3 text-left">名称</th><th class="px-5 py-3 text-left">类型</th><th class="px-5 py-3 text-left">单位</th><th class="px-5 py-3 text-left">上次值</th><th class="px-5 py-3 text-left">关联触发器</th><th class="px-5 py-3 text-left">阈值</th><th class="px-5 py-3 text-left">基线比对</th></tr></thead>
+          <tbody id="itemTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// Host Tree
+const hosts=[
+  {group:'数据库组',expand:true,count:8,children:[
+    {name:'db-master-01',active:true,items:86,triggers:34},
+    {name:'db-slave-01',items:82,triggers:30},
+    {name:'db-slave-02',items:82,triggers:30},
+    {name:'redis-01',items:45,triggers:18},
+  ]},
+  {group:'应用服务组',expand:false,count:14,children:[]},
+  {group:'网络设备组',expand:false,count:6,children:[]},
+  {group:'存储组',expand:false,count:10,children:[]},
+];
+let thtml='';
+hosts.forEach(g=>{
+  thtml+=`<div><div class="flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-slate-800/40 cursor-pointer transition text-slate-300"><i class="fa-solid fa-caret-${g.expand?'down':'right'} text-slate-600 text-[10px] w-3"></i><i class="fa-solid fa-folder text-amber-400/60 text-[12px]"></i><span class="text-[13px] font-medium flex-1">${g.group}</span><span class="text-[10px] text-slate-600 num">${g.count}</span></div>`;
+  if(g.expand){
+    thtml+='<div class="ml-5 space-y-0.5">';
+    g.children.forEach(c=>{
+      thtml+=`<div class="flex items-center gap-2 px-2 py-1.5 rounded-lg ${c.active?'bg-cyan-500/10 text-cyan-300':'hover:bg-slate-800/40 text-slate-400 cursor-pointer transition'}"><i class="fa-solid fa-square-minus text-slate-600 text-[10px] w-3"></i><i class="fa-solid fa-server text-[11px] ${c.active?'text-cyan-400':'text-slate-600'}"></i><span class="text-[12px] flex-1 ${c.active?'font-medium':''}">${c.name}</span><span class="text-[9px] text-slate-600 num">${c.triggers} trig</span></div>`;
+    });
+    thtml+='</div>';
+  }
+  thtml+='</div>';
+});
+document.getElementById('hostTree').innerHTML=thtml;
+
+// Item Table
+const items=[
+  {key:'system.cpu.util[all,idle]',name:'CPU idle 时间占比',type:'计算',unit:'%',value:'2.8%',trigger:'-',thresh:'-',match:null},
+  {key:'system.cpu.util[all,user]',name:'CPU 用户态使用率',type:'计算',unit:'%',value:'82.3%',trigger:'CPU > 90% 5m',thresh:'> 90%',match:true},
+  {key:'system.cpu.load[all,avg1]',name:'CPU 1 分钟负载',type:'Zabbix Agent',unit:'',value:'28.4',trigger:'Load > 20',thresh:'> 20',match:true},
+  {key:'system.cpu.switches',name:'上下文切换次数',type:'Zabbix Agent',unit:'cps',value:'12,304',trigger:'-',thresh:'-',match:null},
+  {key:'system.cpu.intr',name:'中断次数',type:'Zabbix Agent',unit:'ips',value:'8,512',trigger:'-',thresh:'-',match:null},
+  {key:'custom.cpu.iowait',name:'CPU iowait 百分比',type:'自定义脚本',unit:'%',value:'15.2%',trigger:'iowait > 20%',thresh:'> 20%',match:true},
+  {key:'system.cpu.steal',name:'CPU steal 时间',type:'Zabbix Agent',unit:'%',value:'0.1%',trigger:'steal > 5%',thresh:'> 5%',match:true},
+  {key:'perf_counter[\Processor(_Total)\% Processor Time]',name:'处理器总时间百分比',type:'Zabbix Agent',unit:'%',value:'97.2%',trigger:'-',thresh:'-',match:null},
+];
+const ihTML=items.map(it=>{
+  let mc='<span class="text-slate-600">-</span>';
+  if(it.match!==null)mc=it.match?'<span class="text-emerald-300 text-[10px]"><i class="fa-solid fa-check text-[9px]"></i> 符合</span>':'<span class="text-rose-300 text-[10px]"><i class="fa-solid fa-xmark text-[9px]"></i> 偏差</span>';
+  return `<tr class="border-b border-slate-800/40 hover:bg-slate-800/20 transition">
+    <td class="px-5 py-3"><code class="text-cyan-300 text-[11px] num">${it.key}</code></td>
+    <td class="px-5 py-3 text-slate-300">${it.name}</td>
+    <td class="px-5 py-3"><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${it.type}</span></td>
+    <td class="px-5 py-3 num text-slate-500">${it.unit||'<span class="text-slate-700">—</span>'}</td>
+    <td class="px-5 py-3 num text-slate-300 font-medium">${it.value}</td>
+    <td class="px-5 py-3 text-slate-400">${it.trigger==='-'?'<span class="text-slate-700">—</span>':it.trigger}</td>
+    <td class="px-5 py-3 num text-slate-400">${it.thresh==='-'?'<span class="text-slate-700">—</span>':it.thresh}</td>
+    <td class="px-5 py-3">${mc}</td>
+  </tr>`;
+}).join('');
+document.getElementById('itemTable').innerHTML=ihTML;
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瞭望塔 Sentinel · 告警列表</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="shared.js"></script>
+</head>
+<body class="bg-[#060b18] text-slate-300 min-h-screen relative overflow-x-hidden">
+<div class="ambient bg-cyan-500" style="top:-180px;right:-120px"></div>
+<div class="ambient bg-indigo-600" style="bottom:-200px;left:-80px"></div>
+<div class="ml-[212px] min-h-screen relative z-10 main-content"></div>
+<script>
+initLayout('alerts', `<i class="fa-solid fa-bell text-cyan-400"></i><span class="text-slate-500">监控</span><i class="fa-solid fa-angle-right text-slate-600 text-[10px]"></i><span class="text-slate-200">告警列表</span>`);
+</script>
+
+<main class="px-7 py-6 space-y-5 relative z-10">
+  <!-- 筛选栏 -->
+  <div class="card rounded-2xl p-5 rise">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-slate-100 text-[20px] font-semibold tracking-tight">告警列表</h1>
+        <p class="text-slate-500 text-[12px] mt-0.5">共 <span class="text-slate-300 num">17</span> 条活跃告警 · <span class="text-rose-300 num">2</span> 灾难 · <span class="text-orange-300 num">5</span> 严重 · <span class="text-yellow-300 num">10</span> 警告</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="px-3 py-2 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 text-[12px] transition flex items-center gap-2"><i class="fa-solid fa-download text-[11px]"></i>导出</button>
+        <button class="px-3.5 py-2 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[12px] font-medium transition flex items-center gap-2"><i class="fa-solid fa-check text-[11px]"></i>批量确认</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-6 gap-3">
+      <div>
+        <label class="text-[11px] text-slate-500 mb-1.5 block">站点</label>
+        <select class="w-full bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 focus:outline-none focus:border-cyan-500/50 transition"><option>全部站点</option><option>上海机房</option><option>北京机房</option><option>广州机房</option><option>成都机房</option></select>
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-500 mb-1.5 block">严重程度</label>
+        <select class="w-full bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 focus:outline-none focus:border-cyan-500/50 transition"><option>全部</option><option>灾难</option><option>严重</option><option>警告</option><option>提醒</option></select>
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-500 mb-1.5 block">状态</label>
+        <select class="w-full bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 focus:outline-none focus:border-cyan-500/50 transition"><option>活跃告警</option><option>已确认</option><option>已恢复</option><option>全部</option></select>
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-500 mb-1.5 block">主机分组</label>
+        <select class="w-full bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 focus:outline-none focus:border-cyan-500/50 transition"><option>全部分组</option><option>数据库组</option><option>应用服务组</option><option>网络设备组</option><option>存储组</option></select>
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-500 mb-1.5 block">时间范围</label>
+        <select class="w-full bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 focus:outline-none focus:border-cyan-500/50 transition"><option>最近 24 小时</option><option>最近 1 小时</option><option>最近 7 天</option><option>自定义</option></select>
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-500 mb-1.5 block">关键字</label>
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 text-[11px]"></i>
+          <input type="text" placeholder="主机/触发器…" class="w-full bg-slate-900/60 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-[12px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 transition">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 告警表格 -->
+  <div class="card rounded-2xl overflow-hidden rise" style="animation-delay:.05s">
+    <table class="w-full text-[13px]">
+      <thead>
+        <tr class="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+          <th class="px-4 py-3 text-left w-10"><input type="checkbox" class="accent-cyan-500"></th>
+          <th class="px-4 py-3 text-left">严重度</th>
+          <th class="px-4 py-3 text-left">站点</th>
+          <th class="px-4 py-3 text-left">主机</th>
+          <th class="px-4 py-3 text-left">触发器</th>
+          <th class="px-4 py-3 text-left">持续</th>
+          <th class="px-4 py-3 text-left">事件时间</th>
+          <th class="px-4 py-3 text-left">入库时间</th>
+          <th class="px-4 py-3 text-left">状态</th>
+          <th class="px-4 py-3 text-center w-20">操作</th>
+        </tr>
+      </thead>
+      <tbody id="alertTable"></tbody>
+    </table>
+    <div class="flex items-center justify-between px-5 py-3 border-t border-slate-800/60 text-[12px] text-slate-500">
+      <span>显示 1-17 条，共 17 条</span>
+      <div class="flex items-center gap-1">
+        <button class="px-2.5 py-1 rounded text-slate-600 cursor-not-allowed"><i class="fa-solid fa-angle-left text-[10px]"></i></button>
+        <button class="px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 num">1</button>
+        <button class="px-2.5 py-1 rounded text-slate-600 cursor-not-allowed"><i class="fa-solid fa-angle-right text-[10px]"></i></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const alerts=[
+  {sev:'disaster',sevLabel:'灾难',site:'北京机房',siteLevel:'P0',host:'db-master-01',hostGroup:'数据库组',trigger:'MySQL is down',duration:'3m',eventTime:'10:00:30',recvTime:'10:00:42',status:'problem'},
+  {sev:'disaster',sevLabel:'灾难',site:'北京机房',siteLevel:'P0',host:'storage-01',hostGroup:'存储组',trigger:'/data 磁盘空间 < 5%',duration:'12m',eventTime:'09:51:15',recvTime:'09:51:28',status:'problem'},
+  {sev:'high',sevLabel:'严重',site:'成都机房',siteLevel:'P1',host:'web-04',hostGroup:'应用服务组',trigger:'CPU 使用率 > 95% 持续 5m',duration:'8m',eventTime:'09:55:42',recvTime:'09:55:55',status:'problem'},
+  {sev:'high',sevLabel:'严重',site:'上海机房',siteLevel:'P0',host:'storage-02',hostGroup:'存储组',trigger:'磁盘空间不足 /data 92%',duration:'15m',eventTime:'09:48:20',recvTime:'09:48:33',status:'problem'},
+  {sev:'high',sevLabel:'严重',site:'北京机房',siteLevel:'P0',host:'app-03',hostGroup:'应用服务组',trigger:'HTTP 服务无响应',duration:'6m',eventTime:'09:57:10',recvTime:'09:57:22',status:'problem'},
+  {sev:'high',sevLabel:'严重',site:'成都机房',siteLevel:'P1',host:'redis-01',hostGroup:'数据库组',trigger:'Redis 内存使用率 > 90%',duration:'22m',eventTime:'09:41:05',recvTime:'09:41:18',status:'ack'},
+  {sev:'avg',sevLabel:'警告',site:'北京机房',siteLevel:'P0',host:'app-07',hostGroup:'应用服务组',trigger:'内存使用率偏高 Available < 500MB',duration:'8m',eventTime:'09:55:30',recvTime:'09:55:42',status:'problem'},
+  {sev:'avg',sevLabel:'警告',site:'成都机房',siteLevel:'P1',host:'redis-01',hostGroup:'数据库组',trigger:'慢查询激增 142/s',duration:'12m',eventTime:'09:51:18',recvTime:'09:51:30',status:'problem'},
+  {sev:'avg',sevLabel:'警告',site:'上海机房',siteLevel:'P0',host:'nginx-01',hostGroup:'应用服务组',trigger:'并发连接数 > 8000',duration:'20m',eventTime:'09:43:22',recvTime:'09:43:35',status:'problem'},
+  {sev:'avg',sevLabel:'警告',site:'北京机房',siteLevel:'P0',host:'web-02',hostGroup:'应用服务组',trigger:'Swap 使用率 > 30%',duration:'35m',eventTime:'09:28:40',recvTime:'09:28:52',status:'problem'},
+  {sev:'avg',sevLabel:'警告',site:'广州机房',siteLevel:'P1',host:'db-slave-02',hostGroup:'数据库组',trigger:'主从复制延迟 > 60s',duration:'45m',eventTime:'09:18:15',recvTime:'09:18:28',status:'problem'},
+  {sev:'avg',sevLabel:'警告',site:'上海机房',siteLevel:'P0',host:'kafka-03',hostGroup:'应用服务组',trigger:'消费者组 Lag > 10000',duration:'1h',eventTime:'09:00:50',recvTime:'09:01:02',status:'problem'},
+  {sev:'avg',sevLabel:'警告',site:'成都机房',siteLevel:'P1',host:'web-01',hostGroup:'应用服务组',trigger:'HTTP 5xx 错误率 > 1%',duration:'1h',eventTime:'08:58:12',recvTime:'08:58:25',status:'ack'},
+  {sev:'avg',sevLabel:'警告',site:'北京机房',siteLevel:'P0',host:'es-node-02',hostGroup:'应用服务组',trigger:'集群状态 yellow',duration:'2h',eventTime:'08:00:30',recvTime:'08:00:42',status:'problem'},
+  {sev:'warn',sevLabel:'提醒',site:'上海机房',siteLevel:'P0',host:'nginx-02',hostGroup:'应用服务组',trigger:'并发连接数上升 8420',duration:'15m',eventTime:'09:48:00',recvTime:'09:48:12',status:'problem'},
+  {sev:'warn',sevLabel:'提醒',site:'广州机房',siteLevel:'P1',host:'web-05',hostGroup:'应用服务组',trigger:'CPU 使用率 > 80%',duration:'30m',eventTime:'09:33:20',recvTime:'09:33:32',status:'problem'},
+  {sev:'warn',sevLabel:'提醒',site:'西安机房',siteLevel:'P2',host:'app-12',hostGroup:'应用服务组',trigger:'日志文件增长过快',duration:'1h',eventTime:'09:00:00',recvTime:'09:00:12',status:'problem'},
+];
+const sevClass={disaster:'tag-disaster',high:'tag-high',avg:'tag-avg',warn:'tag-warn'};
+const statusBadge={problem:'<span class="text-rose-300 text-[11px] flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-400 blink"></span>活跃</span>',ack:'<span class="text-sky-300 text-[11px] flex items-center gap-1"><i class="fa-solid fa-check text-[9px]"></i>已确认</span>'};
+const html=alerts.map((a,i)=>`
+  <tr class="border-b border-slate-800/40 hover:bg-slate-800/20 transition group rise" style="animation-delay:${i*.02}s">
+    <td class="px-4 py-3"><input type="checkbox" class="accent-cyan-500"></td>
+    <td class="px-4 py-3"><span class="${sevClass[a.sev]} text-[10px] px-2 py-1 rounded font-medium">${a.sevLabel}</span></td>
+    <td class="px-4 py-3"><span class="text-slate-300">${a.site}</span><span class="text-slate-600 text-[10px] ml-1">${a.siteLevel}</span></td>
+    <td class="px-4 py-3"><span class="text-slate-200 font-medium">${a.host}</span><div class="text-[10px] text-slate-600">${a.hostGroup}</div></td>
+    <td class="px-4 py-3"><a href="alert-detail.html" class="text-slate-300 hover:text-cyan-300 transition">${a.trigger}</a></td>
+    <td class="px-4 py-3 num text-slate-400">${a.duration}</td>
+    <td class="px-4 py-3 num text-slate-400 text-[12px]">${a.eventTime}</td>
+    <td class="px-4 py-3 num text-slate-500 text-[12px]">${a.recvTime}</td>
+    <td class="px-4 py-3">${statusBadge[a.status]}</td>
+    <td class="px-4 py-3 text-center"><div class="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition"><button class="text-slate-500 hover:text-cyan-400 text-[12px]" title="确认"><i class="fa-solid fa-check"></i></button><button class="text-slate-500 hover:text-slate-300 text-[12px]" title="详情"><i class="fa-solid fa-ellipsis"></i></button></div></td>
+  </tr>`).join('');
+document.getElementById('alertTable').innerHTML=html;
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瞭望塔 Sentinel · 站点管理</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="shared.js"></script>
+</head>
+<body class="bg-[#060b18] text-slate-300 min-h-screen relative overflow-x-hidden">
+<div class="ambient bg-cyan-500" style="top:-180px;right:-120px"></div>
+<div class="ambient bg-indigo-600" style="bottom:-200px;left:-80px"></div>
+<div class="ml-[212px] min-h-screen relative z-10 main-content"></div>
+<script>
+initLayout('sites', `<i class="fa-solid fa-server text-cyan-400"></i><span class="text-slate-500">系统</span><i class="fa-solid fa-angle-right text-slate-600 text-[10px]"></i><span class="text-slate-200">站点管理</span>`);
+</script>
+
+<main class="px-7 py-6 space-y-5 relative z-10">
+  <div class="flex items-end justify-between rise">
+    <div>
+      <h1 class="text-slate-100 text-[22px] font-semibold tracking-tight">站点管理</h1>
+      <p class="text-slate-500 text-[13px] mt-1">已接入 <span class="text-slate-300 num">12</span> 个站点 · 规划 <span class="text-slate-300 num">14</span> 个 · 管理站点信息和导出器配置</p>
+    </div>
+    <button class="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[13px] font-medium transition flex items-center gap-2"><i class="fa-solid fa-plus text-[12px]"></i>新建站点</button>
+  </div>
+
+  <!-- 站点卡片 -->
+  <div class="grid grid-cols-3 gap-4" id="siteGrid"></div>
+
+  <!-- 导出器配置示例 -->
+  <div class="card rounded-2xl p-6 rise" style="animation-delay:.4s">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-slate-100 font-semibold text-[15px] flex items-center gap-2"><i class="fa-solid fa-terminal text-cyan-400 text-[13px]"></i>导出器配置示例 · sentinel-edge-exporter</h2>
+      <button class="text-[11px] text-slate-500 hover:text-cyan-400 transition flex items-center gap-1"><i class="fa-solid fa-copy text-[10px]"></i>复制配置</button>
+    </div>
+    <pre class="bg-[#070d1c] rounded-xl p-4 text-[12px] text-slate-400 overflow-x-auto border border-slate-800/60 num leading-relaxed"># /opt/sentinel/exporter.yml
+<span class="text-cyan-300">site_id</span>: <span class="text-emerald-300">"site_sh_01"</span>
+<span class="text-cyan-300">site_name</span>: <span class="text-emerald-300">"上海机房"</span>
+<span class="text-cyan-300">zabbix_api_url</span>: <span class="text-emerald-300">"http://localhost/zabbix/api_jsonrpc.php"</span>
+<span class="text-cyan-300">zabbix_user</span>: <span class="text-emerald-300">"sentinel_export"</span>
+<span class="text-cyan-300">zabbix_pass</span>: <span class="text-emerald-300">"********"</span>
+
+<span class="text-cyan-300">export_interval_sec</span>: <span class="text-amber-300">300</span>          <span class="text-slate-600"># 告警增量导出间隔</span>
+<span class="text-cyan-300">inventory_full_day_of_week</span>: <span class="text-amber-300">1</span>  <span class="text-slate-600"># 每周一全量快照</span>
+<span class="text-cyan-300">inventory_diff_enabled</span>: <span class="text-amber-300">true</span>     <span class="text-slate-600"># 其余天增量 diff</span>
+
+<span class="text-cyan-300">channels</span>:
+  <span class="text-cyan-300">primary</span>: <span class="text-emerald-300">"sftp"</span>
+  <span class="text-cyan-300">fallback</span>: <span class="text-emerald-300">"email"</span>
+
+<span class="text-cyan-300">signing_key_pub</span>: <span class="text-emerald-300">"/opt/sentinel/pub.asc"</span>
+<span class="text-cyan-300">encryption_recipient</span>: <span class="text-emerald-300">"sentinel-core@example.org"</span>
+
+<span class="text-cyan-300">state_file</span>: <span class="text-emerald-300">"/opt/sentinel/cursor.state"</span>
+<span class="text-cyan-300">outbound_dir</span>: <span class="text-emerald-300">"/opt/sentinel/outgoing/"</span></pre>
+  </div>
+</main>
+
+<script>
+const sites=[
+  {name:'上海机房',id:'site_sh_01',region:'华东',level:'P0',channel:'专线 SFTP',hosts:312,zabbixVer:'6.0 LTS',exporter:'v1.2.3',status:'online',lastSeen:'3m前',latency:'4min'},
+  {name:'北京机房',id:'site_bj_01',region:'华北',level:'P0',channel:'专线 SFTP',hosts:428,zabbixVer:'6.0 LTS',exporter:'v1.2.3',status:'online',lastSeen:'1m前',latency:'3min'},
+  {name:'广州机房',id:'site_gz_01',region:'华南',level:'P1',channel:'邮件 SMTP',hosts:186,zabbixVer:'5.4',exporter:'v1.2.1',status:'warning',lastSeen:'18m前',latency:'18min'},
+  {name:'成都机房',id:'site_cd_01',region:'西南',level:'P1',channel:'专线 SFTP',hosts:224,zabbixVer:'6.0 LTS',exporter:'v1.2.3',status:'online',lastSeen:'2m前',latency:'5min'},
+  {name:'武汉机房',id:'site_wh_01',region:'华中',level:'P2',channel:'邮件 SMTP',hosts:98,zabbixVer:'5.0',exporter:'v1.1.8',status:'online',lastSeen:'5m前',latency:'5min'},
+  {name:'西安机房',id:'site_xa_01',region:'西北',level:'P2',channel:'邮件 SMTP',hosts:72,zabbixVer:'5.0',exporter:'v1.1.8',status:'warning',lastSeen:'22m前',latency:'22min'},
+  {name:'哈尔滨机房',id:'site_hrb_01',region:'东北',level:'P2',channel:'网闸落地',hosts:64,zabbixVer:'5.4',exporter:'v1.2.1',status:'online',lastSeen:'4m前',latency:'4min'},
+  {name:'昆明机房',id:'site_km_01',region:'西南',level:'P2',channel:'网闸落地',hosts:45,zabbixVer:'5.0',exporter:'v1.1.5',status:'offline',lastSeen:'2h前',latency:'失联'},
+  {name:'+ 接入新站点',isPlaceholder:true},
+];
+const sm={online:{dot:'bg-emerald-400',txt:'text-emerald-300',lbl:'在线'},warning:{dot:'bg-amber-400',txt:'text-amber-300',lbl:'延迟'},offline:{dot:'bg-rose-400',txt:'text-rose-300',lbl:'离线'}};
+const ch_icon={'专线 SFTP':'fa-network-wired','邮件 SMTP':'fa-envelope','网闸落地':'fa-shield-halved'};
+const gh=sites.map((s,i)=>{
+  if(s.isPlaceholder)return `<div class="card rounded-2xl p-5 flex flex-col items-center justify-center cursor-pointer hover:border-cyan-500/40 transition rise min-h-[200px]" style="animation-delay:${i*.04}s"><div class="w-12 h-12 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-center mb-3"><i class="fa-solid fa-plus text-slate-500 text-lg"></i></div><span class="text-slate-500 text-[13px]">接入新站点</span></div>`;
+  const st=sm[s.status];const ic=ch_icon[s.channel];
+  return `<div class="card rounded-2xl p-5 hover:border-slate-700 transition cursor-pointer rise" style="animation-delay:${i*.04}s">
+    <div class="flex items-start justify-between mb-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl ${st.txt.indexOf('emerald')>-1?'bg-emerald-500/10 border-emerald-500/20':st.txt.indexOf('amber')>-1?'bg-amber-500/10 border-amber-500/20':'bg-rose-500/10 border-rose-500/20'} border flex items-center justify-center"><i class="fa-solid fa-server ${st.txt} text-[15px]"></i></div>
+        <div><div class="text-slate-100 font-semibold text-[14px]">${s.name}</div><div class="text-[10px] text-slate-500 num">${s.id}</div></div>
+      </div>
+      <span class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-800/60 border border-slate-700/40"><span class="w-1.5 h-1.5 rounded-full ${st.dot} ${s.status!=='online'?'blink':''}"></span><span class="${st.txt} text-[10px] font-medium">${st.lbl}</span></span>
+    </div>
+    <div class="grid grid-cols-2 gap-2 text-[11px] mb-3">
+      <div><span class="text-slate-500">区域:</span> <span class="text-slate-300">${s.region}</span></div>
+      <div><span class="text-slate-500">级别:</span> <span class="text-slate-300">${s.level}</span></div>
+      <div><span class="text-slate-500">主机:</span> <span class="text-slate-300 num">${s.hosts} 台</span></div>
+      <div><span class="text-slate-500">Zabbix:</span> <span class="text-slate-300">${s.zabbixVer}</span></div>
+      <div><span class="text-slate-500">通道:</span> <span class="text-slate-300"><i class="fa-solid ${ic} text-[9px] mr-1"></i>${s.channel.split(' ')[0]}</span></div>
+      <div><span class="text-slate-500">导出器:</span> <span class="text-slate-300 num">${s.exporter}</span></div>
+    </div>
+    <div class="flex items-center justify-between pt-3 border-t border-slate-800/60 text-[11px]">
+      <span class="text-slate-500">最后通信 <span class="text-slate-400 num">${s.lastSeen}</span></span>
+      <span class="${s.latency==='失联'?'text-rose-300':parseInt(s.latency)>10?'text-amber-300':'text-emerald-300'} num">${s.latency}</span>
+    </div>
+  </div>`;
+}).join('');
+document.getElementById('siteGrid').innerHTML=gh;
+</script>
+</body>
+</html>

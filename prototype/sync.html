@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瞭望塔 Sentinel · 站点同步监控</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="shared.js"></script>
+</head>
+<body class="bg-[#060b18] text-slate-300 min-h-screen relative overflow-x-hidden">
+<div class="ambient bg-cyan-500" style="top:-180px;right:-120px"></div>
+<div class="ambient bg-indigo-600" style="bottom:-200px;left:-80px"></div>
+<div class="ml-[212px] min-h-screen relative z-10 main-content"></div>
+<script>
+initLayout('sync', `<i class="fa-solid fa-arrows-rotate text-cyan-400"></i><span class="text-slate-500">汇聚</span><i class="fa-solid fa-angle-right text-slate-600 text-[10px]"></i><span class="text-slate-200">站点同步监控</span>`);
+</script>
+
+<main class="px-7 py-6 space-y-5 relative z-10">
+  <div class="flex items-end justify-between rise">
+    <div>
+      <h1 class="text-slate-100 text-[22px] font-semibold tracking-tight">站点同步监控</h1>
+      <p class="text-slate-500 text-[13px] mt-1">各站点离线包同步健康度 · 序列号连续性 · 数据延迟监控</p>
+    </div>
+    <div class="flex items-center gap-3 text-[12px]">
+      <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span class="text-emerald-300">正常 9</span></div>
+      <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span class="text-amber-300">延迟 2</span></div>
+      <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span><span class="text-rose-300">失联 1</span></div>
+    </div>
+  </div>
+
+  <!-- KPI 行 -->
+  <div class="grid grid-cols-4 gap-4">
+    <div class="card rounded-2xl p-5 rise">
+      <div class="flex items-center gap-2 text-slate-400 text-[12px] mb-2"><i class="fa-solid fa-box text-cyan-400"></i>今日已收包</div>
+      <div class="num text-3xl font-bold text-slate-100">3,482</div>
+      <div class="text-[11px] text-slate-500 mt-2">较昨日 <span class="text-emerald-300 num">+5.2%</span></div>
+    </div>
+    <div class="card rounded-2xl p-5 rise" style="animation-delay:.05s">
+      <div class="flex items-center gap-2 text-slate-400 text-[12px] mb-2"><i class="fa-solid fa-circle-exclamation text-rose-400"></i>序列号断号</div>
+      <div class="num text-3xl font-bold text-rose-300">3</div>
+      <div class="text-[11px] text-slate-500 mt-2">昆明 2 · 西安 1</div>
+    </div>
+    <div class="card rounded-2xl p-5 rise" style="animation-delay:.1s">
+      <div class="flex items-center gap-2 text-slate-400 text-[12px] mb-2"><i class="fa-solid fa-clock text-amber-400"></i>最大同步延迟</div>
+      <div class="flex items-baseline gap-1"><span class="num text-3xl font-bold text-amber-300">22</span><span class="text-[12px] text-slate-500">分钟</span></div>
+      <div class="text-[11px] text-slate-500 mt-2">西安机房 · 阈值 10 min</div>
+    </div>
+    <div class="card rounded-2xl p-5 rise" style="animation-delay:.15s">
+      <div class="flex items-center gap-2 text-slate-400 text-[12px] mb-2"><i class="fa-solid fa-check-double text-emerald-400"></i>导入成功率</div>
+      <div class="num text-3xl font-bold text-emerald-300">99.7</div>
+      <div class="text-[11px] text-slate-500 mt-2">3,482 / 3,493 包 · 11 包验签失败</div>
+    </div>
+  </div>
+
+  <!-- 站点同步详情表 -->
+  <div class="card rounded-2xl overflow-hidden rise" style="animation-delay:.2s">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800/60">
+      <h2 class="text-slate-100 font-semibold text-[15px]">站点同步状态明细</h2>
+      <div class="flex items-center gap-2 text-[12px]">
+        <select class="bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-1.5 text-slate-400 focus:outline-none focus:border-cyan-500/50"><option>全部区域</option><option>华东</option><option>华北</option><option>华南</option></select>
+        <select class="bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-1.5 text-slate-400 focus:outline-none focus:border-cyan-500/50"><option>全部状态</option><option>正常</option><option>延迟</option><option>失联</option></select>
+      </div>
+    </div>
+    <table class="w-full text-[13px]">
+      <thead>
+        <tr class="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+          <th class="px-6 py-3 text-left">站点</th>
+          <th class="px-6 py-3 text-left">通道</th>
+          <th class="px-6 py-3 text-left">最后同步</th>
+          <th class="px-6 py-3 text-left">数据延迟</th>
+          <th class="px-6 py-3 text-left">序列号</th>
+          <th class="px-6 py-3 text-left">连续性</th>
+          <th class="px-6 py-3 text-left">今日包数</th>
+          <th class="px-6 py-3 text-left">状态</th>
+          <th class="px-6 py-3 text-center w-16">操作</th>
+        </tr>
+      </thead>
+      <tbody id="syncTable"></tbody>
+    </table>
+  </div>
+
+  <!-- 同步时序图 -->
+  <div class="card rounded-2xl p-6 rise" style="animation-delay:.25s">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-slate-100 font-semibold text-[15px] flex items-center gap-2"><i class="fa-solid fa-chart-area text-cyan-400 text-[13px]"></i>24 小时同步包到达时序</h2>
+      <div class="flex items-center gap-3 text-[11px] text-slate-400">
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-cyan-400"></span>正常到达</span>
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-rose-400"></span>断号/验签失败</span>
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-slate-700"></span>未到达</span>
+      </div>
+    </div>
+    <div class="flex items-end gap-[2px] h-32" id="syncChart"></div>
+    <div class="flex justify-between mt-2 text-[10px] text-slate-600 num">
+      <span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span>
+    </div>
+  </div>
+</main>
+
+<script>
+const sites=[
+  {name:'上海机房',region:'华东',level:'P0',channel:'专线 SFTP',lastSync:'3m前',delay:'4min',seq:'8821',gap:0,today:286,status:'ok'},
+  {name:'北京机房',region:'华北',level:'P0',channel:'专线 SFTP',lastSync:'1m前',delay:'3min',seq:'10243',gap:0,today:312,status:'ok'},
+  {name:'广州机房',region:'华南',level:'P1',channel:'邮件 SMTP',lastSync:'18m前',delay:'18min',seq:'4521',gap:0,today:265,status:'warn'},
+  {name:'成都机房',region:'西南',level:'P1',channel:'专线 SFTP',lastSync:'2m前',delay:'5min',seq:'6789',gap:0,today:298,status:'ok'},
+  {name:'武汉机房',region:'华中',level:'P2',channel:'邮件 SMTP',lastSync:'5m前',delay:'5min',seq:'2341',gap:0,today:198,status:'ok'},
+  {name:'西安机房',region:'西北',level:'P2',channel:'邮件 SMTP',lastSync:'22m前',delay:'22min',seq:'1876',gap:1,today:186,status:'warn'},
+  {name:'哈尔滨机房',region:'东北',level:'P2',channel:'网闸落地',lastSync:'4m前',delay:'4min',seq:'1543',gap:0,today:142,status:'ok'},
+  {name:'昆明机房',region:'西南',level:'P2',channel:'网闸落地',lastSync:'2h前',delay:'失联',seq:'892',gap:2,today:45,status:'lost'},
+];
+const statusMap={
+  ok:{dot:'bg-emerald-400',text:'text-emerald-300',bg:'bg-emerald-500/8',border:'border-emerald-500/20',label:'正常'},
+  warn:{dot:'bg-amber-400',text:'text-amber-300',bg:'bg-amber-500/8',border:'border-amber-500/20',label:'延迟'},
+  lost:{dot:'bg-rose-400',text:'text-rose-300',bg:'bg-rose-500/8',border:'border-rose-500/20',label:'失联'},
+};
+const channelIcon={'专线 SFTP':'fa-network-wired','邮件 SMTP':'fa-envelope','网闸落地':'fa-shield-halved'};
+const html=sites.map((s,i)=>{
+  const st=statusMap[s.status];
+  const gapBadge=s.gap>0?`<span class="text-rose-300 num font-medium">${s.seq} <i class="fa-solid fa-triangle-exclamation text-[10px] ml-0.5"></i> 断 ${s.gap}</span>`:`<span class="text-slate-300 num">${s.seq}</span>`;
+  return `<tr class="border-b border-slate-800/40 hover:bg-slate-800/20 transition rise" style="animation-delay:${i*.03}s">
+    <td class="px-6 py-3.5"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg ${st.bg} ${st.border} border flex items-center justify-center"><i class="fa-solid fa-server ${st.text} text-[12px]"></i></div><div><div class="text-slate-200 font-medium text-[13px]">${s.name}</div><div class="text-[10px] text-slate-500">${s.region} · ${s.level}</div></div></div></td>
+    <td class="px-6 py-3.5"><span class="flex items-center gap-1.5 text-slate-400 text-[12px]"><i class="fa-solid ${channelIcon[s.channel]} text-slate-600 text-[11px]"></i>${s.channel}</span></td>
+    <td class="px-6 py-3.5 num text-slate-400 text-[12px]">${s.lastSync}</td>
+    <td class="px-6 py-3.5 num ${s.delay==='失联'?'text-rose-300':parseInt(s.delay)>10?'text-amber-300':'text-slate-300'} text-[12px]">${s.delay}</td>
+    <td class="px-6 py-3.5">${gapBadge}</td>
+    <td class="px-6 py-3.5">${s.gap===0?'<span class="text-emerald-300 text-[12px]"><i class="fa-solid fa-circle-check text-[11px]"></i> 连续</span>':`<span class="text-rose-300 text-[12px]"><i class="fa-solid fa-circle-xmark text-[11px]"></i> 断号 ${s.gap}</span>`}</td>
+    <td class="px-6 py-3.5 num text-slate-400">${s.today}</td>
+    <td class="px-6 py-3.5"><span class="inline-flex items-center gap-1.5 ${st.bg} ${st.border} border rounded-full px-2.5 py-1"><span class="w-1.5 h-1.5 rounded-full ${st.dot} ${s.status!=='ok'?'blink':''}"></span><span class="${st.text} text-[11px] font-medium">${st.label}</span></span></td>
+    <td class="px-6 py-3.5 text-center"><button class="text-slate-500 hover:text-cyan-400 text-[12px]"><i class="fa-solid fa-ellipsis"></i></button></td>
+  </tr>`;
+}).join('');
+document.getElementById('syncTable').innerHTML=html;
+
+// 同步时序图 - 24h, 每 5 分钟一个柱子 = 288 个
+const bars=[];
+for(let i=0;i<288;i++){
+  const hour=i/12;
+  let h,color,opacity;
+  if(i>180&&i<186){h=0;color='#334155';opacity=.3} // 昆明失联段
+  else if(i===72||i===73||i===156){h=20+Math.random()*15;color='#f43f5e';opacity=.8} // 断号
+  else if(i>168&&i<180){h=30+Math.random()*20;color='#64748b';opacity=.4} // 延迟段
+  else{h=40+Math.random()*45;color='#22d3ee';opacity=.5+Math.random()*.3}
+  bars.push(`<div class="flex-1 rounded-sm transition-all hover:opacity-100" style="height:${h}%;background:${color};opacity:${opacity}" title="${Math.floor(hour)}:${String(Math.floor((hour%1)*60)).padStart(2,'0')}"></div>`);
+}
+document.getElementById('syncChart').innerHTML=bars.join('');
+</script>
+</body>
+</html>

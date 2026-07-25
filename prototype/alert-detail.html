@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瞭望塔 Sentinel · 告警详情</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="shared.js"></script>
+</head>
+<body class="bg-[#060b18] text-slate-300 min-h-screen relative overflow-x-hidden">
+<div class="ambient bg-rose-500" style="top:-180px;right:-120px;opacity:.1"></div>
+<div class="ambient bg-indigo-600" style="bottom:-200px;left:-80px"></div>
+<div class="ml-[212px] min-h-screen relative z-10 main-content"></div>
+<script>
+initLayout('alert-detail', `<i class="fa-solid fa-rectangle-list text-cyan-400"></i><span class="text-slate-500">监控</span><i class="fa-solid fa-angle-right text-slate-600 text-[10px]"></i><a href="alerts.html" class="text-slate-400 hover:text-cyan-300 transition">告警列表</a><i class="fa-solid fa-angle-right text-slate-600 text-[10px]"></i><span class="text-slate-200">告警详情</span>`);
+</script>
+
+<main class="px-7 py-6 space-y-5 relative z-10">
+  <!-- 返回 + 标题 -->
+  <div class="flex items-center justify-between rise">
+    <div class="flex items-center gap-3">
+      <a href="alerts.html" class="w-9 h-9 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 flex items-center justify-center text-slate-400 hover:text-slate-200 transition"><i class="fa-solid fa-arrow-left text-[13px]"></i></a>
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="tag-disaster text-[11px] px-2 py-0.5 rounded font-medium">灾难</span>
+          <span class="text-slate-500 text-[12px]">北京机房 · P0</span>
+          <span class="text-rose-300 text-[11px] flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-400 blink"></span>活跃</span>
+        </div>
+        <h1 class="text-slate-100 text-[18px] font-semibold">MySQL is down</h1>
+        <p class="text-slate-500 text-[12px] mt-0.5">告警 ID: site_bj_01#zbx#28374 · 来源系统: Zabbix 6.0 LTS</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="px-3.5 py-2 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 text-[12px] transition flex items-center gap-2"><i class="fa-solid fa-share-nodes text-[11px]"></i>分享</button>
+      <button class="px-3.5 py-2 rounded-lg bg-sky-500/15 border border-sky-500/30 hover:bg-sky-500/25 text-sky-300 text-[12px] font-medium transition flex items-center gap-2"><i class="fa-solid fa-check text-[11px]"></i>确认告警</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-12 gap-5">
+    <!-- 左：时间线 + 上下文 -->
+    <div class="col-span-8 space-y-5">
+      <!-- 事件时间线 -->
+      <div class="card rounded-2xl p-6 rise" style="animation-delay:.05s">
+        <h2 class="text-slate-100 font-semibold text-[15px] mb-5 flex items-center gap-2"><i class="fa-solid fa-stream text-cyan-400 text-[13px]"></i>事件时间线</h2>
+        <div class="space-y-0 relative">
+          <div class="absolute left-[15px] top-2 bottom-2 w-px bg-slate-800"></div>
+
+          <div class="flex gap-4 pb-6 relative">
+            <div class="w-8 h-8 rounded-full bg-rose-500/15 border border-rose-500/40 flex items-center justify-center shrink-0 z-10"><i class="fa-solid fa-bolt text-rose-400 text-[11px]"></i></div>
+            <div class="flex-1 pt-1">
+              <div class="flex items-center gap-2 mb-1"><span class="text-slate-200 font-medium text-[13px]">告警产生</span><span class="text-[11px] text-slate-500 num">10:00:30 CST</span></div>
+              <p class="text-slate-400 text-[12px]">触发器 <code class="text-cyan-300 bg-slate-800/60 px-1.5 py-0.5 rounded text-[11px]">{db-master-01:mysql.ping.last(0)}=0</code> 条件满足，MySQL 进程失去心跳。</p>
+              <div class="mt-2 text-[11px] text-slate-500 flex items-center gap-2"><i class="fa-solid fa-paper-plane text-[9px]"></i>已推送到中心 · 入库 10:00:42 · 同步延迟 <span class="text-amber-300 num">12s</span></div>
+            </div>
+          </div>
+
+          <div class="flex gap-4 pb-6 relative">
+            <div class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0 z-10"><i class="fa-solid fa-eye text-amber-400 text-[11px]"></i></div>
+            <div class="flex-1 pt-1">
+              <div class="flex items-center gap-2 mb-1"><span class="text-slate-200 font-medium text-[13px]">值班人员查看</span><span class="text-[11px] text-slate-500 num">10:01:15 CST</span></div>
+              <p class="text-slate-400 text-[12px]">张伟 通过手机端打开了告警详情。</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4 pb-6 relative">
+            <div class="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-500/40 flex items-center justify-center shrink-0 z-10"><i class="fa-solid fa-comment text-sky-400 text-[11px]"></i></div>
+            <div class="flex-1 pt-1">
+              <div class="flex items-center gap-2 mb-1"><span class="text-slate-200 font-medium text-[13px]">添加备注</span><span class="text-[11px] text-slate-500 num">10:02:30 CST</span></div>
+              <div class="bg-slate-800/40 rounded-lg p-3 mt-1.5 border border-slate-700/40">
+                <p class="text-slate-300 text-[12px]">正在联系 DBA 团队排查，初步怀疑是 innodb_buffer_pool 设置过大导致 OOM Killer。先尝试重启 mysqld 进程。</p>
+                <div class="text-[10px] text-slate-500 mt-1.5">— 张伟 · 数据库组</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-4 pb-6 relative">
+            <div class="w-8 h-8 rounded-full bg-violet-500/15 border border-violet-500/40 flex items-center justify-center shrink-0 z-10"><i class="fa-solid fa-user-tag text-violet-400 text-[11px]"></i></div>
+            <div class="flex-1 pt-1">
+              <div class="flex items-center gap-2 mb-1"><span class="text-slate-200 font-medium text-[13px]">升级处理</span><span class="text-[11px] text-slate-500 num">10:05:00 CST</span></div>
+              <p class="text-slate-400 text-[12px]">已升级至 <span class="text-violet-300">李磊（DBA 组长）</span>，电话通知已完成。</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4 relative">
+            <div class="w-8 h-8 rounded-full bg-slate-700/40 border border-slate-600/40 flex items-center justify-center shrink-0 z-10"><i class="fa-solid fa-hourglass-half text-slate-500 text-[11px]"></i></div>
+            <div class="flex-1 pt-1">
+              <div class="flex items-center gap-2 mb-1"><span class="text-slate-400 font-medium text-[13px]">等待恢复</span><span class="text-[11px] text-slate-500 num">已持续 3m</span></div>
+              <p class="text-slate-500 text-[12px]">尚未收到恢复信号（ok 事件），mysqld 进程仍在排查中。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主机上下文 -->
+      <div class="card rounded-2xl p-6 rise" style="animation-delay:.1s">
+        <h2 class="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2"><i class="fa-solid fa-server text-cyan-400 text-[13px]"></i>主机上下文 · db-master-01</h2>
+        <div class="grid grid-cols-4 gap-4 mb-5">
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60"><div class="text-[11px] text-slate-500 mb-1">操作系统</div><div class="text-[13px] text-slate-200">CentOS 7.9</div></div>
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60"><div class="text-[11px] text-slate-500 mb-1">硬件规格</div><div class="text-[13px] text-slate-200 num">32C / 128GB</div></div>
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60"><div class="text-[11px] text-slate-500 mb-1">所属分组</div><div class="text-[13px] text-slate-200">数据库组</div></div>
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60"><div class="text-[11px] text-slate-500 mb-1">标签</div><div class="flex gap-1"><span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">env:prod</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-300 border border-violet-500/20">role:master</span></div></div>
+        </div>
+        <div class="text-[12px] text-slate-500 mb-2">近期指标趋势</div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60">
+            <div class="flex items-center justify-between mb-2"><span class="text-[11px] text-slate-500">CPU 使用率</span><span class="text-rose-300 num text-[13px] font-semibold">97.2%</span></div>
+            <div class="flex items-end gap-0.5 h-10">{{SPARK}}</div>
+          </div>
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60">
+            <div class="flex items-center justify-between mb-2"><span class="text-[11px] text-slate-500">内存可用</span><span class="text-rose-300 num text-[13px] font-semibold">128MB</span></div>
+            <div class="flex items-end gap-0.5 h-10">{{SPARK2}}</div>
+          </div>
+          <div class="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60">
+            <div class="flex items-center justify-between mb-2"><span class="text-[11px] text-slate-500">MySQL 连接数</span><span class="text-slate-400 num text-[13px] font-semibold">0</span></div>
+            <div class="flex items-end gap-0.5 h-10">{{SPARK3}}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 原始 Payload -->
+      <div class="card rounded-2xl p-6 rise" style="animation-delay:.15s">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-slate-100 font-semibold text-[15px] flex items-center gap-2"><i class="fa-solid fa-code text-cyan-400 text-[13px]"></i>原始告警载荷</h2>
+          <button class="text-[11px] text-slate-500 hover:text-cyan-400 transition flex items-center gap-1"><i class="fa-solid fa-copy text-[10px]"></i>复制 JSON</button>
+        </div>
+        <pre class="bg-[#070d1c] rounded-xl p-4 text-[12px] text-slate-400 overflow-x-auto border border-slate-800/60 num leading-relaxed">{
+  <span class="text-cyan-300">"alert_id"</span>: <span class="text-emerald-300">"site_bj_01#zbx#28374"</span>,
+  <span class="text-cyan-300">"site_id"</span>: <span class="text-emerald-300">"site_bj_01"</span>,
+  <span class="text-cyan-300">"host"</span>: <span class="text-emerald-300">"db-master-01"</span>,
+  <span class="text-cyan-300">"trigger_id"</span>: <span class="text-emerald-300">"19234"</span>,
+  <span class="text-cyan-300">"trigger_name"</span>: <span class="text-emerald-300">"MySQL is down"</span>,
+  <span class="text-cyan-300">"severity"</span>: <span class="text-emerald-300">"disaster"</span>,
+  <span class="text-cyan-300">"status"</span>: <span class="text-emerald-300">"problem"</span>,
+  <span class="text-cyan-300">"event_time"</span>: <span class="text-amber-300">1753400000</span>,
+  <span class="text-cyan-300">"received_at"</span>: <span class="text-amber-300">1753400012</span>,
+  <span class="text-cyan-300">"bundle_seq"</span>: <span class="text-amber-300">8821</span>,
+  <span class="text-cyan-300">"raw"</span>: { <span class="text-slate-600">/* Zabbix event 原始结构 */</span> }
+}</pre>
+      </div>
+    </div>
+
+    <!-- 右：属性面板 -->
+    <div class="col-span-4 space-y-5">
+      <div class="card rounded-2xl p-5 rise" style="animation-delay:.05s">
+        <h2 class="text-slate-100 font-semibold text-[14px] mb-4">告警属性</h2>
+        <dl class="space-y-3 text-[12px]">
+          <div class="flex justify-between"><dt class="text-slate-500">来源系统</dt><dd class="text-slate-300">Zabbix 6.0 LTS</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">触发器 ID</dt><dd class="text-slate-300 num">19234</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">严重程度</dt><dd><span class="tag-disaster text-[10px] px-1.5 py-0.5 rounded font-medium">灾难</span></dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">事件时间</dt><dd class="text-slate-300 num">10:00:30</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">入库时间</dt><dd class="text-slate-300 num">10:00:42</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">同步延迟</dt><dd class="text-amber-300 num">12 秒</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">持续时间</dt><dd class="text-rose-300 num">3 分钟</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">所属包序列</dt><dd class="text-slate-300 num">#8821</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-500">手工关闭</dt><dd class="text-slate-500">不允许</dd></div>
+        </dl>
+      </div>
+
+      <div class="card rounded-2xl p-5 rise" style="animation-delay:.1s">
+        <h2 class="text-slate-100 font-semibold text-[14px] mb-4">处理动作</h2>
+        <div class="space-y-2">
+          <button class="w-full px-4 py-2.5 rounded-lg bg-sky-500/15 border border-sky-500/30 hover:bg-sky-500/25 text-sky-300 text-[13px] font-medium transition flex items-center justify-center gap-2"><i class="fa-solid fa-check text-[12px]"></i>确认此告警</button>
+          <button class="w-full px-4 py-2.5 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 text-[13px] transition flex items-center justify-center gap-2"><i class="fa-solid fa-users text-[12px]"></i>分配责任人</button>
+          <button class="w-full px-4 py-2.5 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 text-[13px] transition flex items-center justify-center gap-2"><i class="fa-solid fa-hand text-[12px]"></i>抑制相似告警</button>
+          <button class="w-full px-4 py-2.5 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 text-[13px] transition flex items-center justify-center gap-2"><i class="fa-solid fa-diagram-project text-[12px]"></i>查看关联告警</button>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-5 rise" style="animation-delay:.15s">
+        <h2 class="text-slate-100 font-semibold text-[14px] mb-4">参与人员</h2>
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white text-[11px] font-semibold">张</div>
+            <div class="flex-1"><div class="text-slate-200 text-[12px] font-medium">张伟</div><div class="text-[10px] text-slate-500">值班运维 · 查看 + 备注</div></div>
+            <span class="text-[10px] text-slate-600 num">10:01</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-400 to-purple-600 flex items-center justify-center text-white text-[11px] font-semibold">李</div>
+            <div class="flex-1"><div class="text-slate-200 text-[12px] font-medium">李磊</div><div class="text-[10px] text-slate-500">DBA 组长 · 电话升级</div></div>
+            <span class="text-[10px] text-slate-600 num">10:05</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-5 rise" style="animation-delay:.2s">
+        <h2 class="text-slate-100 font-semibold text-[14px] mb-4 flex items-center gap-2"><i class="fa-solid fa-lightbulb text-amber-400 text-[12px]"></i>处置建议</h2>
+        <div class="space-y-2 text-[12px] text-slate-400">
+          <p>① 检查 mysqld 进程是否存在：<code class="text-cyan-300 bg-slate-800/60 px-1 py-0.5 rounded text-[11px] num">systemctl status mysqld</code></p>
+          <p>② 查看 OOM 日志：<code class="text-cyan-300 bg-slate-800/60 px-1 py-0.5 rounded text-[11px] num">dmesg | grep mysql</code></p>
+          <p>③ 如确属 OOM，降低 <code class="text-cyan-300 bg-slate-800/60 px-1 py-0.5 rounded text-[11px] num">innodb_buffer_pool_size</code> 后重启。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// Sparkline 占位替换
+function spark(values,max,color){
+  return values.map(v=>`<div class="flex-1 rounded-sm" style="height:${Math.max(v/max*100,4)}%;background:${color};opacity:.7"></div>`).join('');
+}
+document.querySelectorAll('[class*="{{SPARK"]').forEach(()=>{}); // noop
+document.body.innerHTML=document.body.innerHTML
+  .replace('{{SPARK}}',spark([30,35,40,38,45,52,60,55,65,72,80,85,90,95,97],[100],'#f43f5e'))
+  .replace('{{SPARK2}}',spark([8000,7500,7000,6500,6000,5000,4000,3500,3000,2000,1500,1000,500,300,128],[8000],'#f43f5e'))
+  .replace('{{SPARK3}}',spark([150,148,145,142,140,138,135,130,120,100,80,50,20,5,0],[150],'#64748b'));
+</script>
+</body>
+</html>

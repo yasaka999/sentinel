@@ -1,0 +1,66 @@
+# ── Python ─────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.whl
+
+# ── Virtual envs ───────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Node / Frontend ────────────────────────────────
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# ── Database ───────────────────────────────────────
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+sentinel.db
+
+# ── Environment / Secrets ──────────────────────────
+.env
+.env.*
+!.env.example
+backend/.env
+exporter/*.conf
+exporter/sentinel-exporter.conf
+
+# ── Cursor / Exporter state ────────────────────────
+cursor.json
+*.spkg
+*.tar.gz
+
+# ── IDE / Editor ───────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ── OS ─────────────────────────────────────────────
+Thumbs.db
+Desktop.ini
+
+# ── OpenCode / Tooling ─────────────────────────────
+.opencode/
+.omo/
+.cortexkit/
+
+# ── Logs ───────────────────────────────────────────
+*.log
+logs/

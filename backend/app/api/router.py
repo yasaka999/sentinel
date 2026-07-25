@@ -1,0 +1,13 @@
+from fastapi import APIRouter
+
+from app.api import alerts, coverage, ingest, overview, settings, sites, sync
+
+api_router = APIRouter()
+
+api_router.include_router(sites.router, prefix="/sites", tags=["sites"])
+api_router.include_router(ingest.router, prefix="/ingest", tags=["ingest"])
+api_router.include_router(alerts.router, prefix="/alerts", tags=["alerts"])
+api_router.include_router(coverage.router, prefix="/coverage", tags=["coverage"])
+api_router.include_router(sync.router, prefix="/sync", tags=["sync"])
+api_router.include_router(overview.router, prefix="/overview", tags=["overview"])
+api_router.include_router(settings.router, prefix="/settings", tags=["settings"])

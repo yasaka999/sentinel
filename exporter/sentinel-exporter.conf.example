@@ -1,0 +1,56 @@
+# Sentinel Exporter Configuration
+# Copy this file to sentinel-exporter.conf and fill in your values.
+
+# ─── Zabbix Server Connection ───────────────────────────────────────────
+[zabbix]
+# Zabbix JSON-RPC endpoint URL (required)
+url = http://zabbix.internal/api_jsonrpc.php
+
+# Authentication: use API token (preferred, Zabbix 5.4+) OR user/password
+# API token takes precedence if both are set.
+
+# API token (Zabbix 5.4+) — recommended
+api_token =
+
+# Username (required if api_token is empty)
+user = Admin
+
+# Password (required if api_token is empty)
+password = zabbix
+
+# Verify SSL certificate for HTTPS connections (true/false)
+verify_ssl = false
+
+# ─── Sentinel Hub Settings ──────────────────────────────────────────────
+[sentinel]
+# Site identifier — must match the site registered in Sentinel Hub
+site_id = site_sh_01
+
+# Site authentication token — obtained from Sentinel Hub when registering the site
+site_token = abc123def456
+
+# Output directory for generated .spkg packages
+output_dir = ./output
+
+# Cursor file path — tracks last exported eventid for incremental export
+cursor_file = ./cursor.json
+
+# ─── Export Settings ────────────────────────────────────────────────────
+[export]
+# Run mode: once (single run) or cron (intended for crontab invocation)
+# Both modes behave identically — run, export, exit.
+mode = once
+
+# What to export: alerts, inventory, both
+# - alerts:     only alert/problem data
+# - inventory:  only monitoring item snapshot
+# - both:       alerts + periodic inventory snapshots
+types = both
+
+# Inventory export frequency: export inventory every N alert bundles.
+# Examples:
+#   1  = every run (not recommended for high-frequency exports)
+#   6  = every 6th run (e.g., hourly exports → inventory every 6 hours)
+#   24 = daily (with 5-min alert interval)
+#   0  = only on first run, then never
+inventory_interval = 6

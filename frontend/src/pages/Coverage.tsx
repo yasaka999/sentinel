@@ -1,0 +1,919 @@
+import { useState, useEffect, useCallback } from 'react'
+import {
+  getCoverageOverview,
+  getCoverageMatrix,
+  getCoverageGaps,
+  getThresholdDeviations,
+  getUnmappedKeys,
+  getCellDetail,
+} from '../api/coverage'
+import type {
+  CoverageOverview,
+  CoverageMatrixResponse,
+  CoverageGap,
+  ThresholdDeviation,
+  UnmappedKey,
+  MatrixCell,
+  CellDetailResponse,
+} from '../types/coverage'
+
+type TabKey = 'matrix' | 'thresholds' | 'changes'
+
+/* ── Inline SVG Icons ──────────────────────────────────── */
+
+function GridIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+    </svg>
+  )
+}
+
+function CheckCircleIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+        clipRule="evenodd"
+      />
+    </svg>
+  )
+}
+
+function XCircleIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
+        clipRule="evenodd"
+      />
+    </svg>
+  )
+}
+
+function WarningIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.168 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z"
+        clipRule="evenodd"
+      />
+    </svg>
+  )
+}
+
+function SlidersIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path d="M14 3a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0V4a1 1 0 011-1zM3 7a1 1 0 011-1h5a1 1 0 110 2H4a1 1 0 01-1-1zm11 7a1 1 0 100 2h2a1 1 0 100-2h-2z" />
+      <path d="M6 3a1 1 0 00-1 1v1H4a1 1 0 000 2h1v1a1 1 0 002 0V4a1 1 0 00-1-1z" />
+      <path d="M3 15a1 1 0 011-1h7a1 1 0 110 2H4a1 1 0 01-1-1z" />
+    </svg>
+  )
+}
+
+function PercentIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M15.255 3.635a1 1 0 00-1.39 1.437L15.17 6.36a4.002 4.002 0 01-3.607 3.608l-1.288-1.287a1 1 0 00-1.437 1.39l.6.6A4 4 0 003 14a4 4 0 007.365-2.163l1.563 1.564a1 1 0 001.39-1.39l-1.563-1.563A6.003 6.003 0 0016.36 6.84l-.716-.716a1 1 0 00-.39-.49zM6.75 15a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5zM13.25 7a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5z"
+        clipRule="evenodd"
+      />
+    </svg>
+  )
+}
+
+function InfoIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z"
+        clipRule="evenodd"
+      />
+    </svg>
+  )
+}
+
+function ArrowUpIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M10 17a.75.75 0 01-.75-.75V5.612L5.29 9.77a.75.75 0 01-1.08-1.04l5.25-5.5a.75.75 0 011.08 0l5.25 5.5a.75.75 0 11-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0110 17z"
+        clipRule="evenodd"
+      />
+    </svg>
+  )
+}
+
+function ArrowDownIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M10 3a.75.75 0 01.75.75v10.638l3.96-4.158a.75.75 0 111.08 1.04l-5.25 5.5a.75.75 0 01-1.08 0l-5.25-5.5a.75.75 0 111.08-1.04l3.96 4.158V3.75A.75.75 0 0110 3z"
+        clipRule="evenodd"
+      />
+    </svg>
+  )
+}
+
+/* ── Loading Skeleton ──────────────────────────────────── */
+
+function KpiSkeleton() {
+  return (
+    <div className="grid grid-cols-5 gap-4">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div
+          key={i}
+          className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-pulse"
+          style={{ animationDelay: `${i * 0.05}s` }}
+        >
+          <div className="h-3 bg-slate-800/60 rounded w-20 mb-3" />
+          <div className="h-8 bg-slate-800/60 rounded w-16 mb-2" />
+          <div className="h-2.5 bg-slate-800/60 rounded w-24" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function MatrixSkeleton() {
+  return (
+    <div className="bg-sentinel-card border border-sentinel-border rounded-2xl overflow-hidden animate-rise">
+      <div className="px-6 py-4 border-b border-slate-800/60">
+        <div className="h-4 bg-slate-800/60 rounded w-48 animate-pulse" />
+      </div>
+      <div className="p-6 space-y-3">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="flex gap-3 animate-pulse" style={{ animationDelay: `${i * 0.03}s` }}>
+            <div className="h-8 bg-slate-800/60 rounded w-28 shrink-0" />
+            {Array.from({ length: 7 }).map((_, j) => (
+              <div key={j} className="h-8 bg-slate-800/60 rounded flex-1 min-w-[80px]" />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* ── KPI Card Components ───────────────────────────────── */
+
+function KpiCard({
+  label,
+  value,
+  valueColor,
+  suffix,
+  footnote,
+  icon,
+  delay,
+}: {
+  label: string
+  value: number | string
+  valueColor: string
+  suffix?: string
+  footnote: string
+  icon: React.ReactNode
+  delay: number
+}) {
+  return (
+    <div
+      className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise"
+      style={{ animationDelay: `${delay}s` }}
+    >
+      <div className="text-slate-400 text-[12px] mb-2 flex items-center gap-2">
+        {icon}
+        {label}
+      </div>
+      <div className="flex items-baseline gap-1">
+        <span className={`text-3xl font-bold ${valueColor}`}>{value}</span>
+        {suffix && <span className="text-[12px] text-slate-500">{suffix}</span>}
+      </div>
+      <div className="text-[11px] text-slate-500 mt-2">{footnote}</div>
+    </div>
+  )
+}
+
+function CoverageRateCard({
+  rate,
+  delay,
+}: {
+  rate: number
+  delay: number
+}) {
+  return (
+    <div
+      className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise"
+      style={{ animationDelay: `${delay}s` }}
+    >
+      <div className="text-slate-400 text-[12px] mb-2 flex items-center gap-2">
+        <PercentIcon className="w-3.5 h-3.5 text-cyan-400" />
+        整体达标率
+      </div>
+      <div className="flex items-baseline gap-1">
+        <span className="text-3xl font-bold text-slate-100">{rate.toFixed(1)}</span>
+        <span className="text-[12px] text-slate-500">%</span>
+      </div>
+      <div className="mt-2 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500 rounded-full transition-all duration-700"
+          style={{ width: `${Math.min(100, rate)}%` }}
+        />
+      </div>
+    </div>
+  )
+}
+
+/* ── Cell Tooltip ───────────────────────────────────────── */
+
+interface TooltipData {
+  category: string
+  siteName: string
+  cell: MatrixCell
+  baseline: string
+}
+
+function CellTooltip({ data, x, y }: { data: TooltipData; x: number; y: number }) {
+  const statusLabel =
+    data.cell.status === 'covered'
+      ? '已覆盖'
+      : data.cell.status === 'deviation'
+        ? '阈值偏差'
+        : data.cell.status === 'partial'
+          ? '部分覆盖'
+          : '缺失'
+  const statusColor =
+    data.cell.status === 'covered'
+      ? 'text-emerald-300'
+      : data.cell.status === 'deviation'
+        ? 'text-amber-300'
+        : data.cell.status === 'partial'
+          ? 'text-orange-300'
+          : 'text-rose-300'
+
+  return (
+    <div
+      className="fixed z-50 pointer-events-none bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 shadow-xl text-[11px] min-w-[180px]"
+      style={{ left: x, top: y - 8, transform: 'translate(-50%, -100%)' }}
+    >
+      <div className="text-slate-200 font-medium mb-1">{data.category}</div>
+      <div className="text-slate-400 mb-0.5">{data.siteName}</div>
+      <div className="flex items-center gap-2">
+        <span className={statusColor}>{statusLabel}</span>
+        {data.cell.value && (
+          <span className="text-slate-300 font-mono">{data.cell.value}</span>
+        )}
+      </div>
+      {data.cell.total_hosts > 0 && (
+        <div className="text-slate-500 mt-0.5">
+          主机覆盖: <span className="text-slate-200 font-mono">{data.cell.covered_hosts}/{data.cell.total_hosts}</span>
+        </div>
+      )}
+      <div className="text-slate-500 mt-0.5">基线: <span className="text-violet-300 font-mono">{data.baseline}</span></div>
+      <div className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 bg-slate-900 border-r border-b border-slate-700 rotate-45" />
+    </div>
+  )
+}
+
+/* ── Gap List Item ─────────────────────────────────────── */
+
+const impactConfig: Record<string, { bg: string; text: string }> = {
+  '高': { bg: 'bg-rose-500/15', text: 'text-rose-300' },
+  '中': { bg: 'bg-amber-500/15', text: 'text-amber-300' },
+  '低': { bg: 'bg-slate-500/15', text: 'text-slate-300' },
+}
+
+const defaultImpact = { bg: 'bg-slate-500/15', text: 'text-slate-300' }
+
+function GapListItem({ gap }: { gap: CoverageGap }) {
+  const impact = impactConfig[gap.impact] ?? defaultImpact
+  return (
+    <div className="flex items-start gap-3 p-3 rounded-xl bg-rose-500/5 border border-rose-500/15 hover:bg-rose-500/[.08] transition cursor-pointer">
+      <div className="w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0 mt-0.5">
+        <XCircleIcon className="w-[11px] h-[11px] text-rose-400" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-0.5">
+          <span className="text-slate-200 text-[13px] font-medium">{gap.metric_category}</span>
+          <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${impact.bg} ${impact.text}`}>
+            {gap.impact}风险
+          </span>
+        </div>
+        <div className="text-[11px] text-slate-500">{gap.site_name}</div>
+        <div className="text-[11px] text-slate-600 mt-0.5">{gap.reason}</div>
+        {gap.affected_hosts > 0 && (
+          <div className="text-[10px] text-slate-600 mt-0.5">影响 {gap.affected_hosts} 台主机</div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ── Threshold Deviation Item ──────────────────────────── */
+
+function DeviationItem({ dev }: { dev: ThresholdDeviation }) {
+  return (
+    <div className="flex items-start gap-3 p-3 rounded-xl bg-amber-500/5 border border-amber-500/15 hover:bg-amber-500/[.08] transition cursor-pointer">
+      <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0 mt-0.5">
+        <SlidersIcon className="w-[11px] h-[11px] text-amber-400" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-0.5">
+          <span className="text-slate-200 text-[13px] font-medium">{dev.metric_category}</span>
+        </div>
+        <div className="text-[11px] text-slate-500">
+          基线{' '}
+          <span className="text-violet-300 font-mono">{dev.baseline_threshold}</span>
+          {' '}
+          {dev.deviations.map((d, i) => (
+            <span key={d.site_id}>
+              {i > 0 && ' · '}→ <span className="text-slate-300">{d.site_name}</span>{' '}
+              <span className="text-amber-300 font-mono">{d.actual_threshold}</span>
+              {d.direction === '高' ? (
+                <ArrowUpIcon className="w-2.5 h-2.5 text-amber-400 inline-block ml-0.5" />
+              ) : (
+                <ArrowDownIcon className="w-2.5 h-2.5 text-amber-400 inline-block ml-0.5" />
+              )}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ── Empty State ───────────────────────────────────────── */
+
+function EmptyState({ message, hint }: { message: string; hint?: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-12">
+      <div className="w-12 h-12 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-center mb-3">
+        <GridIcon className="w-5 h-5 text-slate-500" />
+      </div>
+      <p className="text-slate-500 text-[13px]">{message}</p>
+      {hint && <p className="text-slate-600 text-[11px] mt-0.5">{hint}</p>}
+    </div>
+  )
+}
+
+/* ── Main Coverage Page ────────────────────────────────── */
+
+function Coverage() {
+  const [activeTab, setActiveTab] = useState<TabKey>('matrix')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  // Core data
+  const [overview, setOverview] = useState<CoverageOverview | null>(null)
+  const [matrix, setMatrix] = useState<CoverageMatrixResponse | null>(null)
+  const [gaps, setGaps] = useState<CoverageGap[]>([])
+
+  // Tab-specific data (loaded lazily)
+  const [thresholds, setThresholds] = useState<ThresholdDeviation[]>([])
+  const [unmapped, setUnmapped] = useState<UnmappedKey[]>([])
+  const [loadingThresholds, setLoadingThresholds] = useState(false)
+  const [loadingUnmapped, setLoadingUnmapped] = useState(false)
+
+  // Tooltip state
+  const [tooltip, setTooltip] = useState<{ data: TooltipData; x: number; y: number } | null>(null)
+
+  // Cell detail modal state
+  const [cellDetail, setCellDetail] = useState<CellDetailResponse | null>(null)
+  const [loadingCellDetail, setLoadingCellDetail] = useState(false)
+
+  // ── Data Fetching ──
+
+  const fetchCoreData = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const [overviewRes, matrixRes, gapRes] = await Promise.allSettled([
+        getCoverageOverview(),
+        getCoverageMatrix(),
+        getCoverageGaps(),
+      ])
+
+      if (overviewRes.status === 'fulfilled') setOverview(overviewRes.value)
+      if (matrixRes.status === 'fulfilled') setMatrix(matrixRes.value)
+      if (gapRes.status === 'fulfilled') setGaps(gapRes.value.items)
+
+      // Only error if all failed
+      if (
+        overviewRes.status === 'rejected' &&
+        matrixRes.status === 'rejected' &&
+        gapRes.status === 'rejected'
+      ) {
+        setError(overviewRes.reason instanceof Error ? overviewRes.reason.message : '加载数据失败')
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '加载数据失败')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchCoreData()
+  }, [fetchCoreData])
+
+  // Lazy-load thresholds when switching to thresholds tab
+  useEffect(() => {
+    if (activeTab === 'thresholds' && thresholds.length === 0) {
+      setLoadingThresholds(true)
+      getThresholdDeviations()
+        .then((res) => setThresholds(res.items))
+        .catch(() => { /* silent fail */ })
+        .finally(() => setLoadingThresholds(false))
+    }
+  }, [activeTab, thresholds.length])
+
+  // Lazy-load unmapped keys when switching to changes tab
+  useEffect(() => {
+    if (activeTab === 'changes' && unmapped.length === 0) {
+      setLoadingUnmapped(true)
+      getUnmappedKeys()
+        .then((res) => setUnmapped(res.items))
+        .catch(() => { /* silent fail */ })
+        .finally(() => setLoadingUnmapped(false))
+    }
+  }, [activeTab, unmapped.length])
+
+  // ── Tooltip Handlers ──
+
+  const handleCellEnter = useCallback(
+    (e: React.MouseEvent, category: string, siteName: string, cell: MatrixCell, baseline: string) => {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+      setTooltip({
+        data: { category, siteName, cell, baseline },
+        x: rect.left + rect.width / 2,
+        y: rect.top,
+      })
+    },
+    [],
+  )
+
+  const handleCellLeave = useCallback(() => {
+    setTooltip(null)
+  }, [])
+
+  const handleCellClick = useCallback(
+    (siteId: string, category: string) => {
+      setLoadingCellDetail(true)
+      setCellDetail(null)
+      getCellDetail(siteId, category)
+        .then(setCellDetail)
+        .catch(() => setCellDetail(null))
+        .finally(() => setLoadingCellDetail(false))
+    },
+    [],
+  )
+
+  // ── Tab config ──
+
+  const tabs: { key: TabKey; label: string }[] = [
+    { key: 'matrix', label: '覆盖矩阵' },
+    { key: 'thresholds', label: '阈值偏差' },
+    { key: 'changes', label: '变更追踪' },
+  ]
+
+  return (
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex items-end justify-between animate-rise">
+        <div>
+          <h1 className="text-slate-100 text-page-title">监控覆盖盘点</h1>
+          <p className="text-slate-500 text-body mt-1">
+            跨站点监控项覆盖矩阵 · 阈值偏差比对 · 覆盖缺口识别 · 基于最新快照数据
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0.5 bg-slate-900/60 border border-slate-800 rounded-lg p-0.5 text-[12px]">
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`px-3 py-1.5 rounded-md transition ${
+                  activeTab === tab.key
+                    ? 'bg-violet-500/15 text-violet-300 font-medium'
+                    : 'text-slate-500 hover:text-slate-300'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Error */}
+      {error && (
+        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise">
+          {error}
+        </div>
+      )}
+
+      {/* KPI Row */}
+      {loading ? (
+        <KpiSkeleton />
+      ) : overview ? (
+        <div className="grid grid-cols-5 gap-4">
+          <KpiCard
+            label="基线指标总数"
+            value={overview.total_categories}
+            valueColor="text-slate-100"
+            footnote="定义的核心监控项"
+            icon={<GridIcon className="w-3.5 h-3.5 text-violet-400" />}
+            delay={0}
+          />
+          <KpiCard
+            label="全覆盖站点"
+            value={overview.full_coverage_sites}
+            valueColor="text-emerald-300"
+            footnote={`${overview.total_categories} 项基线全部覆盖`}
+            icon={<CheckCircleIcon className="w-3.5 h-3.5 text-emerald-400" />}
+            delay={0.05}
+          />
+          <KpiCard
+            label="覆盖缺口"
+            value={overview.gap_count}
+            valueColor="text-rose-300"
+            footnote="跨站点的缺失项"
+            icon={<XCircleIcon className="w-3.5 h-3.5 text-rose-400" />}
+            delay={0.1}
+          />
+          <KpiCard
+            label="阈值偏差"
+            value={overview.deviation_count}
+            valueColor="text-amber-300"
+            footnote="同指标阈值不统一"
+            icon={<SlidersIcon className="w-3.5 h-3.5 text-amber-400" />}
+            delay={0.15}
+          />
+          <CoverageRateCard rate={overview.coverage_rate} delay={0.2} />
+        </div>
+      ) : null}
+
+      {/* Tab Content */}
+      {loading ? (
+        <MatrixSkeleton />
+      ) : (
+        <>
+          {activeTab === 'matrix' && matrix && (
+            <div className="bg-sentinel-card border border-sentinel-border rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.25s' }}>
+              {/* Matrix Header with Legend */}
+              <div className="px-6 py-4 border-b border-slate-800/60 flex items-center justify-between">
+                <h2 className="text-slate-100 font-semibold text-[15px]">监控覆盖对比矩阵</h2>
+                <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500/40" />
+                    已覆盖（阈值达标）
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded bg-amber-500/20 border border-amber-500/40" />
+                    已覆盖（阈值偏差）
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded bg-orange-500/20 border border-orange-500/40" />
+                    部分覆盖
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded bg-rose-500/20 border border-rose-500/40" />
+                    缺失
+                  </span>
+                </div>
+              </div>
+
+              {/* Matrix Table */}
+              {matrix.categories.length === 0 || matrix.sites.length === 0 ? (
+                <EmptyState message="暂无矩阵数据" hint="请先完成站点快照导入" />
+              ) : (
+                <div className="overflow-x-auto p-6">
+                  <table className="w-full text-[12px] border-separate" style={{ borderSpacing: '4px' }}>
+                    <thead>
+                      <tr>
+                        <th className="text-left text-slate-500 text-[11px] uppercase tracking-wider px-3 py-2 sticky left-0 bg-sentinel-card z-10">
+                          指标大类
+                        </th>
+                        {matrix.sites.map((site) => (
+                          <th key={site.site_id} className="text-center text-slate-400 px-3 py-2 min-w-[90px] sticky top-0 bg-sentinel-card z-20">
+                            <div>{site.site_name}</div>
+                          </th>
+                        ))}
+                        <th className="text-center text-violet-300 px-3 py-2 min-w-[90px] sticky top-0 bg-sentinel-card z-20">
+                          <div>基线阈值</div>
+                          <div className="text-[9px] text-slate-600">建议值</div>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {matrix.categories.map((categoryName, catIdx) => {
+                        const rowCells = matrix.matrix[catIdx];
+                        const baseline = matrix.baseline_thresholds?.[catIdx] ?? '—';
+                        return (
+                        <tr key={categoryName}>
+                          <td className="text-slate-300 text-[12px] font-medium px-3 py-2.5 sticky left-0 bg-sentinel-card z-10">
+                            {categoryName}
+                          </td>
+                          {matrix.sites.map((site, siteIdx) => {
+                            const cell = rowCells?.[siteIdx];
+                            const covered = cell?.covered_hosts ?? 0;
+                            const total = cell?.total_hosts ?? 0;
+                            const rate = total > 0 ? covered / total : 0;
+                            return (
+                              <td
+                                key={site.site_id}
+                                onMouseEnter={(e) => {
+                                  const cellData = cell ?? { status: 'missing' as const, value: null, has_deviation: false, covered_hosts: 0, total_hosts: 0 };
+                                  handleCellEnter(e, categoryName, site.site_name, cellData, baseline);
+                                }}
+                                onMouseLeave={handleCellLeave}
+                                onClick={() => handleCellClick(site.site_id, categoryName)}
+                                className="p-0"
+                              >
+                                <div
+                                  className={`text-center px-3 py-2.5 rounded-lg cursor-pointer transition-all hover:scale-[1.02] ${
+                                    !cell || cell.status === 'missing'
+                                      ? 'bg-rose-500/10 border border-rose-500/25'
+                                      : cell.status === 'deviation'
+                                        ? 'bg-amber-500/10 border border-amber-500/25'
+                                        : cell.status === 'partial'
+                                          ? rate >= 0.5
+                                            ? 'bg-orange-400/10 border border-orange-400/25'
+                                            : 'bg-orange-500/10 border border-orange-500/25'
+                                          : 'bg-emerald-500/10 border border-emerald-500/25'
+                                  }`}
+                                >
+                                  {!cell || cell.status === 'missing' ? (
+                                    <XCircleIcon className="w-[11px] h-[11px] text-rose-400 inline-block" />
+                                  ) : cell.status === 'deviation' ? (
+                                    <>
+                                      <span className="text-amber-300 font-mono text-[11px] font-medium">{cell.value ?? '—'}</span>
+                                      <WarningIcon className="w-[9px] h-[9px] text-amber-400 inline-block ml-0.5" />
+                                      {total > 0 && (
+                                        <span className="text-amber-200/60 font-mono text-[9px] ml-1">{covered}/{total}</span>
+                                      )}
+                                    </>
+                                  ) : cell.status === 'partial' ? (
+                                    <span className="text-orange-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                  ) : total > 0 ? (
+                                    <span className="text-emerald-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                  ) : cell.value ? (
+                                    <span className="text-emerald-300 font-mono text-[11px] font-medium">{cell.value}</span>
+                                  ) : (
+                                    <CheckCircleIcon className="w-[11px] h-[11px] text-emerald-400 inline-block" />
+                                  )}
+                                </div>
+                              </td>
+                            );
+                          })}
+                          <td className="text-center px-3 py-2.5">
+                            <span className="text-violet-300 font-mono text-[11px] bg-violet-500/10 border border-violet-500/20 px-2 py-1 rounded">
+                              {baseline}
+                            </span>
+                          </td>
+                        </tr>
+                      )})}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'thresholds' && (
+            <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.25s' }}>
+              <h2 className="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
+                <SlidersIcon className="w-[13px] h-[13px] text-amber-400" />
+                阈值偏差详情
+                <span className="text-amber-300 font-mono text-[12px]">
+                  ({thresholds.length})
+                </span>
+              </h2>
+              {loadingThresholds ? (
+                <div className="space-y-2">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i} className="h-16 bg-slate-800/40 rounded-xl animate-pulse" style={{ animationDelay: `${i * 0.05}s` }} />
+                  ))}
+                </div>
+              ) : thresholds.length === 0 ? (
+                <EmptyState message="暂无阈值偏差" hint="所有站点指标阈值一致" />
+              ) : (
+                <div className="space-y-2">
+                  {thresholds.map((dev) => (
+                    <DeviationItem key={dev.metric_category} dev={dev} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'changes' && (
+            <div className="space-y-5">
+              {/* Change tracking placeholder */}
+              <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.25s' }}>
+                <h2 className="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
+                  <InfoIcon className="w-[13px] h-[13px] text-cyan-400" />
+                  变更追踪
+                </h2>
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-cyan-500/5 border border-cyan-500/15 text-[13px] text-slate-400">
+                  <InfoIcon className="w-4 h-4 text-cyan-400 shrink-0" />
+                  变更追踪数据随下次快照导入更新
+                </div>
+              </div>
+
+              {/* Unmapped Keys */}
+              <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.3s' }}>
+                <h2 className="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
+                  <WarningIcon className="w-[13px] h-[13px] text-amber-400" />
+                  未映射 Key 清单
+                  {unmapped.length > 0 && (
+                    <span className="text-amber-300 font-mono text-[12px]">({unmapped.length})</span>
+                  )}
+                </h2>
+                <p className="text-[11px] text-slate-500 mb-4">
+                  这些 item_key 未匹配内置 Zabbix 模板映射规则，建议手动配置映射
+                </p>
+                {loadingUnmapped ? (
+                  <div className="space-y-2">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="h-10 bg-slate-800/40 rounded-xl animate-pulse" style={{ animationDelay: `${i * 0.05}s` }} />
+                    ))}
+                  </div>
+                ) : unmapped.length === 0 ? (
+                  <EmptyState message="暂无未映射 Key" hint="所有 item_key 均已匹配映射规则" />
+                ) : (
+                  <table className="w-full text-[12px]">
+                    <thead>
+                      <tr className="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+                        <th className="px-4 py-2.5 text-left">Item Key</th>
+                        <th className="px-4 py-2.5 text-left">站点</th>
+                        <th className="px-4 py-2.5 text-center">数量</th>
+                        <th className="px-4 py-2.5 text-left">示例主机</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {unmapped.map((item, i) => (
+                        <tr
+                          key={`${item.item_key}-${item.site_name}`}
+                          className="border-b border-slate-800/40 hover:bg-slate-800/20 transition animate-rise"
+                          style={{ animationDelay: `${i * 0.02}s` }}
+                        >
+                          <td className="px-4 py-2.5 font-mono text-slate-300 text-[11px] max-w-[280px] truncate">
+                            {item.item_key}
+                          </td>
+                          <td className="px-4 py-2.5 text-slate-400">{item.site_name}</td>
+                          <td className="px-4 py-2.5 text-center font-mono text-slate-300">{item.count}</td>
+                          <td className="px-4 py-2.5 text-slate-500 font-mono text-[11px]">{item.sample_host}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Gap + Deviation Summary (2-column) */}
+      {!loading && (
+        <div className="grid grid-cols-2 gap-5">
+          {/* Coverage Gaps */}
+          <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.3s' }}>
+            <h2 className="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
+              <XCircleIcon className="w-[13px] h-[13px] text-rose-400" />
+              覆盖缺口清单
+              <span className="text-rose-300 font-mono text-[12px]">({gaps.length})</span>
+            </h2>
+            {gaps.length === 0 ? (
+              <EmptyState message="暂无覆盖缺口" hint="所有指标均已覆盖" />
+            ) : (
+              <div className="space-y-2">
+                {gaps.map((gap) => (
+                  <GapListItem key={`${gap.metric_category}-${gap.site_id}`} gap={gap} />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Threshold Deviations Summary */}
+          <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.35s' }}>
+            <h2 className="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
+              <SlidersIcon className="w-[13px] h-[13px] text-amber-400" />
+              阈值偏差清单
+              <span className="text-amber-300 font-mono text-[12px]">({thresholds.length})</span>
+            </h2>
+            {thresholds.length === 0 && activeTab !== 'thresholds' ? (
+              <div className="text-[11px] text-slate-600 text-center py-6">
+                切换到「阈值偏差」标签页加载详情
+              </div>
+            ) : thresholds.length === 0 ? (
+              <EmptyState message="暂无阈值偏差" hint="所有站点指标阈值一致" />
+            ) : (
+              <div className="space-y-2">
+                {thresholds.slice(0, 8).map((dev) => (
+                  <DeviationItem key={dev.metric_category} dev={dev} />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Cell Detail Modal */}
+      {(loadingCellDetail || cellDetail) && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          onClick={() => setCellDetail(null)}
+        >
+          <div
+            className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {loadingCellDetail ? (
+              <div className="p-8 flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-slate-600 border-t-violet-400 rounded-full animate-spin" />
+              </div>
+            ) : cellDetail ? (
+              <>
+                <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-slate-100 font-semibold text-[15px]">
+                      {cellDetail.site_name} — {cellDetail.metric_category}
+                    </h3>
+                    <p className="text-slate-500 text-[11px] mt-0.5">
+                      已覆盖 <span className="text-emerald-300 font-mono">{cellDetail.covered_hosts}</span>
+                      /<span className="text-slate-300 font-mono">{cellDetail.total_hosts}</span> 台主机
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setCellDetail(null)}
+                    className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-slate-200 transition"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="px-6 py-4 overflow-y-auto max-h-[60vh]">
+                  <table className="w-full text-[12px]">
+                    <thead>
+                      <tr className="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+                        <th className="px-3 py-2 text-left">主机</th>
+                        <th className="px-3 py-2 text-center">状态</th>
+                        <th className="px-3 py-2 text-center">监控项数</th>
+                        <th className="px-3 py-2 text-left">最近值</th>
+                        <th className="px-3 py-2 text-left">阈值</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {cellDetail.hosts.map((host) => (
+                        <tr
+                          key={host.host}
+                          className={`border-b border-slate-800/40 ${
+                            host.has_monitoring ? '' : 'bg-rose-500/5'
+                          }`}
+                        >
+                          <td className="px-3 py-2 text-slate-300 font-mono text-[11px]">{host.host}</td>
+                          <td className="px-3 py-2 text-center">
+                            {host.has_monitoring ? (
+                              <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-400 inline-block" />
+                            ) : (
+                              <XCircleIcon className="w-3.5 h-3.5 text-rose-400 inline-block" />
+                            )}
+                          </td>
+                          <td className="px-3 py-2 text-center font-mono text-slate-400">{host.item_count}</td>
+                          <td className="px-3 py-2 text-slate-400 font-mono text-[11px]">
+                            {host.last_value ?? '—'}
+                          </td>
+                          <td className="px-3 py-2 text-slate-400 font-mono text-[11px]">
+                            {host.threshold ?? '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="px-6 py-3 border-t border-slate-800 bg-slate-900/50 text-[11px] text-slate-500 flex items-center gap-2">
+                  <InfoIcon className="w-3 h-3" />
+                  基线阈值: <span className="text-violet-300 font-mono">{cellDetail.baseline_threshold}</span>
+                </div>
+              </>
+            ) : null}
+          </div>
+        </div>
+      )}
+
+      {/* Tooltip */}
+      {tooltip && <CellTooltip data={tooltip.data} x={tooltip.x} y={tooltip.y} />}
+    </div>
+  )
+}
+
+export default Coverage

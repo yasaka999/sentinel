@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瞭望塔 Sentinel · 统计报表</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="shared.js"></script>
+</head>
+<body class="bg-[#060b18] text-slate-300 min-h-screen relative overflow-x-hidden">
+<div class="ambient bg-cyan-500" style="top:-180px;right:-120px"></div>
+<div class="ambient bg-indigo-600" style="bottom:-200px;left:-80px"></div>
+<div class="ml-[212px] min-h-screen relative z-10 main-content"></div>
+<script>
+initLayout('reports', `<i class="fa-solid fa-chart-line text-cyan-400"></i><span class="text-slate-500">系统</span><i class="fa-solid fa-angle-right text-slate-600 text-[10px]"></i><span class="text-slate-200">统计报表</span>`);
+</script>
+
+<main class="px-7 py-6 space-y-5 relative z-10">
+  <div class="flex items-end justify-between rise">
+    <div>
+      <h1 class="text-slate-100 text-[22px] font-semibold tracking-tight">统计报表</h1>
+      <p class="text-slate-500 text-[13px] mt-1">告警趋势 · Top 噪声 · 站点健康评分 · MTTR 概览 · 含离线延迟说明</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1 bg-slate-900/60 border border-slate-800 rounded-lg p-0.5 text-[12px]">
+        <button class="px-3 py-1.5 rounded-md text-slate-500 hover:text-slate-300 transition">今日</button>
+        <button class="px-3 py-1.5 rounded-md bg-cyan-500/15 text-cyan-300 font-medium">本周</button>
+        <button class="px-3 py-1.5 rounded-md text-slate-500 hover:text-slate-300 transition">本月</button>
+        <button class="px-3 py-1.5 rounded-md text-slate-500 hover:text-slate-300 transition">自定义</button>
+      </div>
+      <button class="px-3.5 py-2 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 text-[13px] transition flex items-center gap-2"><i class="fa-solid fa-download text-[11px]"></i>导出 PDF</button>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="grid grid-cols-4 gap-4">
+    <div class="card rounded-2xl p-5 rise"><div class="text-slate-400 text-[12px] mb-2 flex items-center gap-2"><i class="fa-solid fa-bell text-rose-400"></i>本周告警总数</div><div class="num text-3xl font-bold text-slate-100">847</div><div class="text-[11px] text-slate-500 mt-2">较上周 <span class="text-rose-300 num">+12%</span></div></div>
+    <div class="card rounded-2xl p-5 rise" style="animation-delay:.05s"><div class="text-slate-400 text-[12px] mb-2 flex items-center gap-2"><i class="fa-solid fa-volume-xmark text-amber-400"></i>已确认/抑制</div><div class="num text-3xl font-bold text-amber-300">523</div><div class="text-[11px] text-slate-500 mt-2">抑制率 <span class="num">61.7%</span></div></div>
+    <div class="card rounded-2xl p-5 rise" style="animation-delay:.1s"><div class="text-slate-400 text-[12px] mb-2 flex items-center gap-2"><i class="fa-solid fa-stopwatch text-sky-400"></i>平均 MTTR</div><div class="flex items-baseline gap-1"><span class="num text-3xl font-bold text-slate-100">27</span><span class="text-[12px] text-slate-500">分钟</span></div><div class="text-[11px] text-slate-500 mt-2">较上周 <span class="text-emerald-300 num">-3 min</span></div></div>
+    <div class="card rounded-2xl p-5 rise" style="animation-delay:.15s"><div class="text-slate-400 text-[12px] mb-2 flex items-center gap-2"><i class="fa-solid fa-table-cells text-violet-400"></i>覆盖达标率</div><div class="num text-3xl font-bold text-slate-100">87.5</div><div class="text-[11px] text-slate-500 mt-2">7 项缺口待整改</div></div>
+  </div>
+
+  <div class="grid grid-cols-12 gap-5">
+    <!-- 告警趋势图 -->
+    <div class="col-span-8 card rounded-2xl p-6 rise" style="animation-delay:.2s">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-slate-100 font-semibold text-[15px] flex items-center gap-2"><i class="fa-solid fa-chart-area text-cyan-400 text-[13px]"></i>告警量趋势 · 近 7 天</h2>
+        <div class="flex items-center gap-3 text-[11px] text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-cyan-400"></span>灾难</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-orange-400"></span>严重</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-yellow-400"></span>警告</span>
+        </div>
+      </div>
+      <!-- 柱状图 -->
+      <div class="flex items-end justify-between gap-2 h-48" id="trendChart"></div>
+      <div class="flex justify-between mt-2 text-[10px] text-slate-600"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+    </div>
+
+    <!-- 严重度分布 -->
+    <div class="col-span-4 card rounded-2xl p-6 rise" style="animation-delay:.25s">
+      <h2 class="text-slate-100 font-semibold text-[15px] mb-4">严重度分布</h2>
+      <div class="flex items-center justify-center mb-4">
+        <div class="relative w-36 h-36">
+          <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#1e293b" stroke-width="14"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#ef4444" stroke-width="14" stroke-dasharray="251.2" stroke-dashoffset="213.5" opacity=".9"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#f97316" stroke-width="14" stroke-dasharray="251.2" stroke-dashoffset="176" opacity=".9" transform="rotate(54 50 50)"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#eab308" stroke-width="14" stroke-dasharray="251.2" stroke-dashoffset="101" opacity=".9" transform="rotate(158 50 50)"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#3b82f6" stroke-width="14" stroke-dasharray="251.2" stroke-dashoffset="226" opacity=".9" transform="rotate(248 50 50)"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center"><span class="num text-2xl font-bold text-slate-100">847</span><span class="text-[10px] text-slate-500">本周总计</span></div>
+        </div>
+      </div>
+      <div class="space-y-2 text-[12px]">
+        <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>灾难</span><span class="text-slate-400 num">15%</span></div>
+        <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-orange-500"></span>严重</span><span class="text-slate-400 num">30%</span></div>
+        <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-yellow-500"></span>警告</span><span class="text-slate-400 num">40%</span></div>
+        <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>提醒</span><span class="text-slate-400 num">15%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-5">
+    <!-- Top 噪声主机 -->
+    <div class="card rounded-2xl p-6 rise" style="animation-delay:.3s">
+      <h2 class="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2"><i class="fa-solid fa-volume-high text-amber-400 text-[13px]"></i>Top 噪声主机（告警频次）</h2>
+      <div class="space-y-3" id="noiseList"></div>
+    </div>
+
+    <!-- 站点健康评分 -->
+    <div class="card rounded-2xl p-6 rise" style="animation-delay:.35s">
+      <h2 class="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2"><i class="fa-solid fa-heart-pulse text-rose-400 text-[13px]"></i>站点健康评分</h2>
+      <div class="space-y-3" id="healthList"></div>
+    </div>
+  </div>
+
+  <!-- 延迟说明 -->
+  <div class="card rounded-2xl p-5 rise flex items-start gap-3 border-amber-500/20" style="animation-delay:.4s">
+    <i class="fa-solid fa-circle-info text-amber-400 text-[14px] mt-0.5"></i>
+    <div class="text-[12px] text-slate-400">
+      <span class="text-amber-300 font-medium">离线延迟说明：</span>本报表数据基于各站点离线同步告警包汇总，告警事件时间与中心入库时间存在同步延迟（平均 4-5 分钟，最长不超过同步周期+通道延迟）。MTTR 统计已扣除同步延迟影响，以站点侧实际事件时间计算。覆盖达标率基于最新监控项快照（通常 24h 内）。
+    </div>
+  </div>
+</main>
+
+<script>
+// 趋势图
+const trend=[
+  {day:'周一',disaster:18,high:35,avg:48,warn:12},
+  {day:'周二',disaster:12,high:28,avg:42,warn:8},
+  {day:'周三',disaster:22,high:40,avg:55,warn:15},
+  {day:'周四',disaster:8,high:22,avg:35,warn:6},
+  {day:'周五',disaster:15,high:30,avg:44,warn:10},
+  {day:'周六',disaster:5,high:15,avg:25,warn:4},
+  {day:'周日',disaster:25,high:42,avg:60,warn:18},
+];
+const max=Math.max(...trend.map(d=>d.disaster+d.high+d.avg+d.warn));
+document.getElementById('trendChart').innerHTML=trend.map(d=>{
+  const t=d.disaster+d.high+d.avg+d.warn;
+  return `<div class="flex-1 flex flex-col items-center gap-0.5 group cursor-pointer">
+    <div class="text-[10px] text-slate-500 num opacity-0 group-hover:opacity-100 transition">${t}</div>
+    <div class="w-full flex flex-col rounded-md overflow-hidden" style="height:${t/max*180}px">
+      <div style="height:${d.disaster/t*100}%;background:#ef4444;opacity:.85" title="灾难 ${d.disaster}"></div>
+      <div style="height:${d.high/t*100}%;background:#f97316;opacity:.85" title="严重 ${d.high}"></div>
+      <div style="height:${d.avg/t*100}%;background:#eab308;opacity:.85" title="警告 ${d.avg}"></div>
+      <div style="height:${d.warn/t*100}%;background:#3b82f6;opacity:.85" title="提醒 ${d.warn}"></div>
+    </div>
+  </div>`;
+}).join('');
+
+// 噪声
+const noise=[
+  {host:'web-02',site:'北京机房',count:47,trend:'up'},
+  {host:'app-07',site:'北京机房',count:38,trend:'up'},
+  {host:'nginx-01',site:'上海机房',count:31,trend:'flat'},
+  {host:'redis-01',site:'成都机房',count:28,trend:'down'},
+  {host:'kafka-03',site:'上海机房',count:22,trend:'up'},
+  {host:'es-node-02',site:'北京机房',count:18,trend:'flat'},
+];
+const trendIcon={up:'<i class="fa-solid fa-arrow-trend-up text-rose-400 text-[10px]"></i>',down:'<i class="fa-solid fa-arrow-trend-down text-emerald-400 text-[10px]"></i>',flat:'<i class="fa-solid fa-minus text-slate-500 text-[10px]"></i>'};
+document.getElementById('noiseList').innerHTML=noise.map((n,i)=>{
+  const w=Math.round(n.count/47*100);
+  return `<div class="flex items-center gap-3">
+    <span class="num text-slate-600 text-[11px] w-4">${i+1}</span>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center gap-2 mb-1"><span class="text-slate-200 text-[12px] font-medium truncate">${n.host}</span><span class="text-[10px] text-slate-500">${n.site}</span>${trendIcon[n.trend]}</div>
+      <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full" style="width:${w}%"></div></div>
+    </div>
+    <span class="num text-slate-300 text-[13px] font-semibold w-8 text-right">${n.count}</span>
+  </div>`;
+}).join('');
+
+// 健康
+const health=[
+  {site:'上海机房',score:96,color:'emerald'},
+  {site:'北京机房',score:72,color:'rose'},
+  {site:'成都机房',score:78,color:'orange'},
+  {site:'广州机房',score:85,color:'amber'},
+  {site:'武汉机房',score:99,color:'emerald'},
+  {site:'哈尔滨机房',score:98,color:'emerald'},
+  {site:'西安机房',score:91,color:'amber'},
+  {site:'昆明机房',score:0,color:'slate'},
+];
+const colorMap={emerald:'from-emerald-400 to-emerald-500',rose:'from-rose-400 to-rose-500',orange:'from-orange-400 to-orange-500',amber:'from-amber-400 to-orange-500',slate:'from-slate-600 to-slate-700'};
+document.getElementById('healthList').innerHTML=health.map(h=>`
+  <div class="flex items-center gap-3">
+    <span class="text-slate-300 text-[12px] w-20 truncate">${h.site}</span>
+    <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r ${colorMap[h.color]} rounded-full transition-all" style="width:${h.score}%"></div></div>
+    <span class="num text-slate-${h.score>=90?'200':h.score>=75?'300':h.score>0?'300':'600'} text-[13px] font-semibold w-8 text-right ${h.score>=90?'text-emerald-300':h.score>=75?'text-amber-300':h.score>0?'text-rose-300':'text-slate-600'}">${h.score||'--'}</span>
+  </div>`).join('');
+</script>
+</body>
+</html>

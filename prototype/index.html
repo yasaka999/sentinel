@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瞭望塔 Sentinel · 全局态势总览</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root{color-scheme:dark;}
+  body{font-family:'PingFang SC','HarmonyOS Sans','-apple-system','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+  .num{font-family:'JetBrains Mono','SF Mono','Menlo',ui-monospace,monospace;font-variant-numeric:tabular-nums;}
+  .scrollbar-hide::-webkit-scrollbar{display:none}.scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
+  .card{background:#0b1222;border:1px solid rgba(148,163,184,.10);}
+  .ambient{position:fixed;width:520px;height:520px;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:.18}
+  .ring-spin{animation:ringspin 18s linear infinite}@keyframes ringspin{to{transform:rotate(360deg)}}
+  .dashflow{stroke-dasharray:3 7;animation:dashf 1.6s linear infinite}@keyframes dashf{to{stroke-dashoffset:-20}}
+  .blink{animation:bk 1.6s ease-in-out infinite}@keyframes bk{0%,100%{opacity:1}50%{opacity:.35}}
+  .rise{animation:rs .55s cubic-bezier(.16,1,.3,1) backwards}@keyframes rs{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .citydot{position:absolute;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%)}
+  .halo::before{content:'';position:absolute;left:50%;top:50%;height:6px;width:6px;margin:-3px;border-radius:50%;background:currentColor;box-shadow:0 0 0 6px rgb(from currentColor r g b / .15);animation:hexp 2.4s ease-out infinite}
+  @keyframes hexp{0%{box-shadow:0 0 0 0 rgb(from currentColor r g b / .35)}80%,100%{box-shadow:0 0 0 22px rgb(from currentColor r g b / 0)}}
+  .nav-active{background:linear-gradient(90deg,rgba(34,211,238,.18),transparent);color:#22d3ee;border-left:2px solid #22d3ee}
+  .nav-item:hover{background:rgba(148,163,184,.06);color:#e2e8f0}
+  .nav-item{color:#64748b;border-left:2px solid transparent}
+  .tag-disaster{background:rgba(239,68,68,.14);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+  .tag-high{background:rgba(249,115,22,.14);color:#fdba74;border:1px solid rgba(249,115,22,.35)}
+  .tag-avg{background:rgba(234,179,8,.14);color:#fde047;border:1px solid rgba(234,179,8,.35)}
+  .tag-warn{background:rgba(59,130,246,.14);color:#93c5fd;border:1px solid rgba(59,130,246,.35)}
+  .tag-info{background:rgba(148,163,184,.12);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}
+  ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#1e293b;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:#334155}
+  .glow-cyan{box-shadow:0 0 0 1px rgba(34,211,238,.4),0 0 22px rgba(34,211,238,.15)}
+</style>
+</head>
+<body class="bg-[#060b18] text-slate-300 min-h-screen relative overflow-x-hidden">
+<div class="ambient bg-cyan-500" style="top:-180px;right:-120px"></div>
+<div class="ambient bg-indigo-600" style="bottom:-200px;left:-80px"></div>
+
+<!-- Sidebar -->
+<aside class="fixed left-0 top-0 bottom-0 w-[212px] bg-[#070d1c]/80 backdrop-blur-xl border-r border-slate-800/60 z-30 flex flex-col">
+  <div class="px-5 pt-6 pb-4 border-b border-slate-800/60">
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
+          <i class="fa-solid fa-tower-broadcast text-white text-sm"></i>
+        </div>
+        <div class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 blink"></div>
+      </div>
+      <div>
+        <div class="text-slate-100 font-semibold text-[15px] tracking-tight">瞭望塔 Sentinel</div>
+        <div class="text-[10px] text-slate-500 mt-0.5">多地告警汇聚中心 v1.1</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="flex-1 px-2.5 pt-3 pb-2 overflow-y-auto scrollbar-hide text-[13px] font-medium">
+    <div class="px-3 pt-2 pb-1.5 text-[10px] uppercase tracking-wider text-slate-600">监控</div>
+    <a href="index.html" class="nav-item nav-active flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all"><i class="fa-solid fa-gauge-high w-4 text-center"></i>全局总览</a>
+    <a href="alerts.html" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all"><i class="fa-solid fa-bell w-4 text-center"></i>告警列表<span class="ml-auto text-[11px] num bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded">17</span></a>
+    <a href="alert-detail.html" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all"><i class="fa-solid fa-rectangle-list w-4 text-center"></i>告警详情</a>
+
+    <div class="px-3 pt-4 pb-1.5 text-[10px] uppercase tracking-wider text-slate-600">汇聚</div>
+    <a href="sync.html" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all"><i class="fa-solid fa-arrows-rotate w-4 text-center"></i>站点同步监控</a>
+    <a href="ingest.html" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all"><i class="fa-solid fa-cloud-arrow-up w-4 text-center"></i>数据导入</a>
+
+    <div class="px-3 pt-4 pb-1.5 text-[10px] uppercase tracking-wider text-slate-600">盘点</div>
+    <a href="inventory.html" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all"><i class="fa-solid fa-table-cells w-4 text-center"></i>监控覆盖盘点</a>
+    <a href="catalog.html" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all"><i class="fa-solid fa-list-tree w-4 text-center"></i>监控项目录</a>
+
+    <div class="px-3 pt-4 pb-1.5 text-[10px] uppercase tracking-wider text-slate-600">系统</div>
+    <a href="sites.html" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all"><i class="fa-solid fa-server w-4 text-center"></i>站点管理</a>
+    <a href="reports.html" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all"><i class="fa-solid fa-chart-line w-4 text-center"></i>统计报表</a>
+    <a href="settings.html" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all"><i class="fa-solid fa-sliders w-4 text-center"></i>系统设置</a>
+  </nav>
+
+  <div class="p-3 border-t border-slate-800/60">
+    <div class="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-slate-800/40 cursor-pointer transition">
+      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-400 to-indigo-600 flex items-center justify-center text-white text-xs font-semibold">运</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-slate-200 text-[12px] font-medium truncate">值班运维</div>
+        <div class="text-[10px] text-slate-500">华东区域 · 当班</div>
+      </div>
+      <i class="fa-solid fa-ellipsis-vertical text-slate-600 text-xs"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="ml-[212px] min-h-screen relative z-10">
+  <!-- Header -->
+  <header class="sticky top-0 z-20 backdrop-blur-xl bg-[#060b18]/70 border-b border-slate-800/50">
+    <div class="flex items-center gap-4 px-7 h-16">
+      <div class="flex items-center gap-2 text-[13px]">
+        <i class="fa-solid fa-gauge-high text-cyan-400"></i>
+        <span class="text-slate-500">监控</span>
+        <i class="fa-solid fa-angle-right text-slate-600 text-[10px]"></i>
+        <span class="text-slate-200">全局总览</span>
+      </div>
+      <div class="flex-1"></div>
+      <div class="relative w-72">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 text-xs"></i>
+        <input type="text" placeholder="搜索告警 / 主机 / 站点…" class="w-full bg-slate-900/60 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-[13px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition">
+      </div>
+      <button class="relative w-9 h-9 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 flex items-center justify-center transition group">
+        <i class="fa-solid fa-bell text-slate-400 group-hover:text-slate-200 text-sm"></i>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+        <div class="w-1.5 h-1.5 rounded-full bg-emerald-400 blink"></div>
+        <span class="text-[11px] text-emerald-300 font-medium">系统运行中</span>
+      </div>
+      <div class="text-[12px] text-slate-500 num" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <main class="px-7 py-6 space-y-6">
+    <!-- 页面标题 -->
+    <div class="flex items-end justify-between rise" style="animation-delay:.02s">
+      <div>
+        <h1 class="text-slate-100 text-[22px] font-semibold tracking-tight">全局态势总览</h1>
+        <p class="text-slate-500 text-[13px] mt-1">实时汇聚 <span class="text-cyan-400 num">12</span> 个站点 · <span class="text-slate-300 num">1,847</span> 台主机 · 最后同步 <span class="text-slate-400">3 分钟前</span></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1 bg-slate-900/60 border border-slate-800 rounded-lg p-0.5 text-[12px]">
+          <button class="px-3 py-1.5 rounded-md bg-cyan-500/15 text-cyan-300 font-medium">全部站点</button>
+          <button class="px-3 py-1.5 rounded-md text-slate-500 hover:text-slate-300 transition">仅告警</button>
+          <button class="px-3 py-1.5 rounded-md text-slate-500 hover:text-slate-300 transition">仅异常</button>
+        </div>
+        <button class="px-3.5 py-2 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 text-[13px] transition flex items-center gap-2"><i class="fa-solid fa-arrows-rotate text-[11px]"></i>刷新</button>
+      </div>
+    </div>
+
+    <!-- KPI 行 -->
+    <div class="grid grid-cols-5 gap-4">
+      <div class="card rounded-2xl p-5 rise" style="animation-delay:.05s">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2 text-slate-400 text-[12px]"><i class="fa-solid fa-bell text-rose-400"></i>活跃告警</div>
+          <i class="fa-solid fa-arrow-trend-up text-rose-400 text-[11px]"></i>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="num text-3xl font-bold text-slate-100">17</span>
+          <span class="text-[11px] text-rose-300 num">+3</span>
+        </div>
+        <div class="mt-3 flex items-center gap-1.5 text-[11px]">
+          <span class="tag-disaster num px-1.5 py-0.5 rounded">灾难 2</span>
+          <span class="tag-high num px-1.5 py-0.5 rounded">严重 5</span>
+          <span class="tag-avg num px-1.5 py-0.5 rounded">警告 10</span>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-5 rise" style="animation-delay:.1s">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2 text-slate-400 text-[12px]"><i class="fa-solid fa-server text-cyan-400"></i>接入站点</div>
+          <i class="fa-solid fa-circle-check text-emerald-400 text-[11px]"></i>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="num text-3xl font-bold text-slate-100">12</span>
+          <span class="text-[11px] text-slate-500">/ 14 规划</span>
+        </div>
+        <div class="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400">
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>正常 9</span>
+          <span class="flex items-center gap-1 ml-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>延迟 2</span>
+          <span class="flex items-center gap-1 ml-2"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>失联 1</span>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-5 rise" style="animation-delay:.15s">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2 text-slate-400 text-[12px]"><i class="fa-solid fa-clock text-amber-400"></i>平均同步延迟</div>
+          <i class="fa-solid fa-arrow-trend-down text-emerald-400 text-[11px]"></i>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="num text-3xl font-bold text-slate-100">4.2</span>
+          <span class="text-[11px] text-slate-500">分钟</span>
+        </div>
+        <div class="mt-3 text-[11px] text-slate-500">SLA ≤ 10 min · 达标率 <span class="text-emerald-300 num">98.6%</span></div>
+      </div>
+
+      <div class="card rounded-2xl p-5 rise" style="animation-delay:.2s">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2 text-slate-400 text-[12px]"><i class="fa-solid fa-table-cells text-violet-400"></i>监控覆盖达标</div>
+          <i class="fa-solid fa-arrow-trend-up text-emerald-400 text-[11px]"></i>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="num text-3xl font-bold text-slate-100">87.5</span>
+          <span class="text-[11px] text-slate-500">%</span>
+        </div>
+        <div class="mt-3 flex items-center gap-2">
+          <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500 rounded-full" style="width:87.5%"></div></div>
+          <span class="text-[11px] text-slate-500 num">7 缺口</span>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-5 rise" style="animation-delay:.25s">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2 text-slate-400 text-[12px]"><i class="fa-solid fa-stopwatch text-sky-400"></i>今日 MTTR</div>
+          <i class="fa-solid fa-arrow-trend-down text-emerald-400 text-[11px]"></i>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="num text-3xl font-bold text-slate-100">23</span>
+          <span class="text-[11px] text-slate-500">分钟</span>
+        </div>
+        <div class="mt-3 text-[11px] text-slate-500">较昨日 <span class="text-emerald-300 num">-8 min</span> · 周均 27 min</div>
+      </div>
+    </div>
+
+    <!-- 地图 + 实时告警流 -->
+    <div class="grid grid-cols-12 gap-4">
+      <!-- 拓扑地图 -->
+      <div class="col-span-8 card rounded-2xl p-6 rise" style="animation-delay:.3s">
+        <div class="flex items-center justify-between mb-1">
+          <div>
+            <h2 class="text-slate-100 font-semibold text-[15px]">全国站点态势</h2>
+            <p class="text-slate-500 text-[12px] mt-0.5">点击节点查看站点详情 · 数据新鲜度实时标注</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>正常</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>延迟</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-400"></span>告警/失联</span>
+          </div>
+        </div>
+
+        <div class="relative mt-2" style="aspect-ratio: 16/10;">
+          <!-- 中国地图 SVG 轮廓 -->
+          <svg viewBox="0 0 800 500" class="w-full h-full" fill="none">
+            <!-- 简化中国轮廓 -->
+            <path d="M180,120 C220,90 290,75 360,80 C430,70 520,82 580,110 C650,130 700,180 720,240 C735,290 730,350 700,400 C660,440 580,460 480,455 C400,460 320,445 260,410 C200,375 160,320 150,260 C145,200 155,150 180,120 Z" stroke="rgba(34,211,238,.18)" stroke-width="1.5" fill="rgba(34,211,238,.025)"/>
+            <!-- 内陆纹理线 -->
+            <path d="M300,150 Q400,200 500,170" stroke="rgba(148,163,184,.06)" stroke-width="1" stroke-dasharray="2 4"/>
+            <path d="M250,280 Q400,320 550,290" stroke="rgba(148,163,184,.06)" stroke-width="1" stroke-dasharray="2 4"/>
+            <path d="M320,380 Q450,400 580,370" stroke="rgba(148,163,184,.06)" stroke-width="1" stroke-dasharray="2 4"/>
+
+            <!-- 中心节点 -->
+            <g transform="translate(420,250)">
+              <circle r="32" fill="none" stroke="rgba(34,211,238,.2)" stroke-width="1" class="ring-spin" style="transform-origin:center"/>
+              <circle r="44" fill="none" stroke="rgba(34,211,238,.1)" stroke-width="1" class="ring-spin" style="transform-origin:center;animation-direction:reverse;animation-duration:24s"/>
+              <circle r="14" fill="rgba(34,211,238,.12)" stroke="#22d3ee" stroke-width="1.5"/>
+              <text y="-24" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="600">中心 Sentinel</text>
+            </g>
+
+            <!-- 连线 - 上海 -->
+            <line x1="420" y1="250" x2="560" y2="300" stroke="rgba(34,211,238,.4)" stroke-width="1.2" class="dashflow"/>
+            <!-- 北京 -->
+            <line x1="420" y1="250" x2="440" y2="150" stroke="rgba(34,211,238,.4)" stroke-width="1.2" class="dashflow"/>
+            <!-- 广州 -->
+            <line x1="420" y1="250" x2="440" y2="400" stroke="rgba(34,211,238,.4)" stroke-width="1.2" class="dashflow"/>
+            <!-- 成都 -->
+            <line x1="420" y1="250" x2="280" y2="290" stroke="rgba(249,115,22,.4)" stroke-width="1.2" class="dashflow"/>
+            <!-- 武汉 -->
+            <line x1="420" y1="250" x2="440" y2="290" stroke="rgba(34,211,238,.4)" stroke-width="1.2" class="dashflow"/>
+            <!-- 西安 -->
+            <line x1="420" y1="250" x2="350" y2="220" stroke="rgba(234,179,8,.4)" stroke-width="1.2" class="dashflow"/>
+            <!-- 哈尔滨 -->
+            <line x1="420" y1="250" x2="530" y2="90" stroke="rgba(34,211,238,.4)" stroke-width="1.2" class="dashflow"/>
+            <!-- 昆明 -->
+            <line x1="420" y1="250" x2="300" y2="380" stroke="rgba(239,68,68,.4)" stroke-width="1.2" class="dashflow"/>
+
+            <!-- 站点节点 -->
+            <!-- 上海 P0 正常 -->
+            <g transform="translate(560,300)" class="cursor-pointer">
+              <circle r="16" fill="rgba(16,185,129,.1)" stroke="#10b981" stroke-width="1.5"/>
+              <circle r="4" fill="#10b981"/>
+              <text y="32" text-anchor="middle" fill="#64748b" font-size="10">上海 · P0</text>
+              <text y="-22" text-anchor="middle" fill="#10b981" font-size="9">3 告警</text>
+            </g>
+            <!-- 北京 P0 告警 -->
+            <g transform="translate(440,150)" class="cursor-pointer">
+              <circle r="18" fill="rgba(239,68,68,.1)" stroke="#ef4444" stroke-width="1.5" class="blink"/>
+              <circle r="5" fill="#ef4444"/>
+              <text y="32" text-anchor="middle" fill="#94a3b8" font-size="10">北京 · P0</text>
+              <text y="-24" text-anchor="middle" fill="#ef4444" font-size="9" font-weight="600">6 告警</text>
+            </g>
+            <!-- 广州 P1 延迟 -->
+            <g transform="translate(440,400)" class="cursor-pointer">
+              <circle r="15" fill="rgba(234,179,8,.1)" stroke="#eab308" stroke-width="1.5"/>
+              <circle r="4" fill="#eab308"/>
+              <text y="32" text-anchor="middle" fill="#64748b" font-size="10">广州 · P1</text>
+              <text y="-22" text-anchor="middle" fill="#eab308" font-size="9">延迟 18m</text>
+            </g>
+            <!-- 成都 P1 告警 -->
+            <g transform="translate(280,290)" class="cursor-pointer">
+              <circle r="17" fill="rgba(249,115,22,.1)" stroke="#f97316" stroke-width="1.5"/>
+              <circle r="5" fill="#f97316"/>
+              <text y="32" text-anchor="middle" fill="#94a3b8" font-size="10">成都 · P1</text>
+              <text y="-24" text-anchor="middle" fill="#f97316" font-size="9">5 告警</text>
+            </g>
+            <!-- 武汉 P2 正常 -->
+            <g transform="translate(440,290)" class="cursor-pointer">
+              <circle r="13" fill="rgba(16,185,129,.1)" stroke="#10b981" stroke-width="1.2"/>
+              <circle r="3.5" fill="#10b981"/>
+              <text y="28" text-anchor="middle" fill="#64748b" font-size="10">武汉 · P2</text>
+            </g>
+            <!-- 西安 P2 延迟 -->
+            <g transform="translate(350,220)" class="cursor-pointer">
+              <circle r="13" fill="rgba(234,179,8,.1)" stroke="#eab308" stroke-width="1.2"/>
+              <circle r="3.5" fill="#eab308"/>
+              <text y="28" text-anchor="middle" fill="#64748b" font-size="10">西安 · P2</text>
+            </g>
+            <!-- 哈尔滨 P2 正常 -->
+            <g transform="translate(530,90)" class="cursor-pointer">
+              <circle r="13" fill="rgba(16,185,129,.1)" stroke="#10b981" stroke-width="1.2"/>
+              <circle r="3.5" fill="#10b981"/>
+              <text y="28" text-anchor="middle" fill="#64748b" font-size="10">哈尔滨 · P2</text>
+            </g>
+            <!-- 昆明 P2 失联 -->
+            <g transform="translate(300,380)" class="cursor-pointer">
+              <circle r="14" fill="rgba(239,68,68,.08)" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <circle r="4" fill="#ef4444" opacity=".5"/>
+              <text y="30" text-anchor="middle" fill="#94a3b8" font-size="10">昆明 · P2</text>
+              <text y="-22" text-anchor="middle" fill="#ef4444" font-size="9">失联 2h</text>
+            </g>
+          </svg>
+
+          <!-- 图例浮层 -->
+          <div class="absolute bottom-0 left-0 card rounded-xl px-4 py-2.5 flex items-center gap-4 text-[11px] text-slate-400 bg-[#0b1222]/90">
+            <div class="flex items-center gap-1.5"><i class="fa-solid fa-circle text-cyan-400 text-[8px]"></i>中心节点</div>
+            <div class="w-px h-3 bg-slate-700"></div>
+            <div class="flex items-center gap-1.5"><i class="fa-solid fa-wifi text-slate-500 text-[10px]"></i>实时同步链路</div>
+            <div class="w-px h-3 bg-slate-700"></div>
+            <div class="flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-amber-400 text-[10px]"></i>数据延迟/失联</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实时告警流 -->
+      <div class="col-span-4 card rounded-2xl p-5 rise flex flex-col" style="animation-delay:.35s;max-height:480px">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-slate-100 font-semibold text-[15px] flex items-center gap-2"><i class="fa-solid fa-tower-broadcast text-cyan-400 text-[13px]"></i>实时告警流</h2>
+          <button class="text-[11px] text-slate-500 hover:text-cyan-400 transition flex items-center gap-1"><i class="fa-solid fa-pause text-[9px]"></i>暂停</button>
+        </div>
+        <div class="space-y-2.5 overflow-y-auto scrollbar-hide flex-1" id="alertFeed">
+          <!-- 告警条目 -->
+          <div class="flex gap-3 p-3 rounded-xl bg-rose-500/5 border border-rose-500/15 hover:bg-rose-500/8 transition cursor-pointer rise">
+            <div class="flex-shrink-0 w-1 rounded-full bg-rose-500"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="tag-disaster text-[10px] px-1.5 py-0.5 rounded font-medium">灾难</span>
+                <span class="text-[11px] text-slate-500">北京机房</span>
+                <span class="text-[10px] text-slate-600 num ml-auto">30s前</span>
+              </div>
+              <div class="text-[13px] text-slate-200 font-medium truncate">db-master-01 · 主库无响应</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">MySQL is down · 已持续 3m</div>
+            </div>
+          </div>
+
+          <div class="flex gap-3 p-3 rounded-xl bg-orange-500/5 border border-orange-500/15 hover:bg-orange-500/8 transition cursor-pointer rise" style="animation-delay:.05s">
+            <div class="flex-shrink-0 w-1 rounded-full bg-orange-500"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="tag-high text-[10px] px-1.5 py-0.5 rounded font-medium">严重</span>
+                <span class="text-[11px] text-slate-500">成都机房</span>
+                <span class="text-[10px] text-slate-600 num ml-auto">2m前</span>
+              </div>
+              <div class="text-[13px] text-slate-200 font-medium truncate">web-04 · CPU &gt; 95% 持续 5m</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">CPU 使用率 97.2%</div>
+            </div>
+          </div>
+
+          <div class="flex gap-3 p-3 rounded-xl bg-orange-500/5 border border-orange-500/15 hover:bg-orange-500/8 transition cursor-pointer rise" style="animation-delay:.1s">
+            <div class="flex-shrink-0 w-1 rounded-full bg-orange-500"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="tag-high text-[10px] px-1.5 py-0.5 rounded font-medium">严重</span>
+                <span class="text-[11px] text-slate-500">上海机房</span>
+                <span class="text-[10px] text-slate-600 num ml-auto">5m前</span>
+              </div>
+              <div class="text-[13px] text-slate-200 font-medium truncate">storage-02 · 磁盘空间不足</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">/data 使用率 92%</div>
+            </div>
+          </div>
+
+          <div class="flex gap-3 p-3 rounded-xl bg-yellow-500/5 border border-yellow-500/15 hover:bg-yellow-500/8 transition cursor-pointer rise" style="animation-delay:.15s">
+            <div class="flex-shrink-0 w-1 rounded-full bg-yellow-500"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="tag-avg text-[10px] px-1.5 py-0.5 rounded font-medium">警告</span>
+                <span class="text-[11px] text-slate-500">北京机房</span>
+                <span class="text-[10px] text-slate-600 num ml-auto">8m前</span>
+              </div>
+              <div class="text-[13px] text-slate-200 font-medium truncate">app-07 · 内存使用率偏高</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Available &lt; 500MB</div>
+            </div>
+          </div>
+
+          <div class="flex gap-3 p-3 rounded-xl bg-yellow-500/5 border border-yellow-500/15 hover:bg-yellow-500/8 transition cursor-pointer rise" style="animation-delay:.2s">
+            <div class="flex-shrink-0 w-1 rounded-full bg-yellow-500"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="tag-avg text-[10px] px-1.5 py-0.5 rounded font-medium">警告</span>
+                <span class="text-[11px] text-slate-500">成都机房</span>
+                <span class="text-[10px] text-slate-600 num ml-auto">12m前</span>
+              </div>
+              <div class="text-[13px] text-slate-200 font-medium truncate">redis-01 · 慢查询激增</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">慢查询 142/s · 阈值 10/s</div>
+            </div>
+          </div>
+
+          <div class="flex gap-3 p-3 rounded-xl bg-blue-500/5 border border-blue-500/15 hover:bg-blue-500/8 transition cursor-pointer rise" style="animation-delay:.25s">
+            <div class="flex-shrink-0 w-1 rounded-full bg-blue-500"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="tag-warn text-[10px] px-1.5 py-0.5 rounded font-medium">提醒</span>
+                <span class="text-[11px] text-slate-500">上海机房</span>
+                <span class="text-[10px] text-slate-600 num ml-auto">15m前</span>
+              </div>
+              <div class="text-[13px] text-slate-200 font-medium truncate">nginx-02 · 连接数上升</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">并发连接 8,420</div>
+            </div>
+          </div>
+        </div>
+        <a href="alerts.html" class="mt-3 text-center text-[12px] text-cyan-400 hover:text-cyan-300 transition py-2 border-t border-slate-800/60">查看全部 17 条告警 →</a>
+      </div>
+    </div>
+
+    <!-- 站点卡片网格 -->
+    <div>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-slate-100 font-semibold text-[15px]">站点健康概览</h2>
+        <a href="sync.html" class="text-[12px] text-cyan-400 hover:text-cyan-300 transition">同步监控详情 →</a>
+      </div>
+      <div class="grid grid-cols-4 gap-4" id="siteCards">
+        <!-- 卡片由 JS 渲染 -->
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// 时钟
+function tick(){
+  const d=new Date();
+  const p=n=>String(n).padStart(2,'0');
+  document.getElementById('clock').textContent=`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+tick();setInterval(tick,1000);
+
+// 站点数据
+const sites=[
+  {name:'上海机房',region:'华东',level:'P0',status:'ok',alerts:3,hosts:312,sync:'3m前',delay:'~4min',health:96,color:'emerald'},
+  {name:'北京机房',region:'华北',level:'P0',status:'danger',alerts:6,hosts:428,sync:'1m前',delay:'~3min',health:72,color:'rose'},
+  {name:'广州机房',region:'华南',level:'P1',status:'warn',alerts:2,hosts:186,sync:'18m前',delay:'~18min',health:85,color:'amber'},
+  {name:'成都机房',region:'西南',level:'P1',status:'danger',alerts:5,hosts:224,sync:'2m前',delay:'~5min',health:78,color:'orange'},
+  {name:'武汉机房',region:'华中',level:'P2',status:'ok',alerts:0,hosts:98,sync:'5m前',delay:'~5min',health:99,color:'emerald'},
+  {name:'西安机房',region:'西北',level:'P2',status:'warn',alerts:1,hosts:72,sync:'22m前',delay:'~22min',health:91,color:'amber'},
+  {name:'哈尔滨机房',region:'东北',level:'P2',status:'ok',alerts:0,hosts:64,sync:'4m前',delay:'~4min',health:98,color:'emerald'},
+  {name:'昆明机房',region:'西南',level:'P2',status:'lost',alerts:0,hosts:45,sync:'2h前',delay:'失联',health:0,color:'rose'},
+];
+
+const statusMap={
+  ok:{dot:'bg-emerald-400',text:'text-emerald-300',bg:'bg-emerald-500/5',border:'border-emerald-500/15',label:'正常',icon:'fa-circle-check'},
+  warn:{dot:'bg-amber-400',text:'text-amber-300',bg:'bg-amber-500/5',border:'border-amber-500/15',label:'延迟',icon:'fa-triangle-exclamation'},
+  danger:{dot:'bg-rose-400',text:'text-rose-300',bg:'bg-rose-500/5',border:'border-rose-500/15',label:'告警',icon:'fa-bell'},
+  lost:{dot:'bg-rose-400',text:'text-rose-300',bg:'bg-rose-500/5',border:'border-rose-500/15',label:'失联',icon:'fa-wifi-slash'},
+};
+
+const html=sites.map((s,i)=>{
+  const st=statusMap[s.status];
+  const healthColor=s.health>=90?'text-emerald-300':s.health>=75?'text-amber-300':s.health>0?'text-rose-300':'text-slate-600';
+  const healthBar=s.health>=90?'from-emerald-400 to-emerald-500':s.health>=75?'from-amber-400 to-orange-500':s.health>0?'from-rose-400 to-rose-500':'from-slate-600 to-slate-700';
+  return `<div class="card rounded-2xl p-4 hover:border-slate-700 transition cursor-pointer rise" style="animation-delay:${.4+i*.04}s">
+    <div class="flex items-start justify-between mb-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-slate-100 font-semibold text-[14px]">${s.name}</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-medium">${s.level}</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-0.5">${s.region} · ${s.hosts} 台主机</div>
+      </div>
+      <div class="flex items-center gap-1.5 ${st.bg} ${st.border} border rounded-full px-2 py-1">
+        <span class="w-1.5 h-1.5 rounded-full ${st.dot} ${s.status==='danger'||s.status==='lost'?'blink':''}"></span>
+        <span class="${st.text} text-[10px] font-medium">${st.label}</span>
+      </div>
+    </div>
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-[11px] text-slate-500">健康评分</span>
+      <span class="num text-[15px] font-bold ${healthColor}">${s.health||'--'}</span>
+    </div>
+    <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden mb-3"><div class="h-full bg-gradient-to-r ${healthBar} rounded-full transition-all" style="width:${s.health}%"></div></div>
+    <div class="flex items-center justify-between text-[11px]">
+      <div class="flex items-center gap-1 text-slate-500"><i class="fa-solid fa-bell text-[9px]"></i><span class="${s.alerts>0?'text-rose-300 font-medium num':'text-slate-400 num'}">${s.alerts}</span> 告警</div>
+      <div class="flex items-center gap-1 text-slate-500"><i class="fa-solid fa-clock text-[9px]"></i><span class="num">${s.sync}</span></div>
+      <div class="flex items-center gap-1 text-slate-500"><i class="fa-solid fa-stopwatch text-[9px]"></i>${s.delay}</div>
+    </div>
+  </div>`;
+}).join('');
+document.getElementById('siteCards').innerHTML=html;
+</script>
+</body>
+</html>
