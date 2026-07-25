@@ -32,11 +32,16 @@ const STATUS_STYLES: Record<SiteStatus, { dot: string; text: string; bg: string;
   lost: { dot: 'bg-rose-400', text: 'text-rose-300', bg: 'bg-rose-500/5', border: 'border-rose-500/15' },
 }
 
-/** Convert latitude/longitude to SVG coordinates within the China map (viewBox 0 0 774 569). */
+/**
+ * Convert latitude/longitude to SVG coordinates within the China map (viewBox 0 0 774 569).
+ * Affine transform calibrated from 3 anchor points (Beijing, Shanghai, Guangzhou)
+ * whose SVG path origins align with city centers. Replaces the earlier naive
+ * equirectangular projection which had ~35px systematic Y offset.
+ */
 function projectLatLng(lat: number, lng: number): { x: number; y: number } {
   return {
-    x: ((lng - 73) / (135 - 73)) * 774,
-    y: ((54 - lat) / (54 - 18)) * 569,
+    x: 14.4501 * lng + 0.3098 * lat - 1147.3491,
+    y: 0.1198 * lng - 15.6769 * lat + 869.5579,
   }
 }
 
