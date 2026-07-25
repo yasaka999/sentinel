@@ -7,7 +7,8 @@ import json
 import tarfile
 import tempfile
 from pathlib import Path
-from datetime import datetime as dt, timezone
+from datetime import datetime as dt
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import desc, func
 from sqlalchemy.orm import Session
@@ -407,7 +408,7 @@ def process_ingest(
 
     Returns IngestResultResponse.
     """
-    now = dt.now(timezone.utc)
+    now = dt.now(ZoneInfo("Asia/Shanghai"))
 
     try:
         # 1. Parse

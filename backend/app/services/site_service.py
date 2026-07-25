@@ -2,7 +2,8 @@
 
 import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -112,7 +113,7 @@ def get_sync_status(db: Session, site_id: str) -> SiteSyncStatus | None:
     if site is None:
         return None
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(ZoneInfo("Asia/Shanghai"))
 
     # Data delay: minutes since last import
     data_delay_minutes: int | None = None
