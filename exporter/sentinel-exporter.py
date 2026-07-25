@@ -175,31 +175,54 @@ class ZabbixClient:
             )
 
     def _get_problems_page(self, since_eventid=None, offset=0):
-        """Fetch one page of problems from the Zabbix API."""
+        """Fetch one page of problems from the Zabbix API.
+
+        Uses recent=false to include BOTH unresolved problems AND recently
+        recovered problems (those with r_eventid > 0). This is critical:
+        if we only fetched unresolved problems (recent=true), a problem
+        that recovers between two exports would never be re-exported with
+        its recovery status, and the central hub would leave that alert
+        stuck in "problem" state forever.
+
+        Recovery detection relies on r_eventid/r_clock fields populated by
+        Zabbix when a problem is resolved. _status_from_problem() maps
+        r_eventid > 0 → "recovered".
+
+        Ref: Zabbix problem.get "recent" parameter
+             true  → only unresolved problems (default)
+             false → all problems including recovered ones
+        """
         params = {
             "output": "extend",
             "selectAcknowledges": "extend",
             "selectTags": "extend",
-            "recent": True,
+            "recent": False,
             "sortfield": ["eventid"],
             "sortorder": "ASC",
             "limit": 1000,
             "offset": offset,
         }
-        # Apply eventid filter for incremental fetch
-        if since_eventid is not None:
-            # Fetch problems with eventid >= since_eventid
-            # Zabbix problem.get does not support >= filter natively,
-            # so we fetch "recent" and filter client-side.
-            pass
 
         return self._call("problem.get", params)
 
-    def get_problems(self, since_eventid=None):
-        """Fetch all problems, optionally from a given eventid onward.
+    def get_problems(self, since_eventid=None, last_r_clock=0):
+        """Fetch problems, filtered to only NEW or NEWLY-RECOVERED ones.
 
-        Uses paginated fetch (limit=1000 per page) and filters
-        client-side to return only problems with eventid >= since_eventid.
+        With recent=false we receive both unresolved problems and recently
+        recovered ones. To avoid re-exporting the same recovered problem
+        every cycle, we filter client-side using two cursors:
+
+          - since_eventid: only keep problems with eventid >= since_eventid
+            (captures newly created problems)
+          - last_r_clock: only keep RECOVERED problems whose r_clock >
+            last_r_clock (captures problems that recovered since last
+            export). Unresolved problems (r_clock == 0) always pass.
+
+        Args:
+            since_eventid: minimum eventid to include (str/int).
+            last_r_clock: minimum recovery timestamp to include (int epoch
+                seconds). Problems recovered at or before this time are
+                skipped. 0 means include all recoveries.
 
         Returns a list of problem dicts from the Zabbix API.
         """
@@ -215,12 +238,24 @@ class ZabbixClient:
             offset += 1000
             log.debug("Fetched %d problems (offset %d)", len(all_problems), offset)
 
-        # Client-side filter by eventid
-        if since_eventid is not None and all_problems:
-            all_problems = [
-                p for p in all_problems
-                if int(p.get("eventid", "0")) >= int(since_eventid)
-            ]
+        # Client-side dual-cursor filter: keep new problems AND newly recovered problems
+        if all_problems:
+            filtered = []
+            for p in all_problems:
+                eventid = int(p.get("eventid", "0"))
+                r_clock = int(p.get("r_clock", 0))
+
+                if since_eventid is not None and eventid < int(since_eventid):
+                    continue
+
+                # Recovered problems with r_clock <= last_r_clock were already
+                # exported in a prior bundle — skip to avoid infinite re-export.
+                # Unresolved problems (r_clock == 0) always pass.
+                if r_clock > 0 and r_clock <= last_r_clock:
+                    continue
+
+                filtered.append(p)
+            all_problems = filtered
 
         log.debug("Total problems after filtering: %d", len(all_problems))
         return all_problems
@@ -360,6 +395,7 @@ class CursorManager:
         "bundle_seq": 0,
         "last_inventory_export": None,
         "inventory_count": 0,
+        "last_r_clock": 0,
     }
 
     def __init__(self, cursor_file):
@@ -409,13 +445,16 @@ class CursorManager:
         tmp.replace(self.cursor_file)
         log.debug("Cursor saved to %s", self.cursor_file)
 
-    def update(self, last_eventid, bundle_seq, last_inventory_export=None):
+    def update(self, last_eventid, bundle_seq, last_inventory_export=None,
+               last_r_clock=None):
         """Convenience: load, update, and save cursor."""
         cursor = self.load()
         cursor["last_eventid"] = str(last_eventid)
         cursor["bundle_seq"] = bundle_seq
         if last_inventory_export is not None:
             cursor["last_inventory_export"] = last_inventory_export
+        if last_r_clock is not None:
+            cursor["last_r_clock"] = int(last_r_clock)
         self.save(cursor)
         return cursor
 
@@ -889,13 +928,15 @@ class SentinelExporter:
         last_eventid = cursor.get("last_eventid", "0")
         bundle_seq = cursor.get("bundle_seq", 0)
         last_inventory_export = cursor.get("last_inventory_export")
+        last_r_clock = int(cursor.get("last_r_clock", 0))
 
-        log.info("Cursor: last_eventid=%s, bundle_seq=%d",
-                 last_eventid, bundle_seq)
+        log.info("Cursor: last_eventid=%s, bundle_seq=%d, last_r_clock=%d",
+                 last_eventid, bundle_seq, last_r_clock)
 
         # 4. Fetch alerts incrementally
         try:
-            problems = zabbix.get_problems(since_eventid=last_eventid)
+            problems = zabbix.get_problems(since_eventid=last_eventid,
+                                           last_r_clock=last_r_clock)
         except ZabbixAPIError as e:
             log.error("Failed to fetch problems: %s", e)
             zabbix.logout()
@@ -948,6 +989,13 @@ class SentinelExporter:
         new_last_eventid = (
             str(max(alert_eventids)) if alert_eventids else last_eventid
         )
+        # Advance last_r_clock to the max recovery timestamp in this batch,
+        # so recovered problems are not re-exported next cycle.
+        recovered_r_clocks = [
+            int(p.get("r_clock", 0)) for p in problems
+            if int(p.get("r_clock", 0)) > 0
+        ]
+        new_last_r_clock = max(recovered_r_clocks) if recovered_r_clocks else last_r_clock
 
         # 7. Determine inventory export need
         include_inventory = False
@@ -1029,6 +1077,7 @@ class SentinelExporter:
                 last_eventid=new_last_eventid,
                 bundle_seq=new_bundle_seq,
                 last_inventory_export=inventory_export_ts,
+                last_r_clock=new_last_r_clock,
             )
         except OSError as e:
             log.error("Failed to write cursor file: %s", e)
