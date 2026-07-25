@@ -34,14 +34,14 @@ const STATUS_STYLES: Record<SiteStatus, { dot: string; text: string; bg: string;
 
 /**
  * Convert latitude/longitude to SVG coordinates within the China map (viewBox 0 0 774 569).
- * Affine transform calibrated from 3 anchor points (Beijing, Shanghai, Guangzhou)
- * whose SVG path origins align with city centers. Replaces the earlier naive
- * equirectangular projection which had ~35px systematic Y offset.
+ * Affine transform fitted via weighted least squares over 26 province centroids
+ * (municipalities weighted higher since their centroid ≈ city center).
+ * Mean error: ~8px X, ~11px Y.
  */
 function projectLatLng(lat: number, lng: number): { x: number; y: number } {
   return {
-    x: 14.4501 * lng + 0.3098 * lat - 1147.3491,
-    y: 0.1198 * lng - 15.6769 * lat + 869.5579,
+    x: 12.9883 * lng + 0.2632 * lat - 978.5379,
+    y: 0.1049 * lng - 15.8489 * lat + 866.2386,
   }
 }
 
