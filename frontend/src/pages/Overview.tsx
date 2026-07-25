@@ -186,7 +186,7 @@ function SiteCardSkeleton() {
 
 /* ── Topology Map ─────────────────────── */
 
-const CENTER_POS = projectLatLng(39.9, 116.4)
+const CENTER_POS = projectLatLng(31.49, 120.31)
 
 function TopologyMap({
   sites,
