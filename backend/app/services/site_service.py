@@ -24,6 +24,8 @@ def create_site(db: Session, data: SiteCreate) -> Site:
         region=data.region,
         contact=data.contact,
         zabbix_version=data.zabbix_version,
+        map_lat=data.map_lat,
+        map_lng=data.map_lng,
         site_token=secrets.token_hex(16),
     )
     db.add(site)
