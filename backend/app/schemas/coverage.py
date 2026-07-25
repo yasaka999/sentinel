@@ -132,6 +132,64 @@ class CoverageOverview(BaseModel):
     site_summaries: list[SiteCoverageSummary]
 
 
+# ── Grouped coverage schemas ────────────────────────────────────────────
+
+
+class GroupedMatrixGroup(BaseModel):
+    """A metric group with its categories and group-level aggregated cells."""
+
+    group_id: int
+    group_name: str
+    group_display_name: str
+    color: str | None
+    sort_order: int
+    categories: list[str]  # 该分组下的类别名
+    group_cells: list[MatrixCell]  # 平行于 sites，分组级聚合
+
+
+class GroupedCoverageMatrixResponse(BaseModel):
+    """Coverage matrix with grouping dimension.
+
+    sites / categories / matrix / baseline_thresholds — same as flat matrix.
+    groups — grouped view parallel to sites, with group-level cells.
+    category_group_map — mapping from category_name → group_id.
+    """
+
+    sites: list[MatrixSite]
+    groups: list[GroupedMatrixGroup]
+    categories: list[str]
+    matrix: list[list[MatrixCell]]
+    baseline_thresholds: list[str]
+    category_group_map: dict[str, int]
+    total: int | None = None
+
+
+class GroupSummary(BaseModel):
+    """Per-group summary in coverage overview."""
+
+    group_id: int
+    group_name: str
+    group_display_name: str
+    color: str | None
+    category_count: int
+    avg_coverage_rate: float
+
+
+class GroupedCoverageOverviewResponse(BaseModel):
+    """Coverage overview with group_summary.
+
+    Extends CoverageOverview fields plus group_summary.
+    """
+
+    total_categories: int
+    full_coverage_sites: int
+    gap_count: int
+    deviation_count: int
+    coverage_rate: float
+    site_summaries: list[SiteCoverageSummary]
+    group_summary: list[GroupSummary]
+
+
 # ── Cell detail schemas ────────────────────────────────────────────────
 
 

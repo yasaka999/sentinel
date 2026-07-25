@@ -41,3 +41,17 @@ export async function getSiteSyncStatus(id: string): Promise<SiteSyncStatus> {
 export async function deleteSite(siteId: string): Promise<void> {
   await apiClient.delete(`/sites/${siteId}`)
 }
+
+export async function getExporterConfig(siteId: string): Promise<Blob> {
+  const response = await apiClient.get<Blob>(`/sites/${siteId}/exporter-config`, {
+    responseType: 'blob',
+  })
+  return response.data
+}
+
+export async function getExporterScript(siteId: string): Promise<Blob> {
+  const response = await apiClient.get<Blob>(`/sites/${siteId}/exporter-script`, {
+    responseType: 'blob',
+  })
+  return response.data
+}

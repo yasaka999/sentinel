@@ -91,3 +91,32 @@ export interface CellDetailResponse {
   covered_hosts: number
   hosts: CellHostDetail[]
 }
+
+export interface GroupedMatrixGroup {
+  group_id: number
+  group_name: string
+  group_display_name: string
+  color: string | null
+  sort_order: number
+  categories: string[]
+  group_cells: MatrixCell[]
+}
+
+export interface GroupedCoverageMatrixResponse {
+  sites: CoverageMatrixResponse['sites']
+  groups: GroupedMatrixGroup[]
+  categories: string[]
+  matrix: MatrixCell[][]
+  baseline_thresholds: string[]
+  category_group_map: Record<string, number>
+  total: number | null
+}
+
+export interface GroupSummary {
+  group_id: number
+  group_name: string
+  group_display_name: string
+  color: string | null
+  category_count: number
+  avg_coverage_rate: number
+}

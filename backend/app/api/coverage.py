@@ -8,7 +8,8 @@ from app.schemas.coverage import (
     CellDetailResponse,
     CoverageGapListResponse,
     CoverageMatrixResponse,
-    CoverageOverview,
+    GroupedCoverageMatrixResponse,
+    GroupedCoverageOverviewResponse,
     ThresholdDeviationListResponse,
     UnmappedKeyListResponse,
 )
@@ -20,26 +21,30 @@ router = APIRouter()
 
 @router.get(
     "/overview",
-    response_model=CoverageOverview,
+    response_model=GroupedCoverageOverviewResponse,
     summary="覆盖概览",
 )
-def get_overview(db: Session = Depends(get_db)) -> CoverageOverview:
-    """Get aggregate coverage statistics across all sites."""
+def get_overview(db: Session = Depends(get_db)) -> GroupedCoverageOverviewResponse:
+    """Get aggregate coverage statistics across all sites, with group_summary."""
     return coverage_service.get_coverage_overview(db)
 
 
 @router.get(
     "/matrix",
-    response_model=CoverageMatrixResponse,
+    response_model=CoverageMatrixResponse | GroupedCoverageMatrixResponse,
     summary="覆盖矩阵",
 )
 def get_matrix(
     site_ids: str | None = Query(default=None, description="站点 ID，逗号分隔"),
+    grouped: bool = Query(default=False, description="是否返回分组聚合结构"),
     db: Session = Depends(get_db),
-) -> CoverageMatrixResponse:
-    """Build the coverage matrix (categories × sites)."""
+) -> CoverageMatrixResponse | GroupedCoverageMatrixResponse:
+    """Build the coverage matrix (categories × sites).
+
+    When grouped=true, returns grouped aggregation with category_group_map.
+    """
     ids = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else None
-    return coverage_service.get_coverage_matrix(db, site_ids=ids)
+    return coverage_service.get_coverage_matrix(db, site_ids=ids, grouped=grouped)
 
 
 @router.get(

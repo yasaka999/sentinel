@@ -11,6 +11,7 @@ class BaselineConfigBase(BaseModel):
     is_enabled: bool = True
     sort_order: int = 0
     description: Optional[str] = None
+    group_id: Optional[int] = None
 
 
 class BaselineConfigCreate(BaselineConfigBase):
@@ -24,6 +25,7 @@ class BaselineConfigUpdate(BaseModel):
     is_enabled: Optional[bool] = None
     sort_order: Optional[int] = None
     description: Optional[str] = None
+    group_id: Optional[int] = None
 
 
 class BaselineConfigResponse(BaselineConfigBase):
@@ -32,6 +34,7 @@ class BaselineConfigResponse(BaselineConfigBase):
     id: str
     created_at: datetime.datetime
     updated_at: datetime.datetime
+    group_name: Optional[str] = None
 
 
 class BaselineConfigListResponse(BaseModel):

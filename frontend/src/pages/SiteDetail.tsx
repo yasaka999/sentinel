@@ -7,8 +7,11 @@ import {
   getSiteSyncStatus,
   updateSite,
   resetSiteToken,
+  getExporterConfig,
+  getExporterScript,
 } from '../api/sites'
 import { listImportLogs } from '../api/ingest'
+import { downloadBlob } from '../utils/download'
 
 const CITY_PRESETS: { name: string; lat: number; lng: number }[] = [
   { name: '北京', lat: 39.90, lng: 116.40 },
@@ -373,6 +376,9 @@ function SiteDetail() {
   const [resetting, setResetting] = useState(false)
   const [showStatusMenu, setShowStatusMenu] = useState(false)
   const [updatingStatus, setUpdatingStatus] = useState(false)
+  const [downloadingExporter, setDownloadingExporter] = useState(false)
+  const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
 
   const fetchSite = useCallback(async () => {
     if (!siteId) return
@@ -403,6 +409,20 @@ function SiteDetail() {
   useEffect(() => {
     fetchSite()
   }, [fetchSite])
+
+  useEffect(() => {
+    if (downloadSuccess) {
+      const timer = setTimeout(() => setDownloadSuccess(null), 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [downloadSuccess])
+
+  useEffect(() => {
+    if (downloadError) {
+      const timer = setTimeout(() => setDownloadError(null), 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [downloadError])
 
   const handleSaveEdit = useCallback(
     async (data: SiteUpdateInput) => {
@@ -454,6 +474,27 @@ function SiteDetail() {
       /* clipboard may fail */
     }
   }, [])
+
+  const handleDownloadExporter = useCallback(async () => {
+    if (!siteId) return
+    setDownloadingExporter(true)
+    setDownloadError(null)
+    try {
+      const [configBlob, scriptBlob] = await Promise.all([
+        getExporterConfig(siteId),
+        getExporterScript(siteId),
+      ])
+      downloadBlob(configBlob, 'sentinel-exporter.conf')
+      setTimeout(() => {
+        downloadBlob(scriptBlob, 'sentinel-exporter.py')
+      }, 300)
+      setDownloadSuccess('导出脚本已下载，请修改配置文件中的 Zabbix 连接信息后使用')
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : '下载导出脚本失败')
+    } finally {
+      setDownloadingExporter(false)
+    }
+  }, [siteId])
 
   if (loading) {
     return (
@@ -577,6 +618,25 @@ function SiteDetail() {
                 <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.875 4.384l.32.187a.75.75 0 001.012-.296l5.452-9.39a.75.75 0 00-.296-1.012l-.32-.187a4 4 0 00-4.714.574z" />
               </svg>
               编辑
+            </button>
+
+            <button
+              onClick={handleDownloadExporter}
+              disabled={downloadingExporter}
+              className="px-3 py-2 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[13px] font-medium transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {downloadingExporter ? (
+                <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              ) : (
+                <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z" />
+                  <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+                </svg>
+              )}
+              {downloadingExporter ? '下载中...' : '下载导出脚本'}
             </button>
           </div>
         </div>
@@ -782,6 +842,29 @@ function SiteDetail() {
           onConfirm={handleResetToken}
           onCancel={() => setShowResetConfirm(false)}
         />
+      )}
+
+      {/* Download success toast */}
+      {downloadSuccess && (
+        <div className="fixed bottom-6 right-6 z-50 bg-emerald-500/15 border border-emerald-500/25 rounded-xl px-4 py-3 text-emerald-300 text-[13px] animate-rise shadow-lg">
+          <div className="flex items-center gap-2">
+            <svg className="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                fillRule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+                clipRule="evenodd"
+              />
+            </svg>
+            {downloadSuccess}
+          </div>
+        </div>
+      )}
+
+      {/* Download error toast */}
+      {downloadError && (
+        <div className="fixed bottom-6 right-6 z-50 bg-rose-500/15 border border-rose-500/25 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise shadow-lg">
+          {downloadError}
+        </div>
       )}
     </div>
   )

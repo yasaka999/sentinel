@@ -6,6 +6,8 @@ import type {
   ThresholdDeviation,
   UnmappedKey,
   CellDetailResponse,
+  GroupedCoverageMatrixResponse,
+  GroupSummary,
 } from '../types/coverage'
 
 export async function getCoverageOverview(): Promise<CoverageOverview> {
@@ -13,10 +15,23 @@ export async function getCoverageOverview(): Promise<CoverageOverview> {
   return res.data
 }
 
-export async function getCoverageMatrix(siteIds?: string[]): Promise<CoverageMatrixResponse> {
+export async function getGroupedCoverageOverview(): Promise<CoverageOverview & { group_summaries: GroupSummary[] }> {
+  const res = await apiClient.get('/coverage/overview', {
+    params: { grouped: 'true' },
+  })
+  return res.data
+}
+
+export async function getCoverageMatrix(
+  siteIds?: string[],
+  grouped?: boolean,
+): Promise<CoverageMatrixResponse | GroupedCoverageMatrixResponse> {
   const params: Record<string, string> = {}
   if (siteIds && siteIds.length > 0) {
     params.site_ids = siteIds.join(',')
+  }
+  if (grouped) {
+    params.grouped = 'true'
   }
   const res = await apiClient.get('/coverage/matrix', { params })
   return res.data

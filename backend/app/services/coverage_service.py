@@ -8,6 +8,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.inventory import InventoryItem
+from app.models.metric_group import MetricGroup
 from app.models.site import Site
 from app.schemas.coverage import (
     CellDetailResponse,
@@ -16,6 +17,10 @@ from app.schemas.coverage import (
     CoverageGapListResponse,
     CoverageMatrixResponse,
     CoverageOverview,
+    GroupedCoverageMatrixResponse,
+    GroupedCoverageOverviewResponse,
+    GroupedMatrixGroup,
+    GroupSummary,
     MatrixCell,
     MatrixSite,
     SiteCoverageSummary,
@@ -135,12 +140,15 @@ def _get_deviation_direction(thresholds_json: str | None, baseline: str) -> str:
 
 
 def get_coverage_matrix(
-    db: Session, site_ids: list[str] | None = None
-) -> CoverageMatrixResponse:
+    db: Session, site_ids: list[str] | None = None, grouped: bool = False
+) -> CoverageMatrixResponse | GroupedCoverageMatrixResponse:
     """Build the full coverage matrix (categories × sites).
 
     Returns a 2D matrix where matrix[cat_idx][site_idx] → MatrixCell,
     matching the frontend contract.
+
+    When grouped=True, also returns group-level aggregation and
+    category_group_map via GroupedCoverageMatrixResponse.
     """
     categories = get_all_categories(db)
 
@@ -151,6 +159,16 @@ def get_coverage_matrix(
     sites: list[Site] = site_query.order_by(Site.name).all()
 
     if not sites:
+        if grouped:
+            return GroupedCoverageMatrixResponse(
+                sites=[],
+                groups=[],
+                categories=[],
+                matrix=[],
+                baseline_thresholds=[],
+                category_group_map={},
+                total=0,
+            )
         return CoverageMatrixResponse(
             sites=[],
             categories=[],
@@ -252,11 +270,138 @@ def get_coverage_matrix(
                 )
         matrix.append(row)
 
-    return CoverageMatrixResponse(
-        sites=[MatrixSite(site_id=s.id, site_name=s.name) for s in sites],
+    site_models = sites
+    site_list = [MatrixSite(site_id=s.id, site_name=s.name) for s in site_models]
+
+    if not grouped:
+        return CoverageMatrixResponse(
+            sites=site_list,
+            categories=list(categories),
+            matrix=matrix,
+            baseline_thresholds=baseline_thresholds,
+            total=len(categories),
+        )
+
+    # --- Grouped mode: build category→group mapping and group-level cells ---
+
+    from app.models.baseline_config import BaselineConfig
+
+    active_configs = (
+        db.query(BaselineConfig)
+        .filter(
+            BaselineConfig.is_enabled == True,
+            BaselineConfig.metric_category.in_(categories),
+        )
+        .all()
+    )
+
+    category_group_map: dict[str, int] = {}
+    group_categories: dict[int, list[str]] = {}
+    for cfg in active_configs:
+        if cfg.group_id is not None:
+            category_group_map[cfg.metric_category] = cfg.group_id
+            group_categories.setdefault(cfg.group_id, []).append(cfg.metric_category)
+
+    # Fetch all (site_id, host, metric_category) tuples for group categories
+    # so we can compute strict-mode per-host intersections
+    group_cat_set: set[str] = set()
+    for cats in group_categories.values():
+        group_cat_set.update(cats)
+
+    host_cat_rows = (
+        db.query(
+            InventoryItem.site_id,
+            InventoryItem.host,
+            InventoryItem.metric_category,
+        )
+        .filter(
+            InventoryItem.site_id.in_(site_id_list),
+            InventoryItem.metric_category.in_(group_cat_set),
+            InventoryItem.change_type != "removed",
+        )
+        .distinct()
+        .all()
+    )
+
+    # host_cats: (site_id, host) → set of categories that host has
+    host_cats: dict[tuple[str, str], set[str]] = {}
+    for sid, host, mcat in host_cat_rows:
+        host_cats.setdefault((sid, host), set()).add(mcat)
+
+    # Fetch all enabled metric groups
+    metric_groups = (
+        db.query(MetricGroup)
+        .filter(MetricGroup.is_enabled == True)
+        .order_by(MetricGroup.sort_order)
+        .all()
+    )
+
+    # Build group-level cells (parallel to sites, strict mode)
+    groups_payload: list[GroupedMatrixGroup] = []
+    for mg in metric_groups:
+        g_cats = group_categories.get(mg.id, [])
+        g_cells: list[MatrixCell] = []
+
+        for site in site_models:
+            total = site_total_hosts.get(site.id, 0)
+            if total == 0 or not g_cats:
+                g_cells.append(
+                    MatrixCell(
+                        status="missing",
+                        value=None,
+                        has_deviation=False,
+                        covered_hosts=0,
+                        total_hosts=total,
+                    )
+                )
+                continue
+
+            # Strict mode: count hosts that have ALL g_cats
+            needed = set(g_cats)
+            covered = 0
+            for host in sorted(
+                {h for (sid, h) in host_cats if sid == site.id}
+            ):
+                host_cat_set = host_cats.get((site.id, host), set())
+                if needed.issubset(host_cat_set):
+                    covered += 1
+
+            if covered == 0:
+                status = "missing"
+            elif covered == total:
+                status = "covered"
+            else:
+                status = "partial"
+
+            g_cells.append(
+                MatrixCell(
+                    status=status,
+                    value=None,
+                    has_deviation=False,
+                    covered_hosts=covered,
+                    total_hosts=total,
+                )
+            )
+
+        groups_payload.append(
+            GroupedMatrixGroup(
+                group_id=mg.id,
+                group_name=mg.name,
+                group_display_name=mg.display_name,
+                color=mg.color,
+                sort_order=mg.sort_order,
+                categories=g_cats,
+                group_cells=g_cells,
+            )
+        )
+
+    return GroupedCoverageMatrixResponse(
+        sites=site_list,
+        groups=groups_payload,
         categories=list(categories),
         matrix=matrix,
         baseline_thresholds=baseline_thresholds,
+        category_group_map=category_group_map,
         total=len(categories),
     )
 
@@ -513,8 +658,114 @@ def get_unmapped_keys(
 # ── Overview ───────────────────────────────────────────────────────────
 
 
-def get_coverage_overview(db: Session) -> CoverageOverview:
-    """Aggregate coverage statistics across all sites."""
+def get_grouped_overview(db: Session, category_group_map: dict[str, int]) -> list[GroupSummary]:
+    """Compute per-group summary: category_count and avg_coverage_rate."""
+    metric_groups = (
+        db.query(MetricGroup)
+        .filter(MetricGroup.is_enabled == True)
+        .order_by(MetricGroup.sort_order)
+        .all()
+    )
+
+    # Build group→categories reverse map
+    group_cat_map: dict[int, list[str]] = {}
+    for cat, gid in category_group_map.items():
+        group_cat_map.setdefault(gid, []).append(cat)
+
+    # For rate computation, fetch covered/total host counts per (site, category)
+    sites = db.query(Site).filter(Site.status == "active").all()
+    site_id_list = [s.id for s in sites]
+
+    cat_host_totals: dict[tuple[str, str], tuple[int, int]] = {}
+    if site_id_list and group_cat_map:
+        all_group_cats = list({c for cats in group_cat_map.values() for c in cats})
+
+        total_rows = (
+            db.query(
+                InventoryItem.site_id,
+                InventoryItem.metric_category,
+                func.count(func.distinct(InventoryItem.host)),
+            )
+            .filter(
+                InventoryItem.site_id.in_(site_id_list),
+                InventoryItem.metric_category.in_(all_group_cats),
+                InventoryItem.change_type != "removed",
+            )
+            .group_by(InventoryItem.site_id, InventoryItem.metric_category)
+            .all()
+        )
+        covered_totals: dict[tuple[str, str], int] = {}
+        for sid, cat, cnt in total_rows:
+            covered_totals[(sid, cat)] = cnt
+
+        site_total_hosts: dict[str, int] = {}
+        host_rows = (
+            db.query(
+                InventoryItem.site_id,
+                func.count(func.distinct(InventoryItem.host)),
+            )
+            .filter(
+                InventoryItem.site_id.in_(site_id_list),
+                InventoryItem.change_type != "removed",
+            )
+            .group_by(InventoryItem.site_id)
+            .all()
+        )
+        for sid, cnt in host_rows:
+            site_total_hosts[sid] = cnt
+
+        for sid in site_id_list:
+            for cat in all_group_cats:
+                covered = covered_totals.get((sid, cat), 0)
+                total = site_total_hosts.get(sid, 0)
+                cat_host_totals[(sid, cat)] = (covered, total)
+
+    summaries: list[GroupSummary] = []
+    for mg in metric_groups:
+        g_cats = group_cat_map.get(mg.id, [])
+        category_count = len(g_cats)
+
+        if not g_cats or not site_id_list:
+            summaries.append(
+                GroupSummary(
+                    group_id=mg.id,
+                    group_name=mg.name,
+                    group_display_name=mg.display_name,
+                    color=mg.color,
+                    category_count=category_count,
+                    avg_coverage_rate=0.0,
+                )
+            )
+            continue
+
+        rates: list[float] = []
+        for cat in g_cats:
+            total_covered = 0
+            total_hosts = 0
+            for sid in site_id_list:
+                c, t = cat_host_totals.get((sid, cat), (0, 0))
+                total_covered += c
+                total_hosts += t
+            rate = round(total_covered / total_hosts, 4) if total_hosts > 0 else 0.0
+            rates.append(rate)
+
+        avg = round(sum(rates) / len(rates), 4) if rates else 0.0
+        summaries.append(
+            GroupSummary(
+                group_id=mg.id,
+                group_name=mg.name,
+                group_display_name=mg.display_name,
+                color=mg.color,
+                category_count=category_count,
+                avg_coverage_rate=avg,
+            )
+        )
+
+    return summaries
+
+
+def get_coverage_overview(db: Session) -> GroupedCoverageOverviewResponse:
+    """Aggregate coverage statistics across all sites, with group_summary."""
     matrix = get_coverage_matrix(db)
     categories = get_all_categories(db)
 
@@ -561,7 +812,22 @@ def get_coverage_overview(db: Session) -> CoverageOverview:
         if int(s["deviation_count"]) == 0 and int(s["missing_count"]) == 0  # type: ignore[arg-type]
     )
 
-    return CoverageOverview(
+    # Build category_group_map for group_summary
+    from app.models.baseline_config import BaselineConfig
+
+    active_configs = (
+        db.query(BaselineConfig)
+        .filter(BaselineConfig.is_enabled == True)
+        .all()
+    )
+    category_group_map: dict[str, int] = {}
+    for cfg in active_configs:
+        if cfg.group_id is not None:
+            category_group_map[cfg.metric_category] = cfg.group_id
+
+    group_summary = get_grouped_overview(db, category_group_map)
+
+    return GroupedCoverageOverviewResponse(
         total_categories=len(categories),
         full_coverage_sites=full_coverage,
         gap_count=missing,
@@ -578,6 +844,7 @@ def get_coverage_overview(db: Session) -> CoverageOverview:
             )
             for s in site_stats.values()
         ],
+        group_summary=group_summary,
     )
 
 

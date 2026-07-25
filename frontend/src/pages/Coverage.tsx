@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import {
   getCoverageOverview,
   getCoverageMatrix,
@@ -15,9 +15,11 @@ import type {
   UnmappedKey,
   MatrixCell,
   CellDetailResponse,
+  GroupedCoverageMatrixResponse,
+  GroupedMatrixGroup,
 } from '../types/coverage'
 
-type TabKey = 'matrix' | 'thresholds' | 'changes'
+type TabKey = 'matrix' | 'groups' | 'thresholds' | 'changes'
 
 /* ── Inline SVG Icons ──────────────────────────────────── */
 
@@ -119,6 +121,27 @@ function ArrowDownIcon({ className }: { className?: string }) {
         d="M10 3a.75.75 0 01.75.75v10.638l3.96-4.158a.75.75 0 111.08 1.04l-5.25 5.5a.75.75 0 01-1.08 0l-5.25-5.5a.75.75 0 111.08-1.04l3.96 4.158V3.75A.75.75 0 0110 3z"
         clipRule="evenodd"
       />
+    </svg>
+  )
+}
+
+function ChevronRightIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
+        clipRule="evenodd"
+      />
+    </svg>
+  )
+}
+
+function FolderIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path d="M3.75 3A1.75 1.75 0 002 4.75v3.26a3.235 3.235 0 011.75-.51h12.5a3.235 3.235 0 011.75.51V6.75A1.75 1.75 0 0016.25 5h-4.628a1.75 1.75 0 01-1.371-.663L9.118 3H3.75z" />
+      <path d="M2 10.25v4.5A1.75 1.75 0 003.75 16.5h12.5A1.75 1.75 0 0018 14.75v-4.516c0-.172-.025-.338-.07-.496a1.737 1.737 0 00-.93-.488 3.235 3.235 0 00-1.75.51H4.75c-.621 0-1.2-.168-1.75-.51A1.737 1.737 0 002 10.25z" />
     </svg>
   )
 }
@@ -362,6 +385,20 @@ function EmptyState({ message, hint }: { message: string; hint?: string }) {
   )
 }
 
+/* ── Group Color Map ───────────────────────────────────── */
+
+const GROUP_COLOR_MAP: Record<string, { text: string; dot: string; bg: string }> = {
+  cyan: { text: 'text-cyan-400', dot: 'bg-cyan-500/80', bg: 'bg-cyan-500/10' },
+  blue: { text: 'text-blue-400', dot: 'bg-blue-500/80', bg: 'bg-blue-500/10' },
+  violet: { text: 'text-violet-400', dot: 'bg-violet-500/80', bg: 'bg-violet-500/10' },
+  orange: { text: 'text-orange-400', dot: 'bg-orange-500/80', bg: 'bg-orange-500/10' },
+  emerald: { text: 'text-emerald-400', dot: 'bg-emerald-500/80', bg: 'bg-emerald-500/10' },
+  rose: { text: 'text-rose-400', dot: 'bg-rose-500/80', bg: 'bg-rose-500/10' },
+  amber: { text: 'text-amber-400', dot: 'bg-amber-500/80', bg: 'bg-amber-500/10' },
+  fuchsia: { text: 'text-fuchsia-400', dot: 'bg-fuchsia-500/80', bg: 'bg-fuchsia-500/10' },
+  slate: { text: 'text-slate-400', dot: 'bg-slate-500/80', bg: 'bg-slate-500/10' },
+}
+
 /* ── Main Coverage Page ────────────────────────────────── */
 
 function Coverage() {
@@ -386,6 +423,17 @@ function Coverage() {
   // Cell detail modal state
   const [cellDetail, setCellDetail] = useState<CellDetailResponse | null>(null)
   const [loadingCellDetail, setLoadingCellDetail] = useState(false)
+
+  // Grouped matrix state (for matrix tab with collapsible groups + group view tab)
+  const [groupedMatrix, setGroupedMatrix] = useState<GroupedCoverageMatrixResponse | null>(null)
+  const [loadingGrouped, setLoadingGrouped] = useState(false)
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
+  const [groupDrilldown, setGroupDrilldown] = useState<{
+    groupName: string
+    siteName: string
+    categories: string[]
+    cells: MatrixCell[]
+  } | null>(null)
 
   // ── Data Fetching ──
 
@@ -444,6 +492,33 @@ function Coverage() {
     }
   }, [activeTab, unmapped.length])
 
+  useEffect(() => {
+    if ((activeTab === 'matrix' || activeTab === 'groups') && !groupedMatrix) {
+      setLoadingGrouped(true)
+      getCoverageMatrix(undefined, true)
+        .then((res) => {
+          if ('groups' in res) {
+            setGroupedMatrix(res as GroupedCoverageMatrixResponse)
+          }
+        })
+        .catch(() => { /* silent fail */ })
+        .finally(() => setLoadingGrouped(false))
+    }
+  }, [activeTab, groupedMatrix])
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('coverage-group-expand-state')
+      if (saved) setExpandedGroups(JSON.parse(saved))
+    } catch { /* ignore */ }
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('coverage-group-expand-state', JSON.stringify(expandedGroups))
+    } catch { /* ignore */ }
+  }, [expandedGroups])
+
   // ── Tooltip Handlers ──
 
   const handleCellEnter = useCallback(
@@ -474,10 +549,46 @@ function Coverage() {
     [],
   )
 
+  const toggleGroup = useCallback((groupName: string) => {
+    setExpandedGroups((prev) => ({ ...prev, [groupName]: !prev[groupName] }))
+  }, [])
+
+  const isGroupExpanded = useCallback(
+    (groupName: string) => !!expandedGroups[groupName],
+    [expandedGroups],
+  )
+
+  const buildGroupRows = useCallback(() => {
+    if (!groupedMatrix) return { groupedRows: [] as Array<{ group: GroupedMatrixGroup; categoryNames: string[]; categoryIndices: number[] }>, ungroupedCategories: [] as Array<{ name: string; index: number }> }
+    const groupMap = new Map<number, GroupedMatrixGroup>()
+    groupedMatrix.groups.forEach((g) => groupMap.set(g.group_id, g))
+    const grouped: Array<{ group: GroupedMatrixGroup; categoryNames: string[]; categoryIndices: number[] }> = []
+    const ungrouped: Array<{ name: string; index: number }> = []
+    groupedMatrix.groups.forEach((g) => {
+      const catNames: string[] = []
+      const catIndices: number[] = []
+      g.categories.forEach((catName) => {
+        const idx = groupedMatrix.categories.indexOf(catName)
+        if (idx !== -1) {
+          catNames.push(catName)
+          catIndices.push(idx)
+        }
+      })
+      grouped.push({ group: g, categoryNames: catNames, categoryIndices: catIndices })
+    })
+    groupedMatrix.categories.forEach((catName, idx) => {
+      if (!(catName in groupedMatrix.category_group_map)) {
+        ungrouped.push({ name: catName, index: idx })
+      }
+    })
+    return { groupedRows: grouped, ungroupedCategories: ungrouped }
+  }, [groupedMatrix])
+
   // ── Tab config ──
 
   const tabs: { key: TabKey; label: string }[] = [
     { key: 'matrix', label: '覆盖矩阵' },
+    { key: 'groups', label: '分组视图' },
     { key: 'thresholds', label: '阈值偏差' },
     { key: 'changes', label: '变更追踪' },
   ]
@@ -564,9 +675,12 @@ function Coverage() {
         <MatrixSkeleton />
       ) : (
         <>
-          {activeTab === 'matrix' && matrix && (
+          {activeTab === 'matrix' && matrix && (() => {
+            const { groupedRows, ungroupedCategories } = buildGroupRows()
+            const hasGroups = groupedRows.length > 0
+            const showGrouped = hasGroups && groupedMatrix
+            return (
             <div className="bg-sentinel-card border border-sentinel-border rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.25s' }}>
-              {/* Matrix Header with Legend */}
               <div className="px-6 py-4 border-b border-slate-800/60 flex items-center justify-between">
                 <h2 className="text-slate-100 font-semibold text-[15px]">监控覆盖对比矩阵</h2>
                 <div className="flex items-center gap-3 text-[11px] text-slate-400">
@@ -589,9 +703,206 @@ function Coverage() {
                 </div>
               </div>
 
-              {/* Matrix Table */}
               {matrix.categories.length === 0 || matrix.sites.length === 0 ? (
                 <EmptyState message="暂无矩阵数据" hint="请先完成站点快照导入" />
+              ) : showGrouped ? (
+                <div className="overflow-x-auto p-6">
+                  <table className="w-full text-[12px] border-separate" style={{ borderSpacing: '4px' }}>
+                    <thead>
+                      <tr>
+                        <th className="text-left text-slate-500 text-[11px] uppercase tracking-wider px-3 py-2 sticky left-0 bg-sentinel-card z-10 min-w-[220px]">
+                          分组 / 指标
+                        </th>
+                        {matrix.sites.map((site) => (
+                          <th key={site.site_id} className="text-center text-slate-400 px-3 py-2 min-w-[90px] sticky top-0 bg-sentinel-card z-20">
+                            <div>{site.site_name}</div>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {groupedRows.map(({ group, categoryNames, categoryIndices }) => {
+                        const isExpanded = isGroupExpanded(group.group_name)
+                        const colorKey = group.color ?? 'slate'
+                        const colorClasses = GROUP_COLOR_MAP[colorKey] ?? { text: 'text-slate-400', dot: 'bg-slate-500/80', bg: 'bg-slate-500/10' }
+                        return (
+                          <React.Fragment key={group.group_name}>
+                            <tr>
+                              <td
+                                className={`text-[12px] font-semibold px-3 py-2.5 sticky left-0 bg-sentinel-card z-10 cursor-pointer select-none ${colorClasses.text}`}
+                                onClick={() => toggleGroup(group.group_name)}
+                              >
+                                <div className="flex items-center gap-2">
+                                  <ChevronRightIcon className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+                                  <span className={`w-2.5 h-2.5 rounded-full ${colorClasses.dot}`} />
+                                  <span>{group.group_display_name}</span>
+                                  <span className="text-slate-500 font-normal text-[10px]">({group.categories.length})</span>
+                                </div>
+                              </td>
+                              {matrix.sites.map((site, siteIdx) => {
+                                const groupCell = group.group_cells[siteIdx]
+                                const covered = groupCell?.covered_hosts ?? 0
+                                const total = groupCell?.total_hosts ?? 0
+                                const rate = total > 0 ? covered / total : 0
+                                const statusColor = rate >= 1 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                                  : rate > 0 ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                                  : 'bg-rose-500/10 border-rose-500/25 text-rose-300'
+                                return (
+                                  <td key={site.site_id} className="p-0">
+                                    <div className={`text-center px-3 py-2.5 rounded-lg ${statusColor} border`}>
+                                      <span className="font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                    </div>
+                                  </td>
+                                )
+                              })}
+                            </tr>
+                            {isExpanded && categoryNames.map((catName, i) => {
+                              const catIdx = categoryIndices[i]
+                              if (catIdx === undefined) return null
+                              const rowCells = matrix.matrix[catIdx]
+                              return (
+                                <tr key={catName}>
+                                  <td className="text-slate-400 text-[11px] px-3 py-2 pl-10 sticky left-0 bg-sentinel-card z-10">
+                                    {catName}
+                                  </td>
+                                  {matrix.sites.map((site, siteIdx) => {
+                                    const cell = rowCells?.[siteIdx]
+                                    const covered = cell?.covered_hosts ?? 0
+                                    const total = cell?.total_hosts ?? 0
+                                    const rate = total > 0 ? covered / total : 0
+                                    return (
+                                      <td
+                                        key={site.site_id}
+                                        onMouseEnter={(e) => {
+                                          const cellData = cell ?? { status: 'missing' as const, value: null, has_deviation: false, covered_hosts: 0, total_hosts: 0 }
+                                          handleCellEnter(e, catName, site.site_name, cellData, '—')
+                                        }}
+                                        onMouseLeave={handleCellLeave}
+                                        onClick={() => handleCellClick(site.site_id, catName)}
+                                        className="p-0"
+                                      >
+                                        <div
+                                          className={`text-center px-3 py-2 rounded-md cursor-pointer transition-all hover:scale-[1.02] ${
+                                            !cell || cell.status === 'missing'
+                                              ? 'bg-rose-500/10 border border-rose-500/25'
+                                              : cell.status === 'deviation'
+                                                ? 'bg-amber-500/10 border border-amber-500/25'
+                                                : cell.status === 'partial'
+                                                  ? rate >= 0.5
+                                                    ? 'bg-orange-400/10 border border-orange-400/25'
+                                                    : 'bg-orange-500/10 border border-orange-500/25'
+                                                  : 'bg-emerald-500/10 border border-emerald-500/25'
+                                          }`}
+                                        >
+                                          {!cell || cell.status === 'missing' ? (
+                                            <XCircleIcon className="w-[11px] h-[11px] text-rose-400 inline-block" />
+                                          ) : cell.status === 'deviation' ? (
+                                            <>
+                                              <span className="text-amber-300 font-mono text-[11px] font-medium">{cell.value ?? '—'}</span>
+                                              {total > 0 && (
+                                                <span className="text-amber-200/60 font-mono text-[9px] ml-1">{covered}/{total}</span>
+                                              )}
+                                            </>
+                                          ) : cell.status === 'partial' ? (
+                                            <span className="text-orange-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                          ) : total > 0 ? (
+                                            <span className="text-emerald-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                          ) : cell.value ? (
+                                            <span className="text-emerald-300 font-mono text-[11px] font-medium">{cell.value}</span>
+                                          ) : (
+                                            <CheckCircleIcon className="w-[11px] h-[11px] text-emerald-400 inline-block" />
+                                          )}
+                                        </div>
+                                      </td>
+                                    )
+                                  })}
+                                </tr>
+                              )
+                            })}
+                          </React.Fragment>
+                        )
+                      })}
+                      {ungroupedCategories.length > 0 && (
+                        <React.Fragment>
+                          <tr>
+                            <td
+                              className="text-slate-400 text-[12px] font-semibold px-3 py-2.5 sticky left-0 bg-sentinel-card z-10 cursor-pointer select-none"
+                              onClick={() => toggleGroup('__ungrouped__')}
+                            >
+                              <div className="flex items-center gap-2">
+                                <ChevronRightIcon className={`w-3.5 h-3.5 transition-transform ${isGroupExpanded('__ungrouped__') ? 'rotate-90' : ''}`} />
+                                <span className="w-2.5 h-2.5 rounded-full bg-slate-500/60" />
+                                <span>未分组</span>
+                                <span className="text-slate-500 font-normal text-[10px]">({ungroupedCategories.length})</span>
+                              </div>
+                            </td>
+                          </tr>
+                          {isGroupExpanded('__ungrouped__') && ungroupedCategories.map(({ name: catName, index: catIdx }) => {
+                            const rowCells = matrix.matrix[catIdx]
+                            return (
+                              <tr key={catName}>
+                                <td className="text-slate-400 text-[11px] px-3 py-2 pl-10 sticky left-0 bg-sentinel-card z-10">
+                                  {catName}
+                                </td>
+                                {matrix.sites.map((site, siteIdx) => {
+                                  const cell = rowCells?.[siteIdx]
+                                  const covered = cell?.covered_hosts ?? 0
+                                  const total = cell?.total_hosts ?? 0
+                                  const rate = total > 0 ? covered / total : 0
+                                  return (
+                                    <td
+                                      key={site.site_id}
+                                      onMouseEnter={(e) => {
+                                        const cellData = cell ?? { status: 'missing' as const, value: null, has_deviation: false, covered_hosts: 0, total_hosts: 0 }
+                                        handleCellEnter(e, catName, site.site_name, cellData, '—')
+                                      }}
+                                      onMouseLeave={handleCellLeave}
+                                      onClick={() => handleCellClick(site.site_id, catName)}
+                                      className="p-0"
+                                    >
+                                      <div
+                                        className={`text-center px-3 py-2 rounded-md cursor-pointer transition-all hover:scale-[1.02] ${
+                                          !cell || cell.status === 'missing'
+                                            ? 'bg-rose-500/10 border border-rose-500/25'
+                                            : cell.status === 'deviation'
+                                              ? 'bg-amber-500/10 border border-amber-500/25'
+                                              : cell.status === 'partial'
+                                                ? rate >= 0.5
+                                                  ? 'bg-orange-400/10 border border-orange-400/25'
+                                                  : 'bg-orange-500/10 border border-orange-500/25'
+                                                : 'bg-emerald-500/10 border border-emerald-500/25'
+                                        }`}
+                                      >
+                                        {!cell || cell.status === 'missing' ? (
+                                          <XCircleIcon className="w-[11px] h-[11px] text-rose-400 inline-block" />
+                                        ) : cell.status === 'deviation' ? (
+                                          <>
+                                            <span className="text-amber-300 font-mono text-[11px] font-medium">{cell.value ?? '—'}</span>
+                                            {total > 0 && (
+                                              <span className="text-amber-200/60 font-mono text-[9px] ml-1">{covered}/{total}</span>
+                                            )}
+                                          </>
+                                        ) : cell.status === 'partial' ? (
+                                          <span className="text-orange-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                        ) : total > 0 ? (
+                                          <span className="text-emerald-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                        ) : cell.value ? (
+                                          <span className="text-emerald-300 font-mono text-[11px] font-medium">{cell.value}</span>
+                                        ) : (
+                                          <CheckCircleIcon className="w-[11px] h-[11px] text-emerald-400 inline-block" />
+                                        )}
+                                      </div>
+                                    </td>
+                                  )
+                                })}
+                              </tr>
+                            )
+                          })}
+                        </React.Fragment>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               ) : (
                 <div className="overflow-x-auto p-6">
                   <table className="w-full text-[12px] border-separate" style={{ borderSpacing: '4px' }}>
@@ -679,6 +990,181 @@ function Coverage() {
                           </td>
                         </tr>
                       )})}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+            )
+          })()}
+
+          {activeTab === 'groups' && (
+            <div className="bg-sentinel-card border border-sentinel-border rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.25s' }}>
+              <div className="px-6 py-4 border-b border-slate-800/60 flex items-center justify-between">
+                <h2 className="text-slate-100 font-semibold text-[15px] flex items-center gap-2">
+                  <FolderIcon className="w-[14px] h-[14px] text-violet-400" />
+                  分组覆盖视图
+                </h2>
+                <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500/40" />
+                    100%
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded bg-amber-500/20 border border-amber-500/40" />
+                    50–99%
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded bg-rose-500/20 border border-rose-500/40" />
+                    &lt;50%
+                  </span>
+                </div>
+              </div>
+              {loadingGrouped || !groupedMatrix ? (
+                <div className="p-8 flex items-center justify-center">
+                  <div className="w-6 h-6 border-2 border-slate-600 border-t-violet-400 rounded-full animate-spin" />
+                </div>
+              ) : groupedMatrix.groups.length === 0 ? (
+                <EmptyState message="暂无分组数据" hint="请先配置指标分组规则" />
+              ) : (
+                <div className="overflow-x-auto p-6">
+                  <table className="w-full text-[12px] border-separate" style={{ borderSpacing: '4px' }}>
+                    <thead>
+                      <tr>
+                        <th className="text-left text-slate-500 text-[11px] uppercase tracking-wider px-3 py-2 sticky left-0 bg-sentinel-card z-10 min-w-[180px]">
+                          分组
+                        </th>
+                        {groupedMatrix.sites.map((site) => (
+                          <th key={site.site_id} className="text-center text-slate-400 px-3 py-2 min-w-[90px] sticky top-0 bg-sentinel-card z-20">
+                            <div>{site.site_name}</div>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {groupedMatrix.groups.map((group) => {
+                        const colorKey = group.color ?? 'slate'
+                        const colorClasses = GROUP_COLOR_MAP[colorKey] ?? { text: 'text-slate-400', dot: 'bg-slate-500/80', bg: 'bg-slate-500/10' }
+                        return (
+                          <tr key={group.group_name}>
+                            <td className={`text-[12px] font-medium px-3 py-2.5 sticky left-0 bg-sentinel-card z-10 ${colorClasses.text}`}>
+                              <div className="flex items-center gap-2">
+                                <span className={`w-2.5 h-2.5 rounded-full ${colorClasses.dot}`} />
+                                <span>{group.group_display_name}</span>
+                                <span className="text-slate-500 font-normal text-[10px]">({group.categories.length})</span>
+                              </div>
+                            </td>
+                            {groupedMatrix.sites.map((site, siteIdx) => {
+                              const groupCell = group.group_cells[siteIdx]
+                              const covered = groupCell?.covered_hosts ?? 0
+                              const total = groupCell?.total_hosts ?? 0
+                              const rate = total > 0 ? covered / total : 0
+                              const pct = Math.round(rate * 100)
+                              const bgClass = pct >= 100 ? 'bg-emerald-500/20 border-emerald-500/40'
+                                : pct >= 50 ? 'bg-amber-500/20 border-amber-500/40'
+                                : pct > 0 ? 'bg-orange-500/15 border-orange-500/30'
+                                : 'bg-rose-500/10 border-rose-500/25'
+                              const textClass = pct >= 100 ? 'text-emerald-300'
+                                : pct >= 50 ? 'text-amber-300'
+                                : pct > 0 ? 'text-orange-300'
+                                : 'text-rose-300'
+                              return (
+                                <td
+                                  key={site.site_id}
+                                  className="p-0 cursor-pointer"
+                                  onClick={() => {
+                                    setGroupDrilldown({
+                                      groupName: group.group_display_name,
+                                      siteName: site.site_name,
+                                      categories: group.categories,
+                                      cells: group.categories.map((catName) => {
+                                        const catIdx = groupedMatrix.categories.indexOf(catName)
+                                        return catIdx !== -1 ? (groupedMatrix.matrix[catIdx]?.[siteIdx] ?? { status: 'missing' as const, value: null, has_deviation: false, covered_hosts: 0, total_hosts: 0 }) : { status: 'missing' as const, value: null, has_deviation: false, covered_hosts: 0, total_hosts: 0 }
+                                      }),
+                                    })
+                                  }}
+                                >
+                                  <div className={`text-center px-3 py-2.5 rounded-lg border transition-all hover:scale-[1.02] ${bgClass}`}>
+                                    <span className={`font-mono text-[11px] font-medium ${textClass}`}>{pct}%</span>
+                                  </div>
+                                </td>
+                              )
+                            })}
+                          </tr>
+                        )
+                      })}
+                      {(() => {
+                        const ungroupedCats = groupedMatrix.categories.filter((c) => !(c in groupedMatrix.category_group_map))
+                        if (ungroupedCats.length === 0) return null
+                        return (
+                          <tr>
+                            <td className="text-slate-400 text-[12px] font-medium px-3 py-2.5 sticky left-0 bg-sentinel-card z-10">
+                              <div className="flex items-center gap-2">
+                                <span className="w-2.5 h-2.5 rounded-full bg-slate-500/60" />
+                                <span>未分组</span>
+                                <span className="text-slate-500 font-normal text-[10px]">({ungroupedCats.length})</span>
+                              </div>
+                            </td>
+                            {groupedMatrix.sites.map((site, siteIdx) => {
+                              let coveredCount = 0
+                              ungroupedCats.forEach((catName) => {
+                                const catIdx = groupedMatrix.categories.indexOf(catName)
+                                const cell = catIdx !== -1 ? groupedMatrix.matrix[catIdx]?.[siteIdx] : null
+                                if (cell && (cell.status === 'covered' || cell.status === 'deviation')) coveredCount++
+                              })
+                              const total = ungroupedCats.length
+                              const pct = total > 0 ? Math.round((coveredCount / total) * 100) : 0
+                              const bgClass = pct >= 100 ? 'bg-emerald-500/20 border-emerald-500/40'
+                                : pct >= 50 ? 'bg-amber-500/20 border-amber-500/40'
+                                : pct > 0 ? 'bg-orange-500/15 border-orange-500/30'
+                                : 'bg-rose-500/10 border-rose-500/25'
+                              const textClass = pct >= 100 ? 'text-emerald-300'
+                                : pct >= 50 ? 'text-amber-300'
+                                : pct > 0 ? 'text-orange-300'
+                                : 'text-rose-300'
+                              return (
+                                <td key={site.site_id} className="p-0">
+                                  <div className={`text-center px-3 py-2.5 rounded-lg border ${bgClass}`}>
+                                    <span className={`font-mono text-[11px] font-medium ${textClass}`}>{pct}%</span>
+                                  </div>
+                                </td>
+                              )
+                            })}
+                          </tr>
+                        )
+                      })()}
+                      <tr className="border-t border-slate-700/50">
+                        <td className="text-slate-300 text-[12px] font-semibold px-3 py-2.5 sticky left-0 bg-sentinel-card z-10">
+                          全站平均
+                        </td>
+                        {groupedMatrix.sites.map((site, siteIdx) => {
+                          let totalCovered = 0
+                          let totalCells = 0
+                          groupedMatrix.groups.forEach((group) => {
+                            const cell = group.group_cells[siteIdx]
+                            if (cell) {
+                              totalCovered += cell.covered_hosts
+                              totalCells += cell.total_hosts
+                            }
+                          })
+                          const pct = totalCells > 0 ? Math.round((totalCovered / totalCells) * 100) : 0
+                          const bgClass = pct >= 100 ? 'bg-emerald-500/20 border-emerald-500/40'
+                            : pct >= 50 ? 'bg-amber-500/20 border-amber-500/40'
+                            : pct > 0 ? 'bg-orange-500/15 border-orange-500/30'
+                            : 'bg-rose-500/10 border-rose-500/25'
+                          const textClass = pct >= 100 ? 'text-emerald-300'
+                            : pct >= 50 ? 'text-amber-300'
+                            : pct > 0 ? 'text-orange-300'
+                            : 'text-rose-300'
+                          return (
+                            <td key={site.site_id} className="p-0">
+                              <div className={`text-center px-3 py-2.5 rounded-lg border ${bgClass}`}>
+                                <span className={`font-mono text-[11px] font-bold ${textClass}`}>{pct}%</span>
+                              </div>
+                            </td>
+                          )
+                        })}
+                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -822,6 +1308,76 @@ function Coverage() {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Group Drilldown Modal */}
+      {groupDrilldown && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          onClick={() => setGroupDrilldown(null)}
+        >
+          <div
+            className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+              <div>
+                <h3 className="text-slate-100 font-semibold text-[15px]">
+                  {groupDrilldown.groupName} — {groupDrilldown.siteName}
+                </h3>
+                <p className="text-slate-500 text-[11px] mt-0.5">
+                  类别明细 · {groupDrilldown.categories.length} 项
+                </p>
+              </div>
+              <button
+                onClick={() => setGroupDrilldown(null)}
+                className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-slate-200 transition"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
+            <div className="px-6 py-4 overflow-y-auto max-h-[60vh]">
+              <table className="w-full text-[12px]">
+                <thead>
+                  <tr className="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+                    <th className="px-3 py-2 text-left">类别</th>
+                    <th className="px-3 py-2 text-center">状态</th>
+                    <th className="px-3 py-2 text-center">主机覆盖</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {groupDrilldown.categories.map((catName, i) => {
+                    const cell = groupDrilldown.cells[i]
+                    const covered = cell?.covered_hosts ?? 0
+                    const total = cell?.total_hosts ?? 0
+                    const isCovered = cell && (cell.status === 'covered' || cell.status === 'deviation')
+                    return (
+                      <tr key={catName} className="border-b border-slate-800/40">
+                        <td className="px-3 py-2 text-slate-300 text-[11px]">{catName}</td>
+                        <td className="px-3 py-2 text-center">
+                          {isCovered ? (
+                            <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-400 inline-block" />
+                          ) : cell?.status === 'partial' ? (
+                            <WarningIcon className="w-3.5 h-3.5 text-orange-400 inline-block" />
+                          ) : (
+                            <XCircleIcon className="w-3.5 h-3.5 text-rose-400 inline-block" />
+                          )}
+                        </td>
+                        <td className="px-3 py-2 text-center font-mono text-[11px]">
+                          <span className={isCovered ? 'text-emerald-300' : total > 0 ? 'text-orange-300' : 'text-rose-300'}>
+                            {covered}/{total}
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

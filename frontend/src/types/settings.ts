@@ -6,6 +6,8 @@ export interface BaselineConfig {
   is_enabled: boolean
   sort_order: number
   description: string | null
+  group_id: number | null
+  group_name: string | null
   created_at: string
   updated_at: string
 }
@@ -22,6 +24,7 @@ export interface BaselineConfigCreateInput {
   is_enabled?: boolean
   sort_order?: number
   description?: string
+  group_id?: number | null
 }
 
 export interface BaselineConfigUpdateInput {
@@ -31,6 +34,7 @@ export interface BaselineConfigUpdateInput {
   is_enabled?: boolean
   sort_order?: number
   description?: string
+  group_id?: number | null
 }
 
 export interface BaselineConfigListParams {

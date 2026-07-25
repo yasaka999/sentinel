@@ -9,7 +9,9 @@ import type {
   SiteStatus,
 } from '../types/overview'
 import type { Alert } from '../types/alert'
+import type { GroupSummary } from '../types/coverage'
 import { getOverviewSummary, getAlertDistribution, getSiteGrid, getTrend } from '../api/overview'
+import { getGroupedCoverageOverview } from '../api/coverage'
 import { listAlerts } from '../api/alerts'
 import { CHINA_MAP_PATHS } from '../components/ChinaMapPaths'
 
@@ -131,6 +133,26 @@ const ALERT_BAR: Record<string, string> = {
 function severityToNum(s: string): string {
   const map: Record<string, string> = { disaster: '5', high: '4', average: '3', warning: '2', information: '1' }
   return map[s] ?? s
+}
+
+const GROUP_COLOR_MAP: Record<string, string> = {
+  cyan: 'text-cyan-400',
+  blue: 'text-blue-400',
+  violet: 'text-violet-400',
+  orange: 'text-orange-400',
+  emerald: 'text-emerald-400',
+  amber: 'text-amber-400',
+}
+
+function groupColorClass(color: string | null): string {
+  if (!color) return 'text-slate-400'
+  return GROUP_COLOR_MAP[color] ?? 'text-slate-400'
+}
+
+function coverageRateColor(rate: number): string {
+  if (rate >= 90) return 'text-emerald-300'
+  if (rate >= 60) return 'text-amber-300'
+  return 'text-orange-300'
 }
 
 /* ── Skeleton ─────────────────────────── */
@@ -531,20 +553,23 @@ function Overview() {
   const [refreshing, setRefreshing] = useState(false)
   const [feedPaused, setFeedPaused] = useState(false)
   const [siteFilter, setSiteFilter] = useState<SiteFilter>('all')
+  const [groupSummaries, setGroupSummaries] = useState<GroupSummary[]>([])
 
   const fetchAll = useCallback(async () => {
     try {
-      const [s, d, sg, t, al] = await Promise.all([
+      const [s, d, sg, t, al, cov] = await Promise.all([
         getOverviewSummary(),
         getAlertDistribution(),
         getSiteGrid(),
         getTrend(7),
         listAlerts({ status: 'problem', page_size: 15, sort_by: 'last_seen_at', sort_order: 'desc' }),
+        getGroupedCoverageOverview(),
       ])
       setSummary(s)
       setDistribution(d)
       setSiteGrid(sg)
       setTrend(t)
+      setGroupSummaries(cov.group_summaries ?? [])
       if (!feedPaused) {
         setAlerts(al.items)
         setTotalAlertCount(al.total)
@@ -746,8 +771,8 @@ function Overview() {
           </div>
         </div>
 
-        {/* 4. Coverage */}
-        <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise" style={{ animationDelay: '.2s' }}>
+        {/* 4. Coverage (grouped) */}
+        <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise flex flex-col" style={{ animationDelay: '.2s' }}>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2 text-slate-400 text-[12px]">
               <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-violet-400"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
@@ -755,17 +780,48 @@ function Overview() {
             </div>
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3 text-emerald-400"><path fillRule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clipRule="evenodd" /></svg>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-3xl font-bold text-slate-100">{summary?.coverage_rate?.toFixed(1) ?? '—'}</span>
-            <span className="text-[11px] text-slate-500">%</span>
-          </div>
-          <div className="mt-3 flex items-center gap-2">
-            <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500 rounded-full transition-all"
-                style={{ width: `${summary?.coverage_rate ?? 0}%` }} />
-            </div>
-            <span className="text-[11px] text-slate-500 font-mono">{summary?.coverage_gaps ?? 0} 缺口</span>
-          </div>
+          {groupSummaries.length > 0 ? (
+            <>
+              <div className="flex items-baseline gap-2 mb-3">
+                <span className={`font-mono text-3xl font-bold ${coverageRateColor(summary?.coverage_rate ?? 0)}`}>
+                  {summary?.coverage_rate?.toFixed(1) ?? '—'}
+                </span>
+                <span className="text-[11px] text-slate-500">%</span>
+              </div>
+              <div className="flex-1 space-y-1.5 overflow-y-auto scrollbar-hide">
+                {groupSummaries.map((group) => (
+                  <button
+                    key={group.group_id}
+                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-800/50 transition text-left group cursor-pointer"
+                    onClick={() => navigate(`/coverage?group=${encodeURIComponent(group.group_name)}`)}
+                  >
+                    <span className={`w-2 h-2 rounded-full flex-shrink-0 ${groupColorClass(group.color).replace('text-', 'bg-')}`} />
+                    <span className="text-[12px] text-slate-300 truncate flex-1 min-w-0 group-hover:text-slate-100 transition">
+                      {group.group_display_name}
+                    </span>
+                    <span className={`font-mono text-[12px] font-semibold ${coverageRateColor(group.avg_coverage_rate)}`}>
+                      {group.avg_coverage_rate.toFixed(0)}%
+                    </span>
+                    <span className="text-[10px] text-slate-500 flex-shrink-0">{group.category_count}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-baseline gap-2">
+                <span className="font-mono text-3xl font-bold text-slate-100">{summary?.coverage_rate?.toFixed(1) ?? '—'}</span>
+                <span className="text-[11px] text-slate-500">%</span>
+              </div>
+              <div className="mt-3 flex items-center gap-2">
+                <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500 rounded-full transition-all"
+                    style={{ width: `${summary?.coverage_rate ?? 0}%` }} />
+                </div>
+                <span className="text-[11px] text-slate-500 font-mono">{summary?.coverage_gaps ?? 0} 缺口</span>
+              </div>
+            </>
+          )}
         </div>
 
         {/* 5. Recovered Today */}

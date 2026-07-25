@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models.baseline_config import BaselineConfig
 from app.schemas.baseline_config import BaselineConfigCreate, BaselineConfigUpdate
+from app.services.metric_group_service import CATEGORY_TO_GROUP, seed_default_groups
 from app.services.zabbix_mapping import ZABBIX_TEMPLATE_MAPPING
 
 
@@ -38,6 +39,7 @@ def create_config(db: Session, data: BaselineConfigCreate) -> BaselineConfig:
         is_enabled=data.is_enabled,
         sort_order=data.sort_order,
         description=data.description,
+        group_id=data.group_id,
     )
     db.add(config)
     db.commit()
@@ -84,8 +86,12 @@ def seed_default_configs(db: Session) -> int:
     if existing > 0:
         return 0
 
+    name_to_group = seed_default_groups(db)
+
     count = 0
     for idx, (category, patterns, threshold) in enumerate(ZABBIX_TEMPLATE_MAPPING):
+        group_name = CATEGORY_TO_GROUP.get(category)
+        group_id = name_to_group[group_name].id if group_name else None
         config = BaselineConfig(
             id=uuid.uuid4().hex,
             metric_category=category,
@@ -93,6 +99,7 @@ def seed_default_configs(db: Session) -> int:
             baseline_threshold=threshold,
             is_enabled=True,
             sort_order=idx,
+            group_id=group_id,
         )
         db.add(config)
         count += 1
@@ -105,8 +112,12 @@ def reset_to_defaults(db: Session) -> dict[str, int]:
     deleted = db.query(BaselineConfig).delete()
     db.flush()
 
+    name_to_group = seed_default_groups(db)
+
     count = 0
     for idx, (category, patterns, threshold) in enumerate(ZABBIX_TEMPLATE_MAPPING):
+        group_name = CATEGORY_TO_GROUP.get(category)
+        group_id = name_to_group[group_name].id if group_name else None
         config = BaselineConfig(
             id=uuid.uuid4().hex,
             metric_category=category,
@@ -114,6 +125,7 @@ def reset_to_defaults(db: Session) -> dict[str, int]:
             baseline_threshold=threshold,
             is_enabled=True,
             sort_order=idx,
+            group_id=group_id,
         )
         db.add(config)
         count += 1

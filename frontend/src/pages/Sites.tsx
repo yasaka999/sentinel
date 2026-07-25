@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Site, SiteSyncStatus, SiteCreateInput, SiteListParams } from '../types/site'
-import { listSites, createSite, getSiteSyncStatus, deleteSite } from '../api/sites'
+import { listSites, createSite, getSiteSyncStatus, deleteSite, getExporterConfig, getExporterScript } from '../api/sites'
+import { downloadBlob } from '../utils/download'
 
 function formatRelativeTime(dateStr: string | null): string {
   if (!dateStr) return '从未'
@@ -77,11 +78,13 @@ function SiteCard({
   syncStatus,
   onClick,
   onDelete,
+  onDownload,
 }: {
   site: Site
   syncStatus: SiteSyncStatus | null
   onClick: () => void
   onDelete: () => void
+  onDownload: () => void
 }) {
   const st = statusConfig[site.status]
 
@@ -90,22 +93,37 @@ function SiteCard({
       onClick={onClick}
       className="bg-sentinel-card rounded-2xl p-5 hover:border-slate-700 transition cursor-pointer border border-sentinel-border animate-rise relative group"
     >
-      <button
-        onClick={(e) => {
-          e.stopPropagation()
-          onDelete()
-        }}
-        className="absolute top-3 right-3 p-1.5 rounded-lg text-slate-600 hover:text-rose-400 hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition"
-        title="删除站点"
-      >
-        <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
-          <path
-            fillRule="evenodd"
-            d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.174-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193v-.443A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075v-.325c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4z"
-            clipRule="evenodd"
-          />
-        </svg>
-      </button>
+      <div className="absolute top-3 right-3 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition">
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            onDownload()
+          }}
+          className="p-1.5 rounded-lg text-slate-600 hover:text-cyan-400 hover:bg-cyan-500/10 transition"
+          title="下载导出脚本"
+        >
+          <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z" />
+            <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+          </svg>
+        </button>
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            onDelete()
+          }}
+          className="p-1.5 rounded-lg text-slate-600 hover:text-rose-400 hover:bg-rose-500/10 transition"
+          title="删除站点"
+        >
+          <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fillRule="evenodd"
+              d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.174-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193v-.443A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075v-.325c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </button>
+      </div>
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
           <div
@@ -597,6 +615,10 @@ function Sites() {
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deleteSuccess, setDeleteSuccess] = useState<string | null>(null)
 
+  const [downloadingExporter, setDownloadingExporter] = useState(false)
+  const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
+
   useEffect(() => {
     if (deleteSuccess) {
       const timer = setTimeout(() => setDeleteSuccess(null), 4000)
@@ -610,6 +632,20 @@ function Sites() {
       return () => clearTimeout(timer)
     }
   }, [deleteError])
+
+  useEffect(() => {
+    if (downloadSuccess) {
+      const timer = setTimeout(() => setDownloadSuccess(null), 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [downloadSuccess])
+
+  useEffect(() => {
+    if (downloadError) {
+      const timer = setTimeout(() => setDownloadError(null), 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [downloadError])
 
   const fetchSites = useCallback(async () => {
     setLoading(true)
@@ -700,6 +736,26 @@ function Sites() {
     setDeleteTarget(null)
     setDeleteError(null)
   }, [deleting])
+
+  const handleDownloadExporter = useCallback(async (siteId: string) => {
+    setDownloadingExporter(true)
+    setDownloadError(null)
+    try {
+      const [configBlob, scriptBlob] = await Promise.all([
+        getExporterConfig(siteId),
+        getExporterScript(siteId),
+      ])
+      downloadBlob(configBlob, 'sentinel-exporter.conf')
+      setTimeout(() => {
+        downloadBlob(scriptBlob, 'sentinel-exporter.py')
+      }, 300)
+      setDownloadSuccess('导出脚本已下载，请修改配置文件中的 Zabbix 连接信息后使用')
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : '下载导出脚本失败')
+    } finally {
+      setDownloadingExporter(false)
+    }
+  }, [])
 
   const handleSearch = useCallback(
     (e: React.FormEvent) => {
@@ -838,6 +894,7 @@ function Sites() {
                 syncStatus={syncStatuses[site.id] ?? null}
                 onClick={() => navigate(`/sites/${site.id}`)}
                 onDelete={() => handleDeleteClick(site)}
+                onDownload={() => handleDownloadExporter(site.id)}
               />
             </div>
           ))}
@@ -887,6 +944,40 @@ function Sites() {
       {deleteError && (
         <div className="fixed bottom-6 right-6 z-50 bg-rose-500/15 border border-rose-500/25 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise shadow-lg">
           {deleteError}
+        </div>
+      )}
+
+      {/* Download Success */}
+      {downloadSuccess && (
+        <div className="fixed bottom-6 right-6 z-50 bg-emerald-500/15 border border-emerald-500/25 rounded-xl px-4 py-3 text-emerald-300 text-[13px] animate-rise shadow-lg">
+          <div className="flex items-center gap-2">
+            <svg className="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                fillRule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+                clipRule="evenodd"
+              />
+            </svg>
+            {downloadSuccess}
+          </div>
+        </div>
+      )}
+
+      {/* Download Error */}
+      {downloadError && (
+        <div className="fixed bottom-6 right-6 z-50 bg-rose-500/15 border border-rose-500/25 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise shadow-lg">
+          {downloadError}
+        </div>
+      )}
+
+      {/* Downloading indicator */}
+      {downloadingExporter && (
+        <div className="fixed bottom-6 right-6 z-50 bg-cyan-500/15 border border-cyan-500/25 rounded-xl px-4 py-3 text-cyan-300 text-[13px] animate-rise shadow-lg flex items-center gap-2">
+          <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+          </svg>
+          正在下载导出脚本...
         </div>
       )}
     </div>
