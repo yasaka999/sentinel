@@ -164,21 +164,23 @@ def import_alerts(
     site: Site,
     alerts: list[AlertImportRow],
     now: datetime.datetime,
-) -> tuple[int, int]:
+) -> tuple[int, int, set[str]]:
     """Idempotent alert upsert with state-merge logic per Design D5.
 
     - alert_id format: f"{site_id}#zabbix#{source_eventid}"
     - NEVER overwrite center_acked_at, center_ack_user, center_note
     - Record every status transition in AlertStatusHistory
 
-    Returns (imported_count, updated_count).
+    Returns (imported_count, updated_count, seen_source_eventids).
     """
     imported = 0
     updated = 0
     site_id = site.id
+    seen_eventids: set[str] = set()
 
     for row in alerts:
         alert_id = f"{site_id}#zabbix#{row.source_eventid}"
+        seen_eventids.add(row.source_eventid)
         existing = db.get(Alert, alert_id)
 
         if existing is None:
@@ -269,7 +271,41 @@ def import_alerts(
             updated += 1
 
     db.flush()
-    return imported, updated
+    return imported, updated, seen_eventids
+
+
+def auto_recover_absent_alerts(
+    db: Session,
+    site: Site,
+    seen_eventids: set[str],
+    now: datetime.datetime,
+) -> int:
+    """Mark problem alerts absent from this bundle as recovered.
+
+    With the exporter always including active problems in every bundle,
+    absence reliably indicates the Zabbix side no longer has the problem.
+    Self-correcting: a false recovery (e.g. exporter downtime) is restored
+    to 'problem' on the next successful import that re-sends the alert.
+    """
+    query = db.query(Alert).filter(
+        Alert.site_id == site.id,
+        Alert.status == "problem",
+    )
+    if seen_eventids:
+        query = query.filter(~Alert.source_eventid.in_(seen_eventids))
+
+    absent = query.all()
+    for alert in absent:
+        alert.status = "recovered"
+        alert.recovered_at = now
+        db.add(AlertStatusHistory(
+            alert_id=alert.alert_id,
+            old_status="problem",
+            new_status="recovered",
+            changed_at=now,
+            source="auto_recover",
+        ))
+    return len(absent)
 
 
 # ── Inventory import ──────────────────────────────────────────────────
@@ -460,7 +496,14 @@ def process_ingest(
             )
 
         # 5. Import alerts
-        alerts_imported, alerts_updated = import_alerts(db, site, alerts, now)
+        alerts_imported, alerts_updated, seen_eventids = import_alerts(
+            db, site, alerts, now
+        )
+
+        # 5b. Auto-recover problem alerts absent from this bundle
+        auto_recovered = auto_recover_absent_alerts(
+            db, site, seen_eventids, now
+        )
 
         # 6. Import inventory (if present)
         inventory_count = import_inventory(db, site, inventory, now)
@@ -483,6 +526,7 @@ def process_ingest(
             status="success",
             alerts_imported=alerts_imported,
             alerts_updated=alerts_updated,
+            alerts_auto_recovered=auto_recovered,
             inventory_imported=inventory_count,
             sequence_gap=gap_desc,
             imported_at=now,

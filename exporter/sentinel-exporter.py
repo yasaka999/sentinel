@@ -238,19 +238,18 @@ class ZabbixClient:
             offset += 1000
             log.debug("Fetched %d problems (offset %d)", len(all_problems), offset)
 
-        # Client-side dual-cursor filter: keep new problems AND newly recovered problems
+        # Client-side filter: active problems always pass, recovered ones
+        # are deduplicated by last_r_clock. The since_eventid cursor is no
+        # longer used for filtering — it prevented recoveries of older
+        # alerts from being exported when a newer alert had advanced the
+        # cursor past the older alert's eventid. Active problems (r_clock
+        # == 0) are always included so the center can detect recovery by
+        # absence (an active problem missing from a bundle = recovered).
         if all_problems:
             filtered = []
             for p in all_problems:
-                eventid = int(p.get("eventid", "0"))
                 r_clock = int(p.get("r_clock", 0))
 
-                if since_eventid is not None and eventid < int(since_eventid):
-                    continue
-
-                # Recovered problems with r_clock <= last_r_clock were already
-                # exported in a prior bundle — skip to avoid infinite re-export.
-                # Unresolved problems (r_clock == 0) always pass.
                 if r_clock > 0 and r_clock <= last_r_clock:
                     continue
 
