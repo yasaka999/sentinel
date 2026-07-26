@@ -1,6 +1,6 @@
 """Pydantic v2 schemas for data ingest pipeline."""
 
-import datetime
+from app.schemas._types import DatetimeCST
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -25,9 +25,9 @@ class AlertImportRow(BaseModel):
     severity: int
     status: str
     message: Optional[str] = None
-    first_seen_at: datetime.datetime
-    last_seen_at: datetime.datetime
-    recovered_at: Optional[datetime.datetime] = None
+    first_seen_at: DatetimeCST
+    last_seen_at: DatetimeCST
+    recovered_at: Optional[DatetimeCST] = None
 
 
 class InventoryImportRow(BaseModel):
@@ -57,7 +57,7 @@ class ManifestSchema(BaseModel):
     alerts_count: int = 0
     alerts_sha256: Optional[str] = None
     inventory_count: Optional[int] = None
-    generated_at: datetime.datetime
+    generated_at: DatetimeCST
     exporter_version: str
 
 
@@ -90,9 +90,10 @@ class IngestResultResponse(BaseModel):
     status: str  # "success" | "failed" | "duplicate"
     alerts_imported: int = 0
     alerts_updated: int = 0
+    alerts_auto_recovered: int = 0
     inventory_imported: int = 0
     sequence_gap: Optional[str] = None
-    imported_at: datetime.datetime
+    imported_at: DatetimeCST
 
 
 class ImportLogResponse(BaseModel):
@@ -109,7 +110,7 @@ class ImportLogResponse(BaseModel):
     failure_reason: Optional[str] = None
     sequence_gap: Optional[str] = None
     file_path: Optional[str] = None
-    imported_at: datetime.datetime
+    imported_at: DatetimeCST
 
 
 class ImportLogListResponse(BaseModel):

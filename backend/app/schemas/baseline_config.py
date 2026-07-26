@@ -1,4 +1,4 @@
-import datetime
+from app.schemas._types import DatetimeCST
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict
@@ -32,8 +32,8 @@ class BaselineConfigResponse(BaselineConfigBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
+    created_at: DatetimeCST
+    updated_at: DatetimeCST
     group_name: Optional[str] = None
 
 

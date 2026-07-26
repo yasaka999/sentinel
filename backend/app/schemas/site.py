@@ -1,6 +1,6 @@
 """Pydantic v2 schemas for Site CRUD operations."""
 
-import datetime
+from app.schemas._types import DatetimeCST
 from typing import Optional, Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -48,11 +48,11 @@ class SiteResponse(BaseModel):
     site_token: str
     status: str
     last_bundle_seq: int
-    last_import_at: Optional[datetime.datetime] = None
+    last_import_at: Optional[DatetimeCST] = None
     map_lat: Optional[float] = None
     map_lng: Optional[float] = None
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
+    created_at: DatetimeCST
+    updated_at: DatetimeCST
 
 
 class SiteListResponse(BaseModel):
@@ -75,7 +75,7 @@ class SiteSyncStatus(BaseModel):
     site_id: str
     name: str
     status: str
-    last_import_at: Optional[datetime.datetime] = None
+    last_import_at: Optional[DatetimeCST] = None
     last_bundle_seq: int
     data_delay_minutes: Optional[int] = None
     active_alerts_count: int

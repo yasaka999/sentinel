@@ -1,6 +1,7 @@
 """Pydantic v2 schemas for Alert aggregation API."""
 
 import datetime
+from app.schemas._types import DatetimeCST
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -44,7 +45,7 @@ class AlertStatusHistoryItem(BaseModel):
     alert_id: str
     old_status: Optional[str] = None
     new_status: str
-    changed_at: datetime.datetime
+    changed_at: DatetimeCST
     source: str
 
 
@@ -68,15 +69,15 @@ class AlertResponse(BaseModel):
     status: str
     status_label: str = ""
     message: Optional[str] = None
-    first_seen_at: datetime.datetime
-    last_seen_at: datetime.datetime
-    recovered_at: Optional[datetime.datetime] = None
-    center_acked_at: Optional[datetime.datetime] = None
+    first_seen_at: DatetimeCST
+    last_seen_at: DatetimeCST
+    recovered_at: Optional[DatetimeCST] = None
+    center_acked_at: Optional[DatetimeCST] = None
     center_ack_user: Optional[str] = None
     center_note: Optional[str] = None
     duration_seconds: int = 0
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
+    created_at: DatetimeCST
+    updated_at: DatetimeCST
 
 
 class AlertDetailResponse(AlertResponse):

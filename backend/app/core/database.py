@@ -6,9 +6,14 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import settings
 from app.models.base import Base
 
+# check_same_thread is SQLite-only; PostgreSQL rejects unknown connect args.
+_connect_args = {}
+if settings.DATABASE_URL.startswith("sqlite"):
+    _connect_args = {"check_same_thread": False}
+
 engine = create_engine(
     settings.DATABASE_URL,
-    connect_args={"check_same_thread": False},
+    connect_args=_connect_args,
     echo=False,
 )
 

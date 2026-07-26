@@ -1,4 +1,4 @@
-import datetime
+from app.schemas._types import DatetimeCST
 
 from pydantic import BaseModel, ConfigDict
 
@@ -29,8 +29,8 @@ class MetricGroupResponse(MetricGroupBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
+    created_at: DatetimeCST
+    updated_at: DatetimeCST
     category_count: int = 0
 
 

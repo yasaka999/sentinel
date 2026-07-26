@@ -1,9 +1,10 @@
 """Pydantic v2 schemas for inventory items list API."""
 
-import datetime
 from typing import Optional
 
 from pydantic import BaseModel
+
+from app.schemas._types import DatetimeCST
 
 
 class InventoryItemResponse(BaseModel):
@@ -20,7 +21,7 @@ class InventoryItemResponse(BaseModel):
     last_value: Optional[str] = None
     thresholds: Optional[str] = None
     metric_category: str
-    snapshot_at: datetime.datetime
+    snapshot_at: DatetimeCST
     change_type: str
 
 

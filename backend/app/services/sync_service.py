@@ -29,7 +29,7 @@ def _format_relative_time(dt: datetime.datetime | None) -> str:
         return "失联"
     now = datetime.datetime.now(TZ)
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=TZ)
+        dt = dt.replace(tzinfo=timezone.utc)
     delta = now - dt
     minutes = int(delta.total_seconds() / 60)
     if minutes < 1:
@@ -103,7 +103,7 @@ def _compute_site_status(db: Session, site: Site, today_start) -> SyncSiteStatus
     if site.last_import_at is not None:
         lt = site.last_import_at
         if lt.tzinfo is None:
-            lt = lt.replace(tzinfo=TZ)
+            lt = lt.replace(tzinfo=timezone.utc)
         data_delay_minutes = int((now - lt).total_seconds() / 60)
 
     # ----- today's import stats ---------------------------------------

@@ -1,6 +1,6 @@
 """Pydantic v2 schemas for sync monitoring API."""
 
-import datetime
+from app.schemas._types import DatetimeCST
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, field_serializer
@@ -17,7 +17,7 @@ class SyncSiteStatus(BaseModel):
     level: str  # P0/P1/P2 heuristic
     channel: str  # "Web上传" for MVP
     last_sync: str  # relative time label
-    last_sync_at: Optional[datetime.datetime] = None
+    last_sync_at: Optional[DatetimeCST] = None
     data_delay_minutes: Optional[int] = None
     data_delay_label: str
     last_bundle_seq: Optional[int] = None
