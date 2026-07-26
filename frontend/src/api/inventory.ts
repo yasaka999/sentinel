@@ -6,6 +6,7 @@ export interface InventoryListParams {
   host?: string
   metric_category?: string
   item_key?: string
+  has_trigger?: boolean
   page?: number
   page_size?: number
   include_removed?: boolean

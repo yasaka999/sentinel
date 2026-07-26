@@ -1,4 +1,6 @@
 import { NavLink } from 'react-router-dom'
+import { useTheme } from '../contexts/ThemeContext'
+import { useAuth } from '../contexts/AuthContext'
 
 interface NavItem {
   to: string
@@ -95,10 +97,13 @@ const navItems: NavItem[] = [
 ]
 
 function Sidebar() {
+  const { theme, toggleTheme } = useTheme()
+  const { username, logout } = useAuth()
+   
   return (
-    <aside className="fixed left-0 top-0 bottom-0 w-[212px] bg-sentinel-sidebar/80 backdrop-blur-xl border-r border-slate-800/60 z-30 flex flex-col">
+    <aside className="fixed left-0 top-0 bottom-0 w-[212px] bg-slate-100/80 dark:bg-[#070d1c]/80 backdrop-blur-xl border-r border-slate-200/60 dark:border-slate-800/60 z-30 flex flex-col">
       {/* Logo */}
-      <div className="px-5 pt-6 pb-4 border-b border-slate-800/60">
+      <div className="px-5 pt-6 pb-4 border-b border-slate-200/60 dark:border-slate-800/60">
         <div className="flex items-center gap-3">
           <div className="relative">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center">
@@ -110,15 +115,15 @@ function Sidebar() {
             <div className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-blink" />
           </div>
           <div>
-            <div className="text-slate-100 font-semibold text-[15px] tracking-tight">瞭望塔 Sentinel</div>
-            <div className="text-[10px] text-slate-500 mt-0.5">多地告警汇聚中心 v1.1</div>
+            <div className="text-slate-800 dark:text-slate-100 font-semibold text-[15px] tracking-tight">瞭望塔 Sentinel</div>
+            <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">多地告警汇聚中心 v1.1</div>
           </div>
         </div>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 px-2.5 pt-3 pb-2 overflow-y-auto scrollbar-hide text-[13px] font-medium">
-        <div className="px-3 pt-2 pb-1.5 text-[10px] uppercase tracking-wider text-slate-600">导航</div>
+        <div className="px-3 pt-2 pb-1.5 text-[10px] uppercase tracking-wider text-slate-300 dark:text-slate-600">导航</div>
         {navItems.map((item) => (
           <NavLink
             key={item.to}
@@ -128,7 +133,7 @@ function Sidebar() {
               `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all border-l-2 ${
                 isActive
                   ? 'bg-gradient-to-r from-cyan-400/18 to-transparent text-cyan-400 border-l-cyan-400'
-                  : 'text-slate-500 border-l-transparent hover:bg-slate-400/6 hover:text-slate-200'
+                  : 'text-slate-400 dark:text-slate-500 border-l-transparent hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-700 dark:hover:text-slate-200'
               }`
             }
           >
@@ -139,18 +144,33 @@ function Sidebar() {
       </nav>
 
       {/* Footer user */}
-      <div className="p-3 border-t border-slate-800/60">
-        <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-slate-800/40 cursor-pointer transition">
+      <div className="p-3 border-t border-slate-200/60 dark:border-slate-800/60">
+        {/* Theme toggle */}
+        <button
+          onClick={toggleTheme}
+          className="w-full flex items-center gap-3 px-2 py-2 mb-1 rounded-lg hover:bg-slate-200/40 dark:hover:bg-slate-800/40 transition"
+          title={theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}
+        >
+          {theme === 'dark' ? (
+            <svg className="w-4 h-4 text-slate-400 dark:text-slate-500" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" />
+            </svg>
+          ) : (
+            <svg className="w-4 h-4 text-slate-400 dark:text-slate-500" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+            </svg>
+          )}
+          <span className="flex-1 text-left text-slate-700 dark:text-slate-200 text-[12px] font-medium">{theme === 'dark' ? '深色模式' : '浅色模式'}</span>
+        </button>
+        
+        <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-slate-200/40 dark:hover:bg-slate-800/40 cursor-pointer transition" onClick={logout}>
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-400 to-indigo-600 flex items-center justify-center text-white text-xs font-semibold">
-            运
+            {username ? username.charAt(0).toUpperCase() : '?'}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-slate-200 text-[12px] font-medium truncate">值班运维</div>
-            <div className="text-[10px] text-slate-500">华东区域 · 当班</div>
+            <div className="text-slate-700 dark:text-slate-200 text-[12px] font-medium truncate">{username || '未知用户'}</div>
+            <div className="text-[10px] text-slate-400 dark:text-slate-500">点击退出登录</div>
           </div>
-          <svg className="w-3 h-3 text-slate-600" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-          </svg>
         </div>
       </div>
     </aside>

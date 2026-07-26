@@ -8,7 +8,7 @@ interface LayoutProps {
 
 function Layout({ children }: LayoutProps) {
   return (
-    <div className="min-h-screen bg-sentinel-bg text-slate-300 relative overflow-x-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#060b18] text-slate-300 dark:text-slate-600 relative overflow-x-hidden">
       {/* Ambient glow effects */}
       <div className="fixed w-[520px] h-[520px] rounded-full blur-[120px] pointer-events-none z-0 opacity-[0.18] bg-cyan-500 -top-[180px] -right-[120px]" />
       <div className="fixed w-[520px] h-[520px] rounded-full blur-[120px] pointer-events-none z-0 opacity-[0.18] bg-indigo-600 -bottom-[200px] -left-[80px]" />
