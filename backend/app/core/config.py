@@ -8,6 +8,11 @@ class Settings(BaseSettings):
         "http://localhost:5173",
     ]
 
+    ADMIN_USERNAME: str = "admin"
+    ADMIN_PASSWORD: str = "changeme"
+    JWT_SECRET_KEY: str = "change-this-to-a-random-secret"
+    JWT_EXPIRE_MINUTES: int = 480
+
     model_config = {
         "env_file": ".env",
         "env_file_encoding": "utf-8",
