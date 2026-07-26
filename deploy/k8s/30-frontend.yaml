@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinel-frontend
+  namespace: sentinel
+  labels:
+    app.kubernetes.io/name: sentinel-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sentinel-frontend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sentinel-frontend
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: kunlun-node1
+      containers:
+        - name: frontend
+          image: sentinel-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-frontend
+  namespace: sentinel
+  labels:
+    app.kubernetes.io/name: sentinel-frontend
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: sentinel-frontend
+  ports:
+    - port: 80
+      targetPort: http
+      nodePort: 30081
