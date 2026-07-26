@@ -154,12 +154,12 @@ function KpiSkeleton() {
       {Array.from({ length: 5 }).map((_, i) => (
         <div
           key={i}
-          className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-pulse"
+          className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-5 animate-pulse"
           style={{ animationDelay: `${i * 0.05}s` }}
         >
-          <div className="h-3 bg-slate-800/60 rounded w-20 mb-3" />
-          <div className="h-8 bg-slate-800/60 rounded w-16 mb-2" />
-          <div className="h-2.5 bg-slate-800/60 rounded w-24" />
+          <div className="h-3 bg-slate-200/60 dark:bg-slate-800/60 rounded w-20 mb-3" />
+          <div className="h-8 bg-slate-200/60 dark:bg-slate-800/60 rounded w-16 mb-2" />
+          <div className="h-2.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-24" />
         </div>
       ))}
     </div>
@@ -168,16 +168,16 @@ function KpiSkeleton() {
 
 function MatrixSkeleton() {
   return (
-    <div className="bg-sentinel-card border border-sentinel-border rounded-2xl overflow-hidden animate-rise">
-      <div className="px-6 py-4 border-b border-slate-800/60">
-        <div className="h-4 bg-slate-800/60 rounded w-48 animate-pulse" />
+    <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl overflow-hidden animate-rise">
+      <div className="px-6 py-4 border-b border-slate-200/60 dark:border-slate-800/60">
+        <div className="h-4 bg-slate-200/60 dark:bg-slate-800/60 rounded w-48 animate-pulse" />
       </div>
       <div className="p-6 space-y-3">
         {Array.from({ length: 8 }).map((_, i) => (
           <div key={i} className="flex gap-3 animate-pulse" style={{ animationDelay: `${i * 0.03}s` }}>
-            <div className="h-8 bg-slate-800/60 rounded w-28 shrink-0" />
+            <div className="h-8 bg-slate-200/60 dark:bg-slate-800/60 rounded w-28 shrink-0" />
             {Array.from({ length: 7 }).map((_, j) => (
-              <div key={j} className="h-8 bg-slate-800/60 rounded flex-1 min-w-[80px]" />
+              <div key={j} className="h-8 bg-slate-200/60 dark:bg-slate-800/60 rounded flex-1 min-w-[80px]" />
             ))}
           </div>
         ))}
@@ -207,18 +207,18 @@ function KpiCard({
 }) {
   return (
     <div
-      className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise"
+      className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-5 animate-rise"
       style={{ animationDelay: `${delay}s` }}
     >
-      <div className="text-slate-400 text-[12px] mb-2 flex items-center gap-2">
+      <div className="text-slate-400 dark:text-slate-500 text-[12px] mb-2 flex items-center gap-2">
         {icon}
         {label}
       </div>
       <div className="flex items-baseline gap-1">
         <span className={`text-3xl font-bold ${valueColor}`}>{value}</span>
-        {suffix && <span className="text-[12px] text-slate-500">{suffix}</span>}
+        {suffix && <span className="text-[12px] text-slate-400 dark:text-slate-500">{suffix}</span>}
       </div>
-      <div className="text-[11px] text-slate-500 mt-2">{footnote}</div>
+      <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-2">{footnote}</div>
     </div>
   )
 }
@@ -232,18 +232,18 @@ function CoverageRateCard({
 }) {
   return (
     <div
-      className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise"
+      className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-5 animate-rise"
       style={{ animationDelay: `${delay}s` }}
     >
-      <div className="text-slate-400 text-[12px] mb-2 flex items-center gap-2">
+      <div className="text-slate-400 dark:text-slate-500 text-[12px] mb-2 flex items-center gap-2">
         <PercentIcon className="w-3.5 h-3.5 text-cyan-400" />
         整体达标率
       </div>
       <div className="flex items-baseline gap-1">
-        <span className="text-3xl font-bold text-slate-100">{rate.toFixed(1)}</span>
-        <span className="text-[12px] text-slate-500">%</span>
+        <span className="text-3xl font-bold text-slate-800 dark:text-slate-100">{rate.toFixed(1)}</span>
+        <span className="text-[12px] text-slate-400 dark:text-slate-500">%</span>
       </div>
-      <div className="mt-2 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+      <div className="mt-2 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
         <div
           className="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500 rounded-full transition-all duration-700"
           style={{ width: `${Math.min(100, rate)}%` }}
@@ -273,33 +273,33 @@ function CellTooltip({ data, x, y }: { data: TooltipData; x: number; y: number }
           : '缺失'
   const statusColor =
     data.cell.status === 'covered'
-      ? 'text-emerald-300'
+      ? 'text-emerald-600 dark:text-emerald-300'
       : data.cell.status === 'deviation'
-        ? 'text-amber-300'
+        ? 'text-amber-600 dark:text-amber-300'
         : data.cell.status === 'partial'
-          ? 'text-orange-300'
-          : 'text-rose-300'
+          ? 'text-orange-600 dark:text-orange-300'
+          : 'text-rose-600 dark:text-rose-300'
 
   return (
     <div
-      className="fixed z-50 pointer-events-none bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 shadow-xl text-[11px] min-w-[180px]"
+      className="fixed z-50 pointer-events-none bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2.5 shadow-xl text-[11px] min-w-[180px]"
       style={{ left: x, top: y - 8, transform: 'translate(-50%, -100%)' }}
     >
-      <div className="text-slate-200 font-medium mb-1">{data.category}</div>
-      <div className="text-slate-400 mb-0.5">{data.siteName}</div>
+      <div className="text-slate-700 dark:text-slate-200 font-medium mb-1">{data.category}</div>
+      <div className="text-slate-400 dark:text-slate-500 mb-0.5">{data.siteName}</div>
       <div className="flex items-center gap-2">
         <span className={statusColor}>{statusLabel}</span>
         {data.cell.value && (
-          <span className="text-slate-300 font-mono">{data.cell.value}</span>
+          <span className="text-slate-300 dark:text-slate-600 font-mono">{data.cell.value}</span>
         )}
       </div>
       {data.cell.total_hosts > 0 && (
-        <div className="text-slate-500 mt-0.5">
-          主机覆盖: <span className="text-slate-200 font-mono">{data.cell.covered_hosts}/{data.cell.total_hosts}</span>
+        <div className="text-slate-400 dark:text-slate-500 mt-0.5">
+          主机覆盖: <span className="text-slate-700 dark:text-slate-200 font-mono">{data.cell.covered_hosts}/{data.cell.total_hosts}</span>
         </div>
       )}
-      <div className="text-slate-500 mt-0.5">基线: <span className="text-violet-300 font-mono">{data.baseline}</span></div>
-      <div className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 bg-slate-900 border-r border-b border-slate-700 rotate-45" />
+      <div className="text-slate-400 dark:text-slate-500 mt-0.5">基线: <span className="text-violet-600 dark:text-violet-300 font-mono">{data.baseline}</span></div>
+      <div className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 bg-slate-50 dark:bg-slate-900 border-r border-b border-slate-300 dark:border-slate-700 rotate-45" />
     </div>
   )
 }
@@ -307,12 +307,12 @@ function CellTooltip({ data, x, y }: { data: TooltipData; x: number; y: number }
 /* ── Gap List Item ─────────────────────────────────────── */
 
 const impactConfig: Record<string, { bg: string; text: string }> = {
-  '高': { bg: 'bg-rose-500/15', text: 'text-rose-300' },
-  '中': { bg: 'bg-amber-500/15', text: 'text-amber-300' },
-  '低': { bg: 'bg-slate-500/15', text: 'text-slate-300' },
+  '高': { bg: 'bg-rose-500/15', text: 'text-rose-600 dark:text-rose-300' },
+  '中': { bg: 'bg-amber-500/15', text: 'text-amber-600 dark:text-amber-300' },
+  '低': { bg: 'bg-slate-500/15', text: 'text-slate-300 dark:text-slate-600' },
 }
 
-const defaultImpact = { bg: 'bg-slate-500/15', text: 'text-slate-300' }
+const defaultImpact = { bg: 'bg-slate-500/15', text: 'text-slate-300 dark:text-slate-600' }
 
 function GapListItem({ gap }: { gap: CoverageGap }) {
   const impact = impactConfig[gap.impact] ?? defaultImpact
@@ -323,15 +323,15 @@ function GapListItem({ gap }: { gap: CoverageGap }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-0.5">
-          <span className="text-slate-200 text-[13px] font-medium">{gap.metric_category}</span>
+          <span className="text-slate-700 dark:text-slate-200 text-[13px] font-medium">{gap.metric_category}</span>
           <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${impact.bg} ${impact.text}`}>
             {gap.impact}风险
           </span>
         </div>
-        <div className="text-[11px] text-slate-500">{gap.site_name}</div>
-        <div className="text-[11px] text-slate-600 mt-0.5">{gap.reason}</div>
+        <div className="text-[11px] text-slate-400 dark:text-slate-500">{gap.site_name}</div>
+        <div className="text-[11px] text-slate-300 dark:text-slate-600 mt-0.5">{gap.reason}</div>
         {gap.affected_hosts > 0 && (
-          <div className="text-[10px] text-slate-600 mt-0.5">影响 {gap.affected_hosts} 台主机</div>
+          <div className="text-[10px] text-slate-300 dark:text-slate-600 mt-0.5">影响 {gap.affected_hosts} 台主机</div>
         )}
       </div>
     </div>
@@ -348,16 +348,16 @@ function DeviationItem({ dev }: { dev: ThresholdDeviation }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-0.5">
-          <span className="text-slate-200 text-[13px] font-medium">{dev.metric_category}</span>
+          <span className="text-slate-700 dark:text-slate-200 text-[13px] font-medium">{dev.metric_category}</span>
         </div>
-        <div className="text-[11px] text-slate-500">
+        <div className="text-[11px] text-slate-400 dark:text-slate-500">
           基线{' '}
-          <span className="text-violet-300 font-mono">{dev.baseline_threshold}</span>
+          <span className="text-violet-600 dark:text-violet-300 font-mono">{dev.baseline_threshold}</span>
           {' '}
           {dev.deviations.map((d, i) => (
             <span key={d.site_id}>
-              {i > 0 && ' · '}→ <span className="text-slate-300">{d.site_name}</span>{' '}
-              <span className="text-amber-300 font-mono">{d.actual_threshold}</span>
+              {i > 0 && ' · '}→ <span className="text-slate-300 dark:text-slate-600">{d.site_name}</span>{' '}
+              <span className="text-amber-600 dark:text-amber-300 font-mono">{d.actual_threshold}</span>
               {d.direction === '高' ? (
                 <ArrowUpIcon className="w-2.5 h-2.5 text-amber-400 inline-block ml-0.5" />
               ) : (
@@ -376,11 +376,11 @@ function DeviationItem({ dev }: { dev: ThresholdDeviation }) {
 function EmptyState({ message, hint }: { message: string; hint?: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-12">
-      <div className="w-12 h-12 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-center mb-3">
-        <GridIcon className="w-5 h-5 text-slate-500" />
+      <div className="w-12 h-12 rounded-2xl bg-slate-200/60 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 flex items-center justify-center mb-3">
+        <GridIcon className="w-5 h-5 text-slate-400 dark:text-slate-500" />
       </div>
-      <p className="text-slate-500 text-[13px]">{message}</p>
-      {hint && <p className="text-slate-600 text-[11px] mt-0.5">{hint}</p>}
+      <p className="text-slate-400 dark:text-slate-500 text-[13px]">{message}</p>
+      {hint && <p className="text-slate-300 dark:text-slate-600 text-[11px] mt-0.5">{hint}</p>}
     </div>
   )
 }
@@ -396,7 +396,7 @@ const GROUP_COLOR_MAP: Record<string, { text: string; dot: string; bg: string }>
   rose: { text: 'text-rose-400', dot: 'bg-rose-500/80', bg: 'bg-rose-500/10' },
   amber: { text: 'text-amber-400', dot: 'bg-amber-500/80', bg: 'bg-amber-500/10' },
   fuchsia: { text: 'text-fuchsia-400', dot: 'bg-fuchsia-500/80', bg: 'bg-fuchsia-500/10' },
-  slate: { text: 'text-slate-400', dot: 'bg-slate-500/80', bg: 'bg-slate-500/10' },
+  slate: { text: 'text-slate-400 dark:text-slate-500', dot: 'bg-slate-500/80', bg: 'bg-slate-500/10' },
 }
 
 /* ── Main Coverage Page ────────────────────────────────── */
@@ -598,21 +598,21 @@ function Coverage() {
       {/* Header */}
       <div className="flex items-end justify-between animate-rise">
         <div>
-          <h1 className="text-slate-100 text-page-title">监控覆盖盘点</h1>
-          <p className="text-slate-500 text-body mt-1">
+          <h1 className="text-slate-800 dark:text-slate-100 text-page-title">监控覆盖盘点</h1>
+          <p className="text-slate-400 dark:text-slate-500 text-body mt-1">
             跨站点监控项覆盖矩阵 · 阈值偏差比对 · 覆盖缺口识别 · 基于最新快照数据
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-0.5 bg-slate-900/60 border border-slate-800 rounded-lg p-0.5 text-[12px]">
+          <div className="flex items-center gap-0.5 bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg p-0.5 text-[12px]">
             {tabs.map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
                 className={`px-3 py-1.5 rounded-md transition ${
                   activeTab === tab.key
-                    ? 'bg-violet-500/15 text-violet-300 font-medium'
-                    : 'text-slate-500 hover:text-slate-300'
+                    ? 'bg-violet-500/15 text-violet-600 dark:text-violet-300 font-medium'
+                    : 'text-slate-400 dark:text-slate-500 hover:text-slate-300 dark:hover:text-slate-600'
                 }`}
               >
                 {tab.label}
@@ -624,7 +624,7 @@ function Coverage() {
 
       {/* Error */}
       {error && (
-        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise">
+        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-600 dark:text-rose-300 text-[13px] animate-rise">
           {error}
         </div>
       )}
@@ -637,7 +637,7 @@ function Coverage() {
           <KpiCard
             label="基线指标总数"
             value={overview.total_categories}
-            valueColor="text-slate-100"
+            valueColor="text-slate-800 dark:text-slate-100"
             footnote="定义的核心监控项"
             icon={<GridIcon className="w-3.5 h-3.5 text-violet-400" />}
             delay={0}
@@ -645,7 +645,7 @@ function Coverage() {
           <KpiCard
             label="全覆盖站点"
             value={overview.full_coverage_sites}
-            valueColor="text-emerald-300"
+            valueColor="text-emerald-600 dark:text-emerald-300"
             footnote={`${overview.total_categories} 项基线全部覆盖`}
             icon={<CheckCircleIcon className="w-3.5 h-3.5 text-emerald-400" />}
             delay={0.05}
@@ -653,7 +653,7 @@ function Coverage() {
           <KpiCard
             label="覆盖缺口"
             value={overview.gap_count}
-            valueColor="text-rose-300"
+            valueColor="text-rose-600 dark:text-rose-300"
             footnote="跨站点的缺失项"
             icon={<XCircleIcon className="w-3.5 h-3.5 text-rose-400" />}
             delay={0.1}
@@ -661,7 +661,7 @@ function Coverage() {
           <KpiCard
             label="阈值偏差"
             value={overview.deviation_count}
-            valueColor="text-amber-300"
+            valueColor="text-amber-600 dark:text-amber-300"
             footnote="同指标阈值不统一"
             icon={<SlidersIcon className="w-3.5 h-3.5 text-amber-400" />}
             delay={0.15}
@@ -680,10 +680,10 @@ function Coverage() {
             const hasGroups = groupedRows.length > 0
             const showGrouped = hasGroups && groupedMatrix
             return (
-            <div className="bg-sentinel-card border border-sentinel-border rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.25s' }}>
-              <div className="px-6 py-4 border-b border-slate-800/60 flex items-center justify-between">
-                <h2 className="text-slate-100 font-semibold text-[15px]">监控覆盖对比矩阵</h2>
-                <div className="flex items-center gap-3 text-[11px] text-slate-400">
+            <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.25s' }}>
+              <div className="px-6 py-4 border-b border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between">
+                <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px]">监控覆盖对比矩阵</h2>
+                <div className="flex items-center gap-3 text-[11px] text-slate-400 dark:text-slate-500">
                   <span className="flex items-center gap-1.5">
                     <span className="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500/40" />
                     已覆盖（阈值达标）
@@ -710,11 +710,11 @@ function Coverage() {
                   <table className="w-full text-[12px] border-separate" style={{ borderSpacing: '4px' }}>
                     <thead>
                       <tr>
-                        <th className="text-left text-slate-500 text-[11px] uppercase tracking-wider px-3 py-2 sticky left-0 bg-sentinel-card z-10 min-w-[220px]">
+                        <th className="text-left text-slate-400 dark:text-slate-500 text-[11px] uppercase tracking-wider px-3 py-2 sticky left-0 bg-white dark:bg-[#0b1222] z-10 min-w-[220px]">
                           分组 / 指标
                         </th>
                         {matrix.sites.map((site) => (
-                          <th key={site.site_id} className="text-center text-slate-400 px-3 py-2 min-w-[90px] sticky top-0 bg-sentinel-card z-20">
+                          <th key={site.site_id} className="text-center text-slate-400 dark:text-slate-500 px-3 py-2 min-w-[90px] sticky top-0 bg-white dark:bg-[#0b1222] z-20">
                             <div>{site.site_name}</div>
                           </th>
                         ))}
@@ -724,19 +724,19 @@ function Coverage() {
                       {groupedRows.map(({ group, categoryNames, categoryIndices }) => {
                         const isExpanded = isGroupExpanded(group.group_name)
                         const colorKey = group.color ?? 'slate'
-                        const colorClasses = GROUP_COLOR_MAP[colorKey] ?? { text: 'text-slate-400', dot: 'bg-slate-500/80', bg: 'bg-slate-500/10' }
+                        const colorClasses = GROUP_COLOR_MAP[colorKey] ?? { text: 'text-slate-400 dark:text-slate-500', dot: 'bg-slate-500/80', bg: 'bg-slate-500/10' }
                         return (
                           <React.Fragment key={group.group_name}>
                             <tr>
                               <td
-                                className={`text-[12px] font-semibold px-3 py-2.5 sticky left-0 bg-sentinel-card z-10 cursor-pointer select-none ${colorClasses.text}`}
+                                className={`text-[12px] font-semibold px-3 py-2.5 sticky left-0 bg-white dark:bg-[#0b1222] z-10 cursor-pointer select-none ${colorClasses.text}`}
                                 onClick={() => toggleGroup(group.group_name)}
                               >
                                 <div className="flex items-center gap-2">
                                   <ChevronRightIcon className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
                                   <span className={`w-2.5 h-2.5 rounded-full ${colorClasses.dot}`} />
                                   <span>{group.group_display_name}</span>
-                                  <span className="text-slate-500 font-normal text-[10px]">({group.categories.length})</span>
+                                  <span className="text-slate-400 dark:text-slate-500 font-normal text-[10px]">({group.categories.length})</span>
                                 </div>
                               </td>
                               {matrix.sites.map((site, siteIdx) => {
@@ -744,9 +744,9 @@ function Coverage() {
                                 const covered = groupCell?.covered_hosts ?? 0
                                 const total = groupCell?.total_hosts ?? 0
                                 const rate = total > 0 ? covered / total : 0
-                                const statusColor = rate >= 1 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                                  : rate > 0 ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                                  : 'bg-rose-500/10 border-rose-500/25 text-rose-300'
+                                const statusColor = rate >= 1 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-600 dark:text-emerald-300'
+                                  : rate > 0 ? 'bg-amber-500/20 border-amber-500/40 text-amber-600 dark:text-amber-300'
+                                  : 'bg-rose-500/10 border-rose-500/25 text-rose-600 dark:text-rose-300'
                                 return (
                                   <td key={site.site_id} className="p-0">
                                     <div className={`text-center px-3 py-2.5 rounded-lg ${statusColor} border`}>
@@ -762,7 +762,7 @@ function Coverage() {
                               const rowCells = matrix.matrix[catIdx]
                               return (
                                 <tr key={catName}>
-                                  <td className="text-slate-400 text-[11px] px-3 py-2 pl-10 sticky left-0 bg-sentinel-card z-10">
+                                  <td className="text-slate-400 dark:text-slate-500 text-[11px] px-3 py-2 pl-10 sticky left-0 bg-white dark:bg-[#0b1222] z-10">
                                     {catName}
                                   </td>
                                   {matrix.sites.map((site, siteIdx) => {
@@ -798,17 +798,17 @@ function Coverage() {
                                             <XCircleIcon className="w-[11px] h-[11px] text-rose-400 inline-block" />
                                           ) : cell.status === 'deviation' ? (
                                             <>
-                                              <span className="text-amber-300 font-mono text-[11px] font-medium">{cell.value ?? '—'}</span>
+                                              <span className="text-amber-600 dark:text-amber-300 font-mono text-[11px] font-medium">{cell.value ?? '—'}</span>
                                               {total > 0 && (
                                                 <span className="text-amber-200/60 font-mono text-[9px] ml-1">{covered}/{total}</span>
                                               )}
                                             </>
                                           ) : cell.status === 'partial' ? (
-                                            <span className="text-orange-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                            <span className="text-orange-600 dark:text-orange-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
                                           ) : total > 0 ? (
-                                            <span className="text-emerald-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                            <span className="text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
                                           ) : cell.value ? (
-                                            <span className="text-emerald-300 font-mono text-[11px] font-medium">{cell.value}</span>
+                                            <span className="text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-medium">{cell.value}</span>
                                           ) : (
                                             <CheckCircleIcon className="w-[11px] h-[11px] text-emerald-400 inline-block" />
                                           )}
@@ -826,14 +826,14 @@ function Coverage() {
                         <React.Fragment>
                           <tr>
                             <td
-                              className="text-slate-400 text-[12px] font-semibold px-3 py-2.5 sticky left-0 bg-sentinel-card z-10 cursor-pointer select-none"
+                              className="text-slate-400 dark:text-slate-500 text-[12px] font-semibold px-3 py-2.5 sticky left-0 bg-white dark:bg-[#0b1222] z-10 cursor-pointer select-none"
                               onClick={() => toggleGroup('__ungrouped__')}
                             >
                               <div className="flex items-center gap-2">
                                 <ChevronRightIcon className={`w-3.5 h-3.5 transition-transform ${isGroupExpanded('__ungrouped__') ? 'rotate-90' : ''}`} />
                                 <span className="w-2.5 h-2.5 rounded-full bg-slate-500/60" />
                                 <span>未分组</span>
-                                <span className="text-slate-500 font-normal text-[10px]">({ungroupedCategories.length})</span>
+                                <span className="text-slate-400 dark:text-slate-500 font-normal text-[10px]">({ungroupedCategories.length})</span>
                               </div>
                             </td>
                           </tr>
@@ -841,7 +841,7 @@ function Coverage() {
                             const rowCells = matrix.matrix[catIdx]
                             return (
                               <tr key={catName}>
-                                <td className="text-slate-400 text-[11px] px-3 py-2 pl-10 sticky left-0 bg-sentinel-card z-10">
+                                <td className="text-slate-400 dark:text-slate-500 text-[11px] px-3 py-2 pl-10 sticky left-0 bg-white dark:bg-[#0b1222] z-10">
                                   {catName}
                                 </td>
                                 {matrix.sites.map((site, siteIdx) => {
@@ -877,17 +877,17 @@ function Coverage() {
                                           <XCircleIcon className="w-[11px] h-[11px] text-rose-400 inline-block" />
                                         ) : cell.status === 'deviation' ? (
                                           <>
-                                            <span className="text-amber-300 font-mono text-[11px] font-medium">{cell.value ?? '—'}</span>
+                                            <span className="text-amber-600 dark:text-amber-300 font-mono text-[11px] font-medium">{cell.value ?? '—'}</span>
                                             {total > 0 && (
                                               <span className="text-amber-200/60 font-mono text-[9px] ml-1">{covered}/{total}</span>
                                             )}
                                           </>
                                         ) : cell.status === 'partial' ? (
-                                          <span className="text-orange-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                          <span className="text-orange-600 dark:text-orange-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
                                         ) : total > 0 ? (
-                                          <span className="text-emerald-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                          <span className="text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
                                         ) : cell.value ? (
-                                          <span className="text-emerald-300 font-mono text-[11px] font-medium">{cell.value}</span>
+                                          <span className="text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-medium">{cell.value}</span>
                                         ) : (
                                           <CheckCircleIcon className="w-[11px] h-[11px] text-emerald-400 inline-block" />
                                         )}
@@ -908,17 +908,17 @@ function Coverage() {
                   <table className="w-full text-[12px] border-separate" style={{ borderSpacing: '4px' }}>
                     <thead>
                       <tr>
-                        <th className="text-left text-slate-500 text-[11px] uppercase tracking-wider px-3 py-2 sticky left-0 bg-sentinel-card z-10">
+                        <th className="text-left text-slate-400 dark:text-slate-500 text-[11px] uppercase tracking-wider px-3 py-2 sticky left-0 bg-white dark:bg-[#0b1222] z-10">
                           指标大类
                         </th>
                         {matrix.sites.map((site) => (
-                          <th key={site.site_id} className="text-center text-slate-400 px-3 py-2 min-w-[90px] sticky top-0 bg-sentinel-card z-20">
+                          <th key={site.site_id} className="text-center text-slate-400 dark:text-slate-500 px-3 py-2 min-w-[90px] sticky top-0 bg-white dark:bg-[#0b1222] z-20">
                             <div>{site.site_name}</div>
                           </th>
                         ))}
-                        <th className="text-center text-violet-300 px-3 py-2 min-w-[90px] sticky top-0 bg-sentinel-card z-20">
+                        <th className="text-center text-violet-600 dark:text-violet-300 px-3 py-2 min-w-[90px] sticky top-0 bg-white dark:bg-[#0b1222] z-20">
                           <div>基线阈值</div>
-                          <div className="text-[9px] text-slate-600">建议值</div>
+                          <div className="text-[9px] text-slate-300 dark:text-slate-600">建议值</div>
                         </th>
                       </tr>
                     </thead>
@@ -928,7 +928,7 @@ function Coverage() {
                         const baseline = matrix.baseline_thresholds?.[catIdx] ?? '—';
                         return (
                         <tr key={categoryName}>
-                          <td className="text-slate-300 text-[12px] font-medium px-3 py-2.5 sticky left-0 bg-sentinel-card z-10">
+                          <td className="text-slate-300 dark:text-slate-600 text-[12px] font-medium px-3 py-2.5 sticky left-0 bg-white dark:bg-[#0b1222] z-10">
                             {categoryName}
                           </td>
                           {matrix.sites.map((site, siteIdx) => {
@@ -964,18 +964,18 @@ function Coverage() {
                                     <XCircleIcon className="w-[11px] h-[11px] text-rose-400 inline-block" />
                                   ) : cell.status === 'deviation' ? (
                                     <>
-                                      <span className="text-amber-300 font-mono text-[11px] font-medium">{cell.value ?? '—'}</span>
+                                      <span className="text-amber-600 dark:text-amber-300 font-mono text-[11px] font-medium">{cell.value ?? '—'}</span>
                                       <WarningIcon className="w-[9px] h-[9px] text-amber-400 inline-block ml-0.5" />
                                       {total > 0 && (
                                         <span className="text-amber-200/60 font-mono text-[9px] ml-1">{covered}/{total}</span>
                                       )}
                                     </>
                                   ) : cell.status === 'partial' ? (
-                                    <span className="text-orange-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                    <span className="text-orange-600 dark:text-orange-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
                                   ) : total > 0 ? (
-                                    <span className="text-emerald-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
+                                    <span className="text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-medium">{covered}/{total}</span>
                                   ) : cell.value ? (
-                                    <span className="text-emerald-300 font-mono text-[11px] font-medium">{cell.value}</span>
+                                    <span className="text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-medium">{cell.value}</span>
                                   ) : (
                                     <CheckCircleIcon className="w-[11px] h-[11px] text-emerald-400 inline-block" />
                                   )}
@@ -984,7 +984,7 @@ function Coverage() {
                             );
                           })}
                           <td className="text-center px-3 py-2.5">
-                            <span className="text-violet-300 font-mono text-[11px] bg-violet-500/10 border border-violet-500/20 px-2 py-1 rounded">
+                            <span className="text-violet-600 dark:text-violet-300 font-mono text-[11px] bg-violet-500/10 border border-violet-500/20 px-2 py-1 rounded">
                               {baseline}
                             </span>
                           </td>
@@ -999,13 +999,13 @@ function Coverage() {
           })()}
 
           {activeTab === 'groups' && (
-            <div className="bg-sentinel-card border border-sentinel-border rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.25s' }}>
-              <div className="px-6 py-4 border-b border-slate-800/60 flex items-center justify-between">
-                <h2 className="text-slate-100 font-semibold text-[15px] flex items-center gap-2">
+            <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.25s' }}>
+              <div className="px-6 py-4 border-b border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between">
+                <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px] flex items-center gap-2">
                   <FolderIcon className="w-[14px] h-[14px] text-violet-400" />
                   分组覆盖视图
                 </h2>
-                <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                <div className="flex items-center gap-3 text-[11px] text-slate-400 dark:text-slate-500">
                   <span className="flex items-center gap-1.5">
                     <span className="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500/40" />
                     100%
@@ -1031,11 +1031,11 @@ function Coverage() {
                   <table className="w-full text-[12px] border-separate" style={{ borderSpacing: '4px' }}>
                     <thead>
                       <tr>
-                        <th className="text-left text-slate-500 text-[11px] uppercase tracking-wider px-3 py-2 sticky left-0 bg-sentinel-card z-10 min-w-[180px]">
+                        <th className="text-left text-slate-400 dark:text-slate-500 text-[11px] uppercase tracking-wider px-3 py-2 sticky left-0 bg-white dark:bg-[#0b1222] z-10 min-w-[180px]">
                           分组
                         </th>
                         {groupedMatrix.sites.map((site) => (
-                          <th key={site.site_id} className="text-center text-slate-400 px-3 py-2 min-w-[90px] sticky top-0 bg-sentinel-card z-20">
+                          <th key={site.site_id} className="text-center text-slate-400 dark:text-slate-500 px-3 py-2 min-w-[90px] sticky top-0 bg-white dark:bg-[#0b1222] z-20">
                             <div>{site.site_name}</div>
                           </th>
                         ))}
@@ -1044,14 +1044,14 @@ function Coverage() {
                     <tbody>
                       {groupedMatrix.groups.map((group) => {
                         const colorKey = group.color ?? 'slate'
-                        const colorClasses = GROUP_COLOR_MAP[colorKey] ?? { text: 'text-slate-400', dot: 'bg-slate-500/80', bg: 'bg-slate-500/10' }
+                        const colorClasses = GROUP_COLOR_MAP[colorKey] ?? { text: 'text-slate-400 dark:text-slate-500', dot: 'bg-slate-500/80', bg: 'bg-slate-500/10' }
                         return (
                           <tr key={group.group_name}>
-                            <td className={`text-[12px] font-medium px-3 py-2.5 sticky left-0 bg-sentinel-card z-10 ${colorClasses.text}`}>
+                            <td className={`text-[12px] font-medium px-3 py-2.5 sticky left-0 bg-white dark:bg-[#0b1222] z-10 ${colorClasses.text}`}>
                               <div className="flex items-center gap-2">
                                 <span className={`w-2.5 h-2.5 rounded-full ${colorClasses.dot}`} />
                                 <span>{group.group_display_name}</span>
-                                <span className="text-slate-500 font-normal text-[10px]">({group.categories.length})</span>
+                                <span className="text-slate-400 dark:text-slate-500 font-normal text-[10px]">({group.categories.length})</span>
                               </div>
                             </td>
                             {groupedMatrix.sites.map((site, siteIdx) => {
@@ -1064,10 +1064,10 @@ function Coverage() {
                                 : pct >= 50 ? 'bg-amber-500/20 border-amber-500/40'
                                 : pct > 0 ? 'bg-orange-500/15 border-orange-500/30'
                                 : 'bg-rose-500/10 border-rose-500/25'
-                              const textClass = pct >= 100 ? 'text-emerald-300'
-                                : pct >= 50 ? 'text-amber-300'
-                                : pct > 0 ? 'text-orange-300'
-                                : 'text-rose-300'
+                              const textClass = pct >= 100 ? 'text-emerald-600 dark:text-emerald-300'
+                                : pct >= 50 ? 'text-amber-600 dark:text-amber-300'
+                                : pct > 0 ? 'text-orange-600 dark:text-orange-300'
+                                : 'text-rose-600 dark:text-rose-300'
                               return (
                                 <td
                                   key={site.site_id}
@@ -1098,11 +1098,11 @@ function Coverage() {
                         if (ungroupedCats.length === 0) return null
                         return (
                           <tr>
-                            <td className="text-slate-400 text-[12px] font-medium px-3 py-2.5 sticky left-0 bg-sentinel-card z-10">
+                            <td className="text-slate-400 dark:text-slate-500 text-[12px] font-medium px-3 py-2.5 sticky left-0 bg-white dark:bg-[#0b1222] z-10">
                               <div className="flex items-center gap-2">
                                 <span className="w-2.5 h-2.5 rounded-full bg-slate-500/60" />
                                 <span>未分组</span>
-                                <span className="text-slate-500 font-normal text-[10px]">({ungroupedCats.length})</span>
+                                <span className="text-slate-400 dark:text-slate-500 font-normal text-[10px]">({ungroupedCats.length})</span>
                               </div>
                             </td>
                             {groupedMatrix.sites.map((site, siteIdx) => {
@@ -1118,10 +1118,10 @@ function Coverage() {
                                 : pct >= 50 ? 'bg-amber-500/20 border-amber-500/40'
                                 : pct > 0 ? 'bg-orange-500/15 border-orange-500/30'
                                 : 'bg-rose-500/10 border-rose-500/25'
-                              const textClass = pct >= 100 ? 'text-emerald-300'
-                                : pct >= 50 ? 'text-amber-300'
-                                : pct > 0 ? 'text-orange-300'
-                                : 'text-rose-300'
+                              const textClass = pct >= 100 ? 'text-emerald-600 dark:text-emerald-300'
+                                : pct >= 50 ? 'text-amber-600 dark:text-amber-300'
+                                : pct > 0 ? 'text-orange-600 dark:text-orange-300'
+                                : 'text-rose-600 dark:text-rose-300'
                               return (
                                 <td key={site.site_id} className="p-0">
                                   <div className={`text-center px-3 py-2.5 rounded-lg border ${bgClass}`}>
@@ -1133,8 +1133,8 @@ function Coverage() {
                           </tr>
                         )
                       })()}
-                      <tr className="border-t border-slate-700/50">
-                        <td className="text-slate-300 text-[12px] font-semibold px-3 py-2.5 sticky left-0 bg-sentinel-card z-10">
+                      <tr className="border-t border-slate-300/50 dark:border-slate-700/50">
+                        <td className="text-slate-300 dark:text-slate-600 text-[12px] font-semibold px-3 py-2.5 sticky left-0 bg-white dark:bg-[#0b1222] z-10">
                           全站平均
                         </td>
                         {groupedMatrix.sites.map((site, siteIdx) => {
@@ -1152,10 +1152,10 @@ function Coverage() {
                             : pct >= 50 ? 'bg-amber-500/20 border-amber-500/40'
                             : pct > 0 ? 'bg-orange-500/15 border-orange-500/30'
                             : 'bg-rose-500/10 border-rose-500/25'
-                          const textClass = pct >= 100 ? 'text-emerald-300'
-                            : pct >= 50 ? 'text-amber-300'
-                            : pct > 0 ? 'text-orange-300'
-                            : 'text-rose-300'
+                          const textClass = pct >= 100 ? 'text-emerald-600 dark:text-emerald-300'
+                            : pct >= 50 ? 'text-amber-600 dark:text-amber-300'
+                            : pct > 0 ? 'text-orange-600 dark:text-orange-300'
+                            : 'text-rose-600 dark:text-rose-300'
                           return (
                             <td key={site.site_id} className="p-0">
                               <div className={`text-center px-3 py-2.5 rounded-lg border ${bgClass}`}>
@@ -1173,18 +1173,18 @@ function Coverage() {
           )}
 
           {activeTab === 'thresholds' && (
-            <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.25s' }}>
-              <h2 className="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
+            <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.25s' }}>
+              <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
                 <SlidersIcon className="w-[13px] h-[13px] text-amber-400" />
                 阈值偏差详情
-                <span className="text-amber-300 font-mono text-[12px]">
+                <span className="text-amber-600 dark:text-amber-300 font-mono text-[12px]">
                   ({thresholds.length})
                 </span>
               </h2>
               {loadingThresholds ? (
                 <div className="space-y-2">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="h-16 bg-slate-800/40 rounded-xl animate-pulse" style={{ animationDelay: `${i * 0.05}s` }} />
+                    <div key={i} className="h-16 bg-slate-200/40 dark:bg-slate-800/40 rounded-xl animate-pulse" style={{ animationDelay: `${i * 0.05}s` }} />
                   ))}
                 </div>
               ) : thresholds.length === 0 ? (
@@ -1202,33 +1202,33 @@ function Coverage() {
           {activeTab === 'changes' && (
             <div className="space-y-5">
               {/* Change tracking placeholder */}
-              <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.25s' }}>
-                <h2 className="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
+              <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.25s' }}>
+                <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
                   <InfoIcon className="w-[13px] h-[13px] text-cyan-400" />
                   变更追踪
                 </h2>
-                <div className="flex items-center gap-3 p-4 rounded-xl bg-cyan-500/5 border border-cyan-500/15 text-[13px] text-slate-400">
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-cyan-500/5 border border-cyan-500/15 text-[13px] text-slate-400 dark:text-slate-500">
                   <InfoIcon className="w-4 h-4 text-cyan-400 shrink-0" />
                   变更追踪数据随下次快照导入更新
                 </div>
               </div>
 
               {/* Unmapped Keys */}
-              <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.3s' }}>
-                <h2 className="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
+              <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.3s' }}>
+                <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
                   <WarningIcon className="w-[13px] h-[13px] text-amber-400" />
                   未映射 Key 清单
                   {unmapped.length > 0 && (
-                    <span className="text-amber-300 font-mono text-[12px]">({unmapped.length})</span>
+                    <span className="text-amber-600 dark:text-amber-300 font-mono text-[12px]">({unmapped.length})</span>
                   )}
                 </h2>
-                <p className="text-[11px] text-slate-500 mb-4">
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 mb-4">
                   这些 item_key 未匹配内置 Zabbix 模板映射规则，建议手动配置映射
                 </p>
                 {loadingUnmapped ? (
                   <div className="space-y-2">
                     {Array.from({ length: 3 }).map((_, i) => (
-                      <div key={i} className="h-10 bg-slate-800/40 rounded-xl animate-pulse" style={{ animationDelay: `${i * 0.05}s` }} />
+                      <div key={i} className="h-10 bg-slate-200/40 dark:bg-slate-800/40 rounded-xl animate-pulse" style={{ animationDelay: `${i * 0.05}s` }} />
                     ))}
                   </div>
                 ) : unmapped.length === 0 ? (
@@ -1236,7 +1236,7 @@ function Coverage() {
                 ) : (
                   <table className="w-full text-[12px]">
                     <thead>
-                      <tr className="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+                      <tr className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-800/60">
                         <th className="px-4 py-2.5 text-left">Item Key</th>
                         <th className="px-4 py-2.5 text-left">站点</th>
                         <th className="px-4 py-2.5 text-center">数量</th>
@@ -1247,15 +1247,15 @@ function Coverage() {
                       {unmapped.map((item, i) => (
                         <tr
                           key={`${item.item_key}-${item.site_name}`}
-                          className="border-b border-slate-800/40 hover:bg-slate-800/20 transition animate-rise"
+                          className="border-b border-slate-200/40 dark:border-slate-800/40 hover:bg-slate-200/20 dark:hover:bg-slate-800/20 transition animate-rise"
                           style={{ animationDelay: `${i * 0.02}s` }}
                         >
-                          <td className="px-4 py-2.5 font-mono text-slate-300 text-[11px] max-w-[280px] truncate">
+                          <td className="px-4 py-2.5 font-mono text-slate-300 dark:text-slate-600 text-[11px] max-w-[280px] truncate">
                             {item.item_key}
                           </td>
-                          <td className="px-4 py-2.5 text-slate-400">{item.site_name}</td>
-                          <td className="px-4 py-2.5 text-center font-mono text-slate-300">{item.count}</td>
-                          <td className="px-4 py-2.5 text-slate-500 font-mono text-[11px]">{item.sample_host}</td>
+                          <td className="px-4 py-2.5 text-slate-400 dark:text-slate-500">{item.site_name}</td>
+                          <td className="px-4 py-2.5 text-center font-mono text-slate-300 dark:text-slate-600">{item.count}</td>
+                          <td className="px-4 py-2.5 text-slate-400 dark:text-slate-500 font-mono text-[11px]">{item.sample_host}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1271,11 +1271,11 @@ function Coverage() {
       {!loading && (
         <div className="grid grid-cols-2 gap-5">
           {/* Coverage Gaps */}
-          <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.3s' }}>
-            <h2 className="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
+          <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.3s' }}>
+            <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
               <XCircleIcon className="w-[13px] h-[13px] text-rose-400" />
               覆盖缺口清单
-              <span className="text-rose-300 font-mono text-[12px]">({gaps.length})</span>
+              <span className="text-rose-600 dark:text-rose-300 font-mono text-[12px]">({gaps.length})</span>
             </h2>
             {gaps.length === 0 ? (
               <EmptyState message="暂无覆盖缺口" hint="所有指标均已覆盖" />
@@ -1289,14 +1289,14 @@ function Coverage() {
           </div>
 
           {/* Threshold Deviations Summary */}
-          <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.35s' }}>
-            <h2 className="text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
+          <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.35s' }}>
+            <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px] mb-4 flex items-center gap-2">
               <SlidersIcon className="w-[13px] h-[13px] text-amber-400" />
               阈值偏差清单
-              <span className="text-amber-300 font-mono text-[12px]">({thresholds.length})</span>
+              <span className="text-amber-600 dark:text-amber-300 font-mono text-[12px]">({thresholds.length})</span>
             </h2>
             {thresholds.length === 0 && activeTab !== 'thresholds' ? (
-              <div className="text-[11px] text-slate-600 text-center py-6">
+              <div className="text-[11px] text-slate-300 dark:text-slate-600 text-center py-6">
                 切换到「阈值偏差」标签页加载详情
               </div>
             ) : thresholds.length === 0 ? (
@@ -1319,21 +1319,21 @@ function Coverage() {
           onClick={() => setGroupDrilldown(null)}
         >
           <div
-            className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden"
+            className="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div>
-                <h3 className="text-slate-100 font-semibold text-[15px]">
+                <h3 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px]">
                   {groupDrilldown.groupName} — {groupDrilldown.siteName}
                 </h3>
-                <p className="text-slate-500 text-[11px] mt-0.5">
+                <p className="text-slate-400 dark:text-slate-500 text-[11px] mt-0.5">
                   类别明细 · {groupDrilldown.categories.length} 项
                 </p>
               </div>
               <button
                 onClick={() => setGroupDrilldown(null)}
-                className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-slate-200 transition"
+                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition"
               >
                 <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -1343,7 +1343,7 @@ function Coverage() {
             <div className="px-6 py-4 overflow-y-auto max-h-[60vh]">
               <table className="w-full text-[12px]">
                 <thead>
-                  <tr className="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+                  <tr className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-800/60">
                     <th className="px-3 py-2 text-left">类别</th>
                     <th className="px-3 py-2 text-center">状态</th>
                     <th className="px-3 py-2 text-center">主机覆盖</th>
@@ -1356,8 +1356,8 @@ function Coverage() {
                     const total = cell?.total_hosts ?? 0
                     const isCovered = cell && (cell.status === 'covered' || cell.status === 'deviation')
                     return (
-                      <tr key={catName} className="border-b border-slate-800/40">
-                        <td className="px-3 py-2 text-slate-300 text-[11px]">{catName}</td>
+                      <tr key={catName} className="border-b border-slate-200/40 dark:border-slate-800/40">
+                        <td className="px-3 py-2 text-slate-300 dark:text-slate-600 text-[11px]">{catName}</td>
                         <td className="px-3 py-2 text-center">
                           {isCovered ? (
                             <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-400 inline-block" />
@@ -1368,7 +1368,7 @@ function Coverage() {
                           )}
                         </td>
                         <td className="px-3 py-2 text-center font-mono text-[11px]">
-                          <span className={isCovered ? 'text-emerald-300' : total > 0 ? 'text-orange-300' : 'text-rose-300'}>
+                          <span className={isCovered ? 'text-emerald-600 dark:text-emerald-300' : total > 0 ? 'text-orange-600 dark:text-orange-300' : 'text-rose-600 dark:text-rose-300'}>
                             {covered}/{total}
                           </span>
                         </td>
@@ -1389,7 +1389,7 @@ function Coverage() {
           onClick={() => setCellDetail(null)}
         >
           <div
-            className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden"
+            className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {loadingCellDetail ? (
@@ -1398,19 +1398,19 @@ function Coverage() {
               </div>
             ) : cellDetail ? (
               <>
-                <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                   <div>
-                    <h3 className="text-slate-100 font-semibold text-[15px]">
+                    <h3 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px]">
                       {cellDetail.site_name} — {cellDetail.metric_category}
                     </h3>
-                    <p className="text-slate-500 text-[11px] mt-0.5">
-                      已覆盖 <span className="text-emerald-300 font-mono">{cellDetail.covered_hosts}</span>
-                      /<span className="text-slate-300 font-mono">{cellDetail.total_hosts}</span> 台主机
+                    <p className="text-slate-400 dark:text-slate-500 text-[11px] mt-0.5">
+                      已覆盖 <span className="text-emerald-600 dark:text-emerald-300 font-mono">{cellDetail.covered_hosts}</span>
+                      /<span className="text-slate-300 dark:text-slate-600 font-mono">{cellDetail.total_hosts}</span> 台主机
                     </p>
                   </div>
                   <button
                     onClick={() => setCellDetail(null)}
-                    className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-slate-200 transition"
+                    className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -1420,7 +1420,7 @@ function Coverage() {
                 <div className="px-6 py-4 overflow-y-auto max-h-[60vh]">
                   <table className="w-full text-[12px]">
                     <thead>
-                      <tr className="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+                      <tr className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-800/60">
                         <th className="px-3 py-2 text-left">主机</th>
                         <th className="px-3 py-2 text-center">状态</th>
                         <th className="px-3 py-2 text-center">监控项数</th>
@@ -1432,11 +1432,11 @@ function Coverage() {
                       {cellDetail.hosts.map((host) => (
                         <tr
                           key={host.host}
-                          className={`border-b border-slate-800/40 ${
+                          className={`border-b border-slate-200/40 dark:border-slate-800/40 ${
                             host.has_monitoring ? '' : 'bg-rose-500/5'
                           }`}
                         >
-                          <td className="px-3 py-2 text-slate-300 font-mono text-[11px]">{host.host}</td>
+                          <td className="px-3 py-2 text-slate-300 dark:text-slate-600 font-mono text-[11px]">{host.host}</td>
                           <td className="px-3 py-2 text-center">
                             {host.has_monitoring ? (
                               <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-400 inline-block" />
@@ -1444,11 +1444,11 @@ function Coverage() {
                               <XCircleIcon className="w-3.5 h-3.5 text-rose-400 inline-block" />
                             )}
                           </td>
-                          <td className="px-3 py-2 text-center font-mono text-slate-400">{host.item_count}</td>
-                          <td className="px-3 py-2 text-slate-400 font-mono text-[11px]">
+                          <td className="px-3 py-2 text-center font-mono text-slate-400 dark:text-slate-500">{host.item_count}</td>
+                          <td className="px-3 py-2 text-slate-400 dark:text-slate-500 font-mono text-[11px]">
                             {host.last_value ?? '—'}
                           </td>
-                          <td className="px-3 py-2 text-slate-400 font-mono text-[11px]">
+                          <td className="px-3 py-2 text-slate-400 dark:text-slate-500 font-mono text-[11px]">
                             {host.threshold ?? '—'}
                           </td>
                         </tr>
@@ -1456,9 +1456,9 @@ function Coverage() {
                     </tbody>
                   </table>
                 </div>
-                <div className="px-6 py-3 border-t border-slate-800 bg-slate-900/50 text-[11px] text-slate-500 flex items-center gap-2">
+                <div className="px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/50 text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-2">
                   <InfoIcon className="w-3 h-3" />
-                  基线阈值: <span className="text-violet-300 font-mono">{cellDetail.baseline_threshold}</span>
+                  基线阈值: <span className="text-violet-600 dark:text-violet-300 font-mono">{cellDetail.baseline_threshold}</span>
                 </div>
               </>
             ) : null}

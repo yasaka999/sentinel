@@ -8,22 +8,22 @@ import type { Site } from '../types/site'
 /* ── Category Color Palette ─────────────────────────── */
 
 const categoryColors: Record<string, { bg: string; text: string; border: string }> = {
-  'CPU':       { bg: 'bg-sky-500/15',     text: 'text-sky-300',     border: 'border-sky-500/30' },
-  '内存':      { bg: 'bg-violet-500/15',  text: 'text-violet-300',  border: 'border-violet-500/30' },
-  '磁盘':      { bg: 'bg-amber-500/15',   text: 'text-amber-300',   border: 'border-amber-500/30' },
-  '网络':      { bg: 'bg-cyan-500/15',    text: 'text-cyan-300',    border: 'border-cyan-500/30' },
-  '系统':      { bg: 'bg-slate-500/15',   text: 'text-slate-300',   border: 'border-slate-500/30' },
-  '服务':      { bg: 'bg-emerald-500/15', text: 'text-emerald-300', border: 'border-emerald-500/30' },
-  '进程':      { bg: 'bg-fuchsia-500/15', text: 'text-fuchsia-300', border: 'border-fuchsia-500/30' },
-  '日志':      { bg: 'bg-indigo-500/15',  text: 'text-indigo-300',  border: 'border-indigo-500/30' },
+  'CPU':       { bg: 'bg-sky-500/15',     text: 'text-sky-600 dark:text-sky-300',     border: 'border-sky-500/30' },
+  '内存':      { bg: 'bg-violet-500/15',  text: 'text-violet-600 dark:text-violet-300',  border: 'border-violet-500/30' },
+  '磁盘':      { bg: 'bg-amber-500/15',   text: 'text-amber-600 dark:text-amber-300',   border: 'border-amber-500/30' },
+  '网络':      { bg: 'bg-cyan-500/15',    text: 'text-cyan-600 dark:text-cyan-300',    border: 'border-cyan-500/30' },
+  '系统':      { bg: 'bg-slate-500/15',   text: 'text-slate-600 dark:text-slate-300',   border: 'border-slate-500/30' },
+  '服务':      { bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-300', border: 'border-emerald-500/30' },
+  '进程':      { bg: 'bg-fuchsia-500/15', text: 'text-fuchsia-600 dark:text-fuchsia-300', border: 'border-fuchsia-500/30' },
+  '日志':      { bg: 'bg-indigo-500/15',  text: 'text-indigo-600 dark:text-indigo-300',  border: 'border-indigo-500/30' },
 }
 
 const fallbackPalette = [
-  { bg: 'bg-teal-500/15',    text: 'text-teal-300',    border: 'border-teal-500/30' },
-  { bg: 'bg-orange-500/15',  text: 'text-orange-300',  border: 'border-orange-500/30' },
-  { bg: 'bg-pink-500/15',    text: 'text-pink-300',    border: 'border-pink-500/30' },
-  { bg: 'bg-lime-500/15',    text: 'text-lime-300',    border: 'border-lime-500/30' },
-  { bg: 'bg-rose-500/15',    text: 'text-rose-300',    border: 'border-rose-500/30' },
+  { bg: 'bg-teal-500/15',    text: 'text-teal-600 dark:text-teal-300',    border: 'border-teal-500/30' },
+  { bg: 'bg-orange-500/15',  text: 'text-orange-600 dark:text-orange-300',  border: 'border-orange-500/30' },
+  { bg: 'bg-pink-500/15',    text: 'text-pink-600 dark:text-pink-300',    border: 'border-pink-500/30' },
+  { bg: 'bg-lime-500/15',    text: 'text-lime-600 dark:text-lime-300',    border: 'border-lime-500/30' },
+  { bg: 'bg-rose-500/15',    text: 'text-rose-600 dark:text-rose-300',    border: 'border-rose-500/30' },
 ]
 
 function getCategoryColor(name: string) {
@@ -32,22 +32,22 @@ function getCategoryColor(name: string) {
   // Deterministic fallback: hash-based index
   let h = 0
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0
-  return fallbackPalette[h % fallbackPalette.length] ?? { bg: 'bg-slate-500/15', text: 'text-slate-300', border: 'border-slate-500/30' }
+  return fallbackPalette[h % fallbackPalette.length] ?? { bg: 'bg-slate-500/15', text: 'text-slate-300 dark:text-slate-600', border: 'border-slate-500/30' }
 }
 
 /* ── Change Type Badge ──────────────────────────────── */
 
 const changeTypeConfig: Record<string, { bg: string; text: string; label: string }> = {
-  'new':     { bg: 'bg-emerald-500/15', text: 'text-emerald-300', label: '新增' },
-  'changed': { bg: 'bg-amber-500/15',   text: 'text-amber-300',   label: '变更' },
-  'removed': { bg: 'bg-rose-500/15',    text: 'text-rose-300',    label: '移除' },
+  'new':     { bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-300', label: '新增' },
+  'changed': { bg: 'bg-amber-500/15',   text: 'text-amber-600 dark:text-amber-300',   label: '变更' },
+  'removed': { bg: 'bg-rose-500/15',    text: 'text-rose-600 dark:text-rose-300',    label: '移除' },
 }
 
 function ChangeTypeBadge({ type }: { type: string }) {
   const cfg = changeTypeConfig[type]
   if (!cfg) {
     return (
-      <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-400">
+      <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-400 dark:text-slate-500">
         {type || '-'}
       </span>
     )
@@ -158,24 +158,24 @@ function Inventory() {
   return (
     <div className="space-y-5">
       {/* Filter Bar */}
-      <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise">
+      <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-5 animate-rise">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-slate-100 text-page-title">监控项明细</h1>
-            <p className="text-slate-500 text-[12px] mt-0.5">
+            <h1 className="text-slate-800 dark:text-slate-100 text-page-title">监控项明细</h1>
+            <p className="text-slate-400 dark:text-slate-500 text-[12px] mt-0.5">
               {loading ? (
                 '加载中...'
               ) : (
                 <>
-                  共 <span className="text-slate-300 font-mono">{total}</span> 条监控项
+                  共 <span className="text-slate-300 dark:text-slate-600 font-mono">{total}</span> 条监控项
                 </>
               )}
             </p>
           </div>
           <div className="flex items-center gap-2">
             {/* Toggle: show removed */}
-            <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-800 hover:bg-slate-800/60 cursor-pointer transition">
-              <span className="text-[12px] text-slate-400 select-none">显示已删除</span>
+            <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 cursor-pointer transition">
+              <span className="text-[12px] text-slate-400 dark:text-slate-500 select-none">显示已删除</span>
               <div className="relative">
                 <input
                   type="checkbox"
@@ -189,7 +189,7 @@ function Inventory() {
             </label>
             <button
               onClick={handleReset}
-              className="px-3.5 py-2 rounded-lg border border-slate-800 hover:bg-slate-800/60 text-slate-400 hover:text-slate-200 text-[12px] font-medium transition"
+              className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-[12px] font-medium transition"
             >
               重置
             </button>
@@ -199,11 +199,11 @@ function Inventory() {
         <div className="grid grid-cols-4 gap-3">
           {/* Site select */}
           <div>
-            <label className="text-[11px] text-slate-500 mb-1.5 block">站点</label>
+            <label className="text-[11px] text-slate-400 dark:text-slate-500 mb-1.5 block">站点</label>
             <select
               value={siteId}
               onChange={(e) => setSiteId(e.target.value)}
-              className="w-full bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 focus:outline-none focus:border-cyan-500/50 transition"
+              className="w-full bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 dark:text-slate-600 focus:outline-none focus:border-cyan-500/50 transition"
             >
               <option value="">全部站点</option>
               {sites.map((s) => (
@@ -214,23 +214,23 @@ function Inventory() {
 
           {/* Host input */}
           <div>
-            <label className="text-[11px] text-slate-500 mb-1.5 block">主机</label>
+            <label className="text-[11px] text-slate-400 dark:text-slate-500 mb-1.5 block">主机</label>
             <input
               type="text"
               value={host}
               onChange={(e) => setHost(e.target.value)}
               placeholder="主机名..."
-              className="w-full bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 transition"
+              className="w-full bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 dark:text-slate-600 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 transition"
             />
           </div>
 
           {/* Metric category select */}
           <div>
-            <label className="text-[11px] text-slate-500 mb-1.5 block">指标类别</label>
+            <label className="text-[11px] text-slate-400 dark:text-slate-500 mb-1.5 block">指标类别</label>
             <select
               value={metricCategory}
               onChange={(e) => setMetricCategory(e.target.value)}
-              className="w-full bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 focus:outline-none focus:border-cyan-500/50 transition"
+              className="w-full bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-[12px] text-slate-300 dark:text-slate-600 focus:outline-none focus:border-cyan-500/50 transition"
             >
               <option value="">全部类别</option>
               {categories.map((c) => (
@@ -241,9 +241,9 @@ function Inventory() {
 
           {/* item_key input */}
           <div>
-            <label className="text-[11px] text-slate-500 mb-1.5 block">Item Key</label>
+            <label className="text-[11px] text-slate-400 dark:text-slate-500 mb-1.5 block">Item Key</label>
             <div className="relative">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-600" viewBox="0 0 20 20" fill="currentColor">
+              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-300 dark:text-slate-600" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clipRule="evenodd" />
               </svg>
               <input
@@ -251,7 +251,7 @@ function Inventory() {
                 value={itemKey}
                 onChange={(e) => setItemKey(e.target.value)}
                 placeholder="item_key..."
-                className="w-full bg-slate-900/60 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-[12px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 transition"
+                className="w-full bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg pl-9 pr-3 py-2 text-[12px] text-slate-300 dark:text-slate-600 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 transition"
               />
             </div>
           </div>
@@ -260,16 +260,16 @@ function Inventory() {
 
       {/* Error */}
       {error && (
-        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise">
+         <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-600 dark:text-rose-300 text-[13px] animate-rise">
           {error}
         </div>
       )}
 
       {/* Table */}
-      <div className="bg-sentinel-card border border-sentinel-border rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.05s' }}>
+      <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.05s' }}>
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+            <tr className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-800/60">
               <th className="px-4 py-3 text-left">站点</th>
               <th className="px-4 py-3 text-left">主机</th>
               <th className="px-4 py-3 text-left">指标类别</th>
@@ -285,10 +285,10 @@ function Inventory() {
           <tbody>
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i} className="border-b border-slate-800/40">
+                <tr key={i} className="border-b border-slate-200/40 dark:border-slate-800/40">
                   {Array.from({ length: 10 }).map((_, j) => (
                     <td key={j} className="px-4 py-3">
-                      <div className="h-3 bg-slate-800/60 rounded animate-pulse w-full" />
+                      <div className="h-3 bg-slate-200/60 dark:bg-slate-800/60 rounded animate-pulse w-full" />
                     </td>
                   ))}
                 </tr>
@@ -297,13 +297,13 @@ function Inventory() {
               <tr>
                 <td colSpan={10} className="px-4 py-16 text-center">
                   <div className="flex flex-col items-center">
-                    <div className="w-12 h-12 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-center mb-3">
-                      <svg className="w-5 h-5 text-slate-500" viewBox="0 0 20 20" fill="currentColor">
+                    <div className="w-12 h-12 rounded-2xl bg-slate-200/60 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 flex items-center justify-center mb-3">
+                      <svg className="w-5 h-5 text-slate-400 dark:text-slate-500" viewBox="0 0 20 20" fill="currentColor">
                         <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                       </svg>
                     </div>
-                    <p className="text-slate-500 text-[13px]">暂无数据</p>
-                    <p className="text-slate-600 text-[11px] mt-0.5">调整筛选条件或等待快照导入</p>
+                    <p className="text-slate-400 dark:text-slate-500 text-[13px]">暂无数据</p>
+                    <p className="text-slate-300 dark:text-slate-600 text-[11px] mt-0.5">调整筛选条件或等待快照导入</p>
                   </div>
                 </td>
               </tr>
@@ -313,41 +313,41 @@ function Inventory() {
                 return (
                 <tr
                   key={item.id}
-                  className={`border-b border-slate-800/40 hover:bg-slate-800/20 transition animate-rise ${isRemoved ? 'opacity-50' : ''}`}
+                  className={`border-b border-slate-200/40 dark:border-slate-800/40 hover:bg-slate-200/20 dark:hover:bg-slate-800/20 transition animate-rise ${isRemoved ? 'opacity-50' : ''}`}
                   style={{ animationDelay: `${i * 0.015}s` }}
                 >
                   <td className="px-4 py-3">
-                    <span className={`${isRemoved ? 'text-slate-500 line-through' : 'text-slate-300'}`}>{item.site_name}</span>
+                    <span className={`${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-600 dark:text-slate-300'}`}>{item.site_name}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`font-medium ${isRemoved ? 'text-slate-500 line-through' : 'text-slate-200'}`}>{item.host}</span>
+                    <span className={`font-medium ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-200'}`}>{item.host}</span>
                   </td>
                   <td className="px-4 py-3">
                     <CategoryBadge name={item.metric_category} />
                   </td>
                   <td className="px-4 py-3 max-w-[260px]">
-                    <span className={`font-mono text-[11px] truncate block ${isRemoved ? 'text-slate-500 line-through' : 'text-slate-300'}`} title={item.item_key}>
+                    <span className={`font-mono text-[11px] truncate block ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-600 dark:text-slate-300'}`} title={item.item_key}>
                       {item.item_key}
                     </span>
                   </td>
                   <td className="px-4 py-3 max-w-[200px]">
-                    <span className={`truncate block ${isRemoved ? 'text-slate-500 line-through' : 'text-slate-400'}`} title={item.item_name ?? ''}>
+                    <span className={`truncate block ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-400 dark:text-slate-500'}`} title={item.item_name ?? ''}>
                       {item.item_name || '-'}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`font-mono text-[12px] ${isRemoved ? 'text-slate-500 line-through' : 'text-slate-200'}`}>{item.last_value ?? '-'}</span>
+                    <span className={`font-mono text-[12px] ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-200'}`}>{item.last_value ?? '-'}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`text-[12px] ${isRemoved ? 'text-slate-600 line-through' : 'text-slate-500'}`}>{item.units || '-'}</span>
+                    <span className={`text-[12px] ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-400 dark:text-slate-500'}`}>{item.units || '-'}</span>
                   </td>
                   <td className="px-4 py-3 max-w-[180px]">
-                    <span className={`font-mono text-[11px] truncate block ${isRemoved ? 'text-slate-500 line-through' : 'text-slate-400'}`} title={item.thresholds ?? ''}>
+                    <span className={`font-mono text-[11px] truncate block ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-400 dark:text-slate-500'}`} title={item.thresholds ?? ''}>
                       {item.thresholds || '-'}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`font-mono text-[11px] ${isRemoved ? 'text-slate-600' : 'text-slate-500'}`}>
+                    <span className={`font-mono text-[11px] ${isRemoved ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'}`}>
                       {formatTimestamp(item.snapshot_at)}
                     </span>
                   </td>
@@ -363,7 +363,7 @@ function Inventory() {
 
         {/* Pagination */}
         {!loading && items.length > 0 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-slate-800/60 text-[12px] text-slate-500">
+          <div className="flex items-center justify-between px-5 py-3 border-t border-slate-200/60 dark:border-slate-800/60 text-[12px] text-slate-400 dark:text-slate-500">
             <span>
               显示 {(page - 1) * PAGE_SIZE + 1}-{Math.min(page * PAGE_SIZE, total)} 条,  共 {total} 条
             </span>
@@ -371,7 +371,7 @@ function Inventory() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="px-2.5 py-1 rounded text-slate-600 hover:text-slate-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-2.5 py-1 rounded text-slate-300 dark:text-slate-600 hover:text-slate-300 dark:hover:text-slate-600 transition disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -394,8 +394,8 @@ function Inventory() {
                     onClick={() => setPage(p)}
                     className={`px-2.5 py-1 rounded transition ${
                       p === page
-                        ? 'bg-cyan-500/15 text-cyan-300 font-mono'
-                        : 'text-slate-600 hover:text-slate-300'
+                        ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 font-mono'
+                        : 'text-slate-300 dark:text-slate-600 hover:text-slate-300 dark:hover:text-slate-600'
                     }`}
                   >
                     {p}
@@ -405,7 +405,7 @@ function Inventory() {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="px-2.5 py-1 rounded text-slate-600 hover:text-slate-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-2.5 py-1 rounded text-slate-300 dark:text-slate-600 hover:text-slate-300 dark:hover:text-slate-600 transition disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />

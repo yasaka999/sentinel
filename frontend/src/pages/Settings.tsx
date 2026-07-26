@@ -52,11 +52,11 @@ function PatternCell({ patterns }: { patterns: string }) {
 
   return (
     <div className="min-w-0">
-      <span className="font-mono text-[12px] text-slate-300 block truncate max-w-[220px]">
+      <span className="font-mono text-[12px] text-slate-300 dark:text-slate-600 block truncate max-w-[220px]">
         {first}
       </span>
       {rest > 0 && (
-        <span className="text-[10px] text-slate-500">+{rest} more</span>
+        <span className="text-[10px] text-slate-400 dark:text-slate-500">+{rest} more</span>
       )}
     </div>
   )
@@ -166,14 +166,14 @@ function ModalWrapper({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-sentinel-card border border-sentinel-border-strong rounded-2xl p-6 w-[520px] animate-rise shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="bg-white dark:bg-[#0b1222] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-2xl p-6 w-[520px] animate-rise shadow-2xl max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-slate-100 text-section">{title}</h2>
+          <h2 className="text-slate-800 dark:text-slate-100 text-section">{title}</h2>
           <button
             onClick={onClose}
-            className="text-slate-500 hover:text-slate-300 transition p-1"
+            className="text-slate-400 dark:text-slate-500 hover:text-slate-300 dark:hover:text-slate-600 transition p-1"
           >
             <CloseIcon />
           </button>
@@ -185,7 +185,7 @@ function ModalWrapper({
 }
 
 const inputCls =
-  'w-full bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition'
+  'w-full bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition'
 
 /* ── Metric Group Form Modal ───────────────────────────── */
 
@@ -274,7 +274,7 @@ function MetricGroupFormModal({
     <ModalWrapper title={isEdit ? '编辑指标分组' : '新建指标分组'} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-[11px] text-slate-400 mb-1.5">
+          <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">
             名称 <span className="text-rose-400">*</span>
           </label>
           <input
@@ -287,11 +287,11 @@ function MetricGroupFormModal({
             autoFocus
             disabled={isEdit}
           />
-          <p className="text-[10px] text-slate-600 mt-1">唯一标识，创建后不可修改</p>
+          <p className="text-[10px] text-slate-300 dark:text-slate-600 mt-1">唯一标识，创建后不可修改</p>
         </div>
 
         <div>
-          <label className="block text-[11px] text-slate-400 mb-1.5">
+          <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">
             显示名称 <span className="text-rose-400">*</span>
           </label>
           <input
@@ -305,12 +305,12 @@ function MetricGroupFormModal({
         </div>
 
         <div>
-          <label className="block text-[11px] text-slate-400 mb-1.5">颜色</label>
+          <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">颜色</label>
           <ColorPicker value={form.color} onChange={(c) => updateField('color', c)} />
         </div>
 
         <div>
-          <label className="block text-[11px] text-slate-400 mb-1.5">描述</label>
+          <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">描述</label>
           <input
             type="text"
             value={form.description}
@@ -321,7 +321,7 @@ function MetricGroupFormModal({
         </div>
 
         <div>
-          <label className="block text-[11px] text-slate-400 mb-1.5">排序序号</label>
+          <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">排序序号</label>
           <input
             type="number"
             value={form.sort_order}
@@ -332,7 +332,7 @@ function MetricGroupFormModal({
         </div>
 
         {error && (
-          <div className="text-rose-300 text-[11px] bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
+          <div className="text-rose-600 dark:text-rose-300 text-[11px] bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
             {error}
           </div>
         )}
@@ -341,14 +341,14 @@ function MetricGroupFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg text-[13px] text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition"
+            className="px-4 py-2.5 rounded-lg text-[13px] text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={!form.name.trim() || !form.display_name.trim() || loading}
-            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[13px] font-medium transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {loading ? <SpinnerIcon /> : <CheckIcon />}
             {loading ? '保存中...' : '保存'}
@@ -462,7 +462,7 @@ function BaselineFormModal({
     <ModalWrapper title={isEdit ? '编辑指标配置' : '新建指标配置'} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-[11px] text-slate-400 mb-1.5">
+          <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">
             指标类别 <span className="text-rose-400">*</span>
           </label>
           <input
@@ -477,7 +477,7 @@ function BaselineFormModal({
         </div>
 
         <div>
-          <label className="block text-[11px] text-slate-400 mb-1.5">
+          <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">
             匹配规则 <span className="text-rose-400">*</span>
           </label>
           <textarea
@@ -488,11 +488,11 @@ function BaselineFormModal({
             className={`${inputCls} resize-none font-mono`}
             required
           />
-          <p className="text-[10px] text-slate-600 mt-1">支持正则表达式，每行一个模式</p>
+          <p className="text-[10px] text-slate-300 dark:text-slate-600 mt-1">支持正则表达式，每行一个模式</p>
         </div>
 
         <div>
-          <label className="block text-[11px] text-slate-400 mb-1.5">
+          <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">
             基线阈值 <span className="text-rose-400">*</span>
           </label>
           <input
@@ -506,7 +506,7 @@ function BaselineFormModal({
         </div>
 
         <div>
-          <label className="block text-[11px] text-slate-400 mb-1.5">所属分组</label>
+          <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">所属分组</label>
           <select
             value={form.group_id}
             onChange={(e) => updateField('group_id', e.target.value)}
@@ -523,19 +523,19 @@ function BaselineFormModal({
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1.5">启用状态</label>
+            <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">启用状态</label>
             <div className="flex items-center gap-3 h-[42px]">
               <Toggle
                 enabled={form.is_enabled}
                 onToggle={() => updateField('is_enabled', !form.is_enabled)}
               />
-              <span className="text-[13px] text-slate-300">
+              <span className="text-[13px] text-slate-300 dark:text-slate-600">
                 {form.is_enabled ? '已启用' : '已禁用'}
               </span>
             </div>
           </div>
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1.5">排序权重</label>
+            <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">排序权重</label>
             <input
               type="number"
               value={form.sort_order}
@@ -546,7 +546,7 @@ function BaselineFormModal({
         </div>
 
         <div>
-          <label className="block text-[11px] text-slate-400 mb-1.5">描述</label>
+          <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">描述</label>
           <input
             type="text"
             value={form.description}
@@ -557,7 +557,7 @@ function BaselineFormModal({
         </div>
 
         {error && (
-          <div className="text-rose-300 text-[11px] bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
+          <div className="text-rose-600 dark:text-rose-300 text-[11px] bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
             {error}
           </div>
         )}
@@ -566,14 +566,14 @@ function BaselineFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg text-[13px] text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition"
+            className="px-4 py-2.5 rounded-lg text-[13px] text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition"
           >
             取消
           </button>
           <button
             type="submit"
             disabled={!form.metric_category.trim() || !form.item_key_patterns.trim() || !form.baseline_threshold.trim() || loading}
-            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[13px] font-medium transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {loading ? <SpinnerIcon /> : <CheckIcon />}
             {loading ? '保存中...' : '保存'}
@@ -685,13 +685,13 @@ function MetricGroupsTab() {
     <>
       {/* Toolbar */}
       <div className="flex items-center justify-between animate-rise" style={{ animationDelay: '0.1s' }}>
-        <p className="text-slate-500 text-[13px]">
+        <p className="text-slate-400 dark:text-slate-500 text-[13px]">
           {loading ? '加载中...' : `共 ${groups.length} 个分组`}
         </p>
         <div className="flex items-center gap-3">
           <button
             onClick={handleSeed}
-            className="px-4 py-2.5 rounded-lg border border-slate-700/40 hover:bg-slate-800/60 text-slate-400 hover:text-slate-200 text-[13px] font-medium transition flex items-center gap-2"
+            className="px-4 py-2.5 rounded-lg border border-slate-300/40 dark:border-slate-700/40 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-[13px] font-medium transition flex items-center gap-2"
           >
             <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path
@@ -704,7 +704,7 @@ function MetricGroupsTab() {
           </button>
           <button
             onClick={() => setShowModal(true)}
-            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[13px] font-medium transition flex items-center gap-2"
+            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition flex items-center gap-2"
           >
             <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
@@ -716,34 +716,34 @@ function MetricGroupsTab() {
 
       {/* Error */}
       {error && (
-        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise">
+        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-600 dark:text-rose-300 text-[13px] animate-rise">
           {error}
         </div>
       )}
 
       {/* Table */}
       {loading ? (
-        <div className="bg-sentinel-card rounded-2xl border border-sentinel-border overflow-hidden animate-rise" style={{ animationDelay: '0.15s' }}>
+        <div className="bg-white dark:bg-[#0b1222] rounded-2xl border border-slate-200 dark:border-[rgba(148,163,184,0.10)] overflow-hidden animate-rise" style={{ animationDelay: '0.15s' }}>
           {Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
-              className="flex items-center gap-4 px-5 py-4 border-b border-slate-800/40 last:border-0 animate-pulse"
+              className="flex items-center gap-4 px-5 py-4 border-b border-slate-200/40 dark:border-slate-800/40 last:border-0 animate-pulse"
               style={{ animationDelay: `${i * 0.05}s` }}
             >
-              <div className="h-3.5 bg-slate-800/60 rounded w-4" />
-              <div className="h-3.5 bg-slate-800/60 rounded w-24" />
-              <div className="h-3.5 bg-slate-800/60 rounded w-20" />
-              <div className="h-3.5 bg-slate-800/60 rounded w-16" />
-              <div className="h-5 bg-slate-800/60 rounded-full w-9" />
+              <div className="h-3.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-4" />
+              <div className="h-3.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-24" />
+              <div className="h-3.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-20" />
+              <div className="h-3.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-16" />
+              <div className="h-5 bg-slate-200/60 dark:bg-slate-800/60 rounded-full w-9" />
               <div className="flex-1" />
-              <div className="h-6 bg-slate-800/60 rounded w-20" />
+              <div className="h-6 bg-slate-200/60 dark:bg-slate-800/60 rounded w-20" />
             </div>
           ))}
         </div>
       ) : groups.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 animate-rise">
-          <div className="w-16 h-16 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-center mb-4">
-            <svg className="w-6 h-6 text-slate-500" viewBox="0 0 20 20" fill="currentColor">
+          <div className="w-16 h-16 rounded-2xl bg-slate-200/60 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 flex items-center justify-center mb-4">
+            <svg className="w-6 h-6 text-slate-400 dark:text-slate-500" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fillRule="evenodd"
                 d="M10 3.75a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L10 15.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L2.818 9.872a.75.75 0 01.416-1.28l4.21-.611 1.883-3.815A.75.75 0 0110 3.75z"
@@ -751,15 +751,15 @@ function MetricGroupsTab() {
               />
             </svg>
           </div>
-          <p className="text-slate-500 text-[13px] mb-1">暂无指标分组</p>
-          <p className="text-slate-600 text-[11px]">
+          <p className="text-slate-400 dark:text-slate-500 text-[13px] mb-1">暂无指标分组</p>
+          <p className="text-slate-300 dark:text-slate-600 text-[11px]">
             点击右上角「新建分组」或「重置默认」开始
           </p>
         </div>
       ) : (
-        <div className="bg-sentinel-card rounded-2xl border border-sentinel-border overflow-hidden animate-rise" style={{ animationDelay: '0.15s' }}>
+        <div className="bg-white dark:bg-[#0b1222] rounded-2xl border border-slate-200 dark:border-[rgba(148,163,184,0.10)] overflow-hidden animate-rise" style={{ animationDelay: '0.15s' }}>
           {/* Table header */}
-          <div className="flex items-center gap-4 px-5 py-3 border-b border-slate-800/60 text-[11px] text-slate-500 font-medium">
+          <div className="flex items-center gap-4 px-5 py-3 border-b border-slate-200/60 dark:border-slate-800/60 text-[11px] text-slate-400 dark:text-slate-500 font-medium">
             <div className="w-[40px] shrink-0">颜色</div>
             <div className="w-[140px] shrink-0">名称</div>
             <div className="w-[120px] shrink-0">显示名称</div>
@@ -774,26 +774,26 @@ function MetricGroupsTab() {
           {groups.map((group, index) => (
             <div
               key={group.id}
-              className="flex items-center gap-4 px-5 py-3.5 border-b border-slate-800/40 last:border-0 hover:bg-slate-800/20 transition"
+              className="flex items-center gap-4 px-5 py-3.5 border-b border-slate-200/40 dark:border-slate-800/40 last:border-0 hover:bg-slate-200/20 dark:hover:bg-slate-800/20 transition"
             >
               <div className="w-[40px] shrink-0 flex items-center">
                 <ColorDot color={group.color} size="md" />
               </div>
               <div className="w-[140px] shrink-0">
-                <span className="font-mono text-[12px] text-slate-300">{group.name}</span>
+                <span className="font-mono text-[12px] text-slate-300 dark:text-slate-600">{group.name}</span>
               </div>
               <div className="w-[120px] shrink-0">
-                <span className="text-slate-200 text-[13px] font-medium">{group.display_name}</span>
+                <span className="text-slate-700 dark:text-slate-200 text-[13px] font-medium">{group.display_name}</span>
               </div>
               <div className="w-[80px] shrink-0 text-center">
-                <span className="text-slate-400 text-[13px] font-mono">{group.category_count}</span>
+                <span className="text-slate-400 dark:text-slate-500 text-[13px] font-mono">{group.category_count}</span>
               </div>
               <div className="w-[80px] shrink-0 flex items-center justify-center gap-1">
-                <span className="text-slate-400 text-[13px] font-mono mr-1">{group.sort_order}</span>
+                <span className="text-slate-400 dark:text-slate-500 text-[13px] font-mono mr-1">{group.sort_order}</span>
                 <button
                   onClick={() => handleMove(index, 'up')}
                   disabled={index === 0}
-                  className="p-0.5 rounded text-slate-500 hover:text-slate-300 disabled:opacity-20 disabled:cursor-not-allowed transition"
+                  className="p-0.5 rounded text-slate-400 dark:text-slate-500 hover:text-slate-300 dark:hover:text-slate-600 disabled:opacity-20 disabled:cursor-not-allowed transition"
                 >
                   <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 3a.75.75 0 01.53.22l4.25 4.25a.75.75 0 11-1.06 1.06L10 4.81 6.28 8.53a.75.75 0 01-1.06-1.06l4.25-4.25A.75.75 0 0110 3z" clipRule="evenodd" />
@@ -802,7 +802,7 @@ function MetricGroupsTab() {
                 <button
                   onClick={() => handleMove(index, 'down')}
                   disabled={index === groups.length - 1}
-                  className="p-0.5 rounded text-slate-500 hover:text-slate-300 disabled:opacity-20 disabled:cursor-not-allowed transition"
+                  className="p-0.5 rounded text-slate-400 dark:text-slate-500 hover:text-slate-300 dark:hover:text-slate-600 disabled:opacity-20 disabled:cursor-not-allowed transition"
                 >
                   <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M10 17a.75.75 0 01-.53-.22l-4.25-4.25a.75.75 0 111.06-1.06L10 15.19l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-.53.22z" clipRule="evenodd" />
@@ -816,13 +816,13 @@ function MetricGroupsTab() {
               <div className="w-[140px] shrink-0 flex items-center justify-end gap-2">
                 <button
                   onClick={() => handleEdit(group)}
-                  className="px-2.5 py-1.5 rounded-lg text-[11px] text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition"
+                  className="px-2.5 py-1.5 rounded-lg text-[11px] text-slate-400 dark:text-slate-500 hover:text-cyan-600 dark:text-cyan-300 hover:bg-cyan-500/10 transition"
                 >
                   编辑
                 </button>
                 <button
                   onClick={() => handleDelete(group)}
-                  className="px-2.5 py-1.5 rounded-lg text-[11px] text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition"
+                  className="px-2.5 py-1.5 rounded-lg text-[11px] text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:text-rose-300 hover:bg-rose-500/10 transition"
                 >
                   删除
                 </button>
@@ -935,7 +935,7 @@ function MetricCategoriesTab({ groups }: { groups: MetricGroup[] }) {
       <div className="flex items-center justify-between animate-rise" style={{ animationDelay: '0.1s' }}>
         <div className="relative max-w-xs flex-1">
           <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-slate-500"
             viewBox="0 0 20 20"
             fill="currentColor"
           >
@@ -950,14 +950,14 @@ function MetricCategoriesTab({ groups }: { groups: MetricGroup[] }) {
             value={searchFilter}
             onChange={(e) => setSearchFilter(e.target.value)}
             placeholder="搜索指标类别..."
-            className="w-full bg-sentinel-card border border-sentinel-border rounded-lg pl-9 pr-3 py-2 text-[13px] text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
+            className="w-full bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-lg pl-9 pr-3 py-2 text-[13px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
           />
         </div>
 
         <div className="flex items-center gap-3">
           <button
             onClick={handleSeed}
-            className="px-4 py-2.5 rounded-lg border border-slate-700/40 hover:bg-slate-800/60 text-slate-400 hover:text-slate-200 text-[13px] font-medium transition flex items-center gap-2"
+            className="px-4 py-2.5 rounded-lg border border-slate-300/40 dark:border-slate-700/40 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-[13px] font-medium transition flex items-center gap-2"
           >
             <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path
@@ -970,7 +970,7 @@ function MetricCategoriesTab({ groups }: { groups: MetricGroup[] }) {
           </button>
           <button
             onClick={() => setShowModal(true)}
-            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[13px] font-medium transition flex items-center gap-2"
+            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition flex items-center gap-2"
           >
             <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
@@ -982,36 +982,36 @@ function MetricCategoriesTab({ groups }: { groups: MetricGroup[] }) {
 
       {/* Error */}
       {error && (
-        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise">
+        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-600 dark:text-rose-300 text-[13px] animate-rise">
           {error}
         </div>
       )}
 
       {/* Table */}
       {loading ? (
-        <div className="bg-sentinel-card rounded-2xl border border-sentinel-border overflow-hidden animate-rise" style={{ animationDelay: '0.15s' }}>
+        <div className="bg-white dark:bg-[#0b1222] rounded-2xl border border-slate-200 dark:border-[rgba(148,163,184,0.10)] overflow-hidden animate-rise" style={{ animationDelay: '0.15s' }}>
           {Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
-              className="flex items-center gap-4 px-5 py-4 border-b border-slate-800/40 last:border-0 animate-pulse"
+              className="flex items-center gap-4 px-5 py-4 border-b border-slate-200/40 dark:border-slate-800/40 last:border-0 animate-pulse"
               style={{ animationDelay: `${i * 0.05}s` }}
             >
-              <div className="h-3.5 bg-slate-800/60 rounded w-20" />
-              <div className="h-3.5 bg-slate-800/60 rounded w-40" />
-              <div className="h-3.5 bg-slate-800/60 rounded w-16" />
-              <div className="h-3.5 bg-slate-800/60 rounded w-20" />
-              <div className="h-5 bg-slate-800/60 rounded-full w-9" />
-              <div className="h-3.5 bg-slate-800/60 rounded w-8" />
+              <div className="h-3.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-20" />
+              <div className="h-3.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-40" />
+              <div className="h-3.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-16" />
+              <div className="h-3.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-20" />
+              <div className="h-5 bg-slate-200/60 dark:bg-slate-800/60 rounded-full w-9" />
+              <div className="h-3.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-8" />
               <div className="flex-1" />
-              <div className="h-6 bg-slate-800/60 rounded w-12" />
-              <div className="h-6 bg-slate-800/60 rounded w-12" />
+              <div className="h-6 bg-slate-200/60 dark:bg-slate-800/60 rounded w-12" />
+              <div className="h-6 bg-slate-200/60 dark:bg-slate-800/60 rounded w-12" />
             </div>
           ))}
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 animate-rise">
-          <div className="w-16 h-16 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-center mb-4">
-            <svg className="w-6 h-6 text-slate-500" viewBox="0 0 20 20" fill="currentColor">
+          <div className="w-16 h-16 rounded-2xl bg-slate-200/60 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 flex items-center justify-center mb-4">
+            <svg className="w-6 h-6 text-slate-400 dark:text-slate-500" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fillRule="evenodd"
                 d="M10 3.75a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L10 15.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L2.818 9.872a.75.75 0 01.416-1.28l4.21-.611 1.883-3.815A.75.75 0 0110 3.75z"
@@ -1019,17 +1019,17 @@ function MetricCategoriesTab({ groups }: { groups: MetricGroup[] }) {
               />
             </svg>
           </div>
-          <p className="text-slate-500 text-[13px] mb-1">暂无基线指标配置</p>
-          <p className="text-slate-600 text-[11px]">
+          <p className="text-slate-400 dark:text-slate-500 text-[13px] mb-1">暂无基线指标配置</p>
+          <p className="text-slate-300 dark:text-slate-600 text-[11px]">
             {searchFilter
               ? '调整搜索关键字或清除过滤'
               : '点击右上角「新建指标」或「恢复默认配置」开始'}
           </p>
         </div>
       ) : (
-        <div className="bg-sentinel-card rounded-2xl border border-sentinel-border overflow-hidden animate-rise" style={{ animationDelay: '0.15s' }}>
+        <div className="bg-white dark:bg-[#0b1222] rounded-2xl border border-slate-200 dark:border-[rgba(148,163,184,0.10)] overflow-hidden animate-rise" style={{ animationDelay: '0.15s' }}>
           {/* Table header */}
-          <div className="flex items-center gap-4 px-5 py-3 border-b border-slate-800/60 text-[11px] text-slate-500 font-medium">
+          <div className="flex items-center gap-4 px-5 py-3 border-b border-slate-200/60 dark:border-slate-800/60 text-[11px] text-slate-400 dark:text-slate-500 font-medium">
             <div className="w-[120px] shrink-0">指标类别</div>
             <div className="w-[240px] shrink-0">匹配规则</div>
             <div className="w-[120px] shrink-0">基线阈值</div>
@@ -1044,46 +1044,46 @@ function MetricCategoriesTab({ groups }: { groups: MetricGroup[] }) {
           {filteredItems.map((item) => (
             <div
               key={item.id}
-              className="flex items-center gap-4 px-5 py-3.5 border-b border-slate-800/40 last:border-0 hover:bg-slate-800/20 transition"
+              className="flex items-center gap-4 px-5 py-3.5 border-b border-slate-200/40 dark:border-slate-800/40 last:border-0 hover:bg-slate-200/20 dark:hover:bg-slate-800/20 transition"
             >
               <div className="w-[120px] shrink-0">
-                <span className="text-slate-200 text-[13px] font-medium">{item.metric_category}</span>
+                <span className="text-slate-700 dark:text-slate-200 text-[13px] font-medium">{item.metric_category}</span>
               </div>
               <div className="w-[240px] shrink-0">
                 <PatternCell patterns={item.item_key_patterns} />
               </div>
               <div className="w-[120px] shrink-0">
-                <span className="font-mono text-[12px] text-cyan-300">{item.baseline_threshold}</span>
+                <span className="font-mono text-[12px] text-cyan-600 dark:text-cyan-300">{item.baseline_threshold}</span>
               </div>
               <div className="w-[100px] shrink-0">
                 {item.group_name ? (
-                  <span className="inline-flex items-center gap-1.5 text-[12px] text-slate-300">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] text-slate-300 dark:text-slate-600">
                     <ColorDot
                       color={groups.find((g) => g.id === item.group_id)?.color ?? null}
                     />
                     {item.group_name}
                   </span>
                 ) : (
-                  <span className="text-[12px] text-slate-600">未分组</span>
+                  <span className="text-[12px] text-slate-300 dark:text-slate-600">未分组</span>
                 )}
               </div>
               <div className="w-[60px] shrink-0">
                 <Toggle enabled={item.is_enabled} onToggle={() => handleToggle(item)} />
               </div>
               <div className="w-[50px] shrink-0">
-                <span className="text-slate-400 text-[13px] font-mono">{item.sort_order}</span>
+                <span className="text-slate-400 dark:text-slate-500 text-[13px] font-mono">{item.sort_order}</span>
               </div>
               <div className="flex-1" />
               <div className="w-[110px] shrink-0 flex items-center justify-end gap-2">
                 <button
                   onClick={() => handleEdit(item)}
-                  className="px-2.5 py-1.5 rounded-lg text-[11px] text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition"
+                  className="px-2.5 py-1.5 rounded-lg text-[11px] text-slate-400 dark:text-slate-500 hover:text-cyan-600 dark:text-cyan-300 hover:bg-cyan-500/10 transition"
                 >
                   编辑
                 </button>
                 <button
                   onClick={() => handleDelete(item)}
-                  className="px-2.5 py-1.5 rounded-lg text-[11px] text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition"
+                  className="px-2.5 py-1.5 rounded-lg text-[11px] text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:text-rose-300 hover:bg-rose-500/10 transition"
                 >
                   删除
                 </button>
@@ -1135,22 +1135,22 @@ function Settings() {
     <div className="space-y-5">
       {/* Header */}
       <div className="animate-rise">
-        <h1 className="text-slate-100 text-page-title">系统设置</h1>
-        <p className="text-slate-500 text-body mt-1">
+        <h1 className="text-slate-800 dark:text-slate-100 text-page-title">系统设置</h1>
+        <p className="text-slate-400 dark:text-slate-500 text-body mt-1">
           管理指标分组与基线监控指标配置
         </p>
       </div>
 
       {/* Tab Switcher — Coverage.tsx pill style */}
-      <div className="flex items-center gap-0.5 bg-slate-900/60 border border-slate-800 rounded-lg p-0.5 text-[12px] w-fit animate-rise" style={{ animationDelay: '0.05s' }}>
+      <div className="flex items-center gap-0.5 bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg p-0.5 text-[12px] w-fit animate-rise" style={{ animationDelay: '0.05s' }}>
         {tabs.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
             className={`px-3 py-1.5 rounded-md transition ${
               activeTab === tab.key
-                ? 'bg-cyan-500/15 text-cyan-300 font-medium'
-                : 'text-slate-500 hover:text-slate-300'
+                ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 font-medium'
+                : 'text-slate-400 dark:text-slate-500 hover:text-slate-300 dark:hover:text-slate-600'
             }`}
           >
             {tab.label}

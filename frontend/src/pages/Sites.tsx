@@ -24,10 +24,10 @@ function formatRelativeTime(dateStr: string | null): string {
 }
 
 function getDelayColor(minutes: number | null): string {
-  if (minutes === null) return 'text-slate-500'
-  if (minutes <= 30) return 'text-emerald-300'
-  if (minutes <= 120) return 'text-amber-300'
-  return 'text-rose-300'
+  if (minutes === null) return 'text-slate-400 dark:text-slate-500'
+  if (minutes <= 30) return 'text-emerald-600 dark:text-emerald-300'
+  if (minutes <= 120) return 'text-amber-600 dark:text-amber-300'
+  return 'text-rose-600 dark:text-rose-300'
 }
 
 function getDelayText(minutes: number | null): string {
@@ -42,19 +42,19 @@ function getDelayText(minutes: number | null): string {
 const statusConfig: Record<Site['status'], { dot: string; text: string; label: string; bg: string }> = {
   active: {
     dot: 'bg-emerald-400',
-    text: 'text-emerald-300',
+    text: 'text-emerald-600 dark:text-emerald-300',
     bg: 'bg-emerald-500/10 border-emerald-500/20',
     label: '活跃',
   },
   inactive: {
     dot: 'bg-amber-400',
-    text: 'text-amber-300',
+    text: 'text-amber-600 dark:text-amber-300',
     bg: 'bg-amber-500/10 border-amber-500/20',
     label: '停用',
   },
   decommissioned: {
     dot: 'bg-rose-400',
-    text: 'text-rose-300',
+    text: 'text-rose-600 dark:text-rose-300',
     bg: 'bg-rose-500/10 border-rose-500/20',
     label: '退役',
   },
@@ -91,7 +91,7 @@ function SiteCard({
   return (
     <div
       onClick={onClick}
-      className="bg-sentinel-card rounded-2xl p-5 hover:border-slate-700 transition cursor-pointer border border-sentinel-border animate-rise relative group"
+      className="bg-white dark:bg-[#0b1222] rounded-2xl p-5 hover:border-slate-300 dark:hover:border-slate-700 transition cursor-pointer border border-slate-200 dark:border-[rgba(148,163,184,0.10)] animate-rise relative group"
     >
       <div className="absolute top-3 right-3 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition">
         <button
@@ -99,7 +99,7 @@ function SiteCard({
             e.stopPropagation()
             onDownload()
           }}
-          className="p-1.5 rounded-lg text-slate-600 hover:text-cyan-400 hover:bg-cyan-500/10 transition"
+          className="p-1.5 rounded-lg text-slate-300 dark:text-slate-600 hover:text-cyan-400 hover:bg-cyan-500/10 transition"
           title="下载导出脚本"
         >
           <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -112,7 +112,7 @@ function SiteCard({
             e.stopPropagation()
             onDelete()
           }}
-          className="p-1.5 rounded-lg text-slate-600 hover:text-rose-400 hover:bg-rose-500/10 transition"
+          className="p-1.5 rounded-lg text-slate-300 dark:text-slate-600 hover:text-rose-400 hover:bg-rose-500/10 transition"
           title="删除站点"
         >
           <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -138,11 +138,11 @@ function SiteCard({
             </svg>
           </div>
           <div>
-            <div className="text-slate-100 font-semibold text-[14px]">{site.name}</div>
-            <div className="text-[10px] text-slate-500 font-mono">{site.id}</div>
+            <div className="text-slate-800 dark:text-slate-100 font-semibold text-[14px]">{site.name}</div>
+            <div className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{site.id}</div>
           </div>
         </div>
-        <span className={`flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-800/60 border border-slate-700/40`}>
+        <span className={`flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-200/60 dark:bg-slate-800/60 border border-slate-300/40 dark:border-slate-700/40`}>
           <span
             className={`w-1.5 h-1.5 rounded-full ${st.dot} ${site.status !== 'active' ? 'animate-blink' : ''}`}
           />
@@ -152,26 +152,26 @@ function SiteCard({
 
       <div className="grid grid-cols-2 gap-2 text-[11px] mb-3">
         <div>
-          <span className="text-slate-500">区域: </span>
-          <span className="text-slate-300">{site.region ?? '—'}</span>
+          <span className="text-slate-400 dark:text-slate-500">区域: </span>
+          <span className="text-slate-300 dark:text-slate-600">{site.region ?? '—'}</span>
         </div>
         <div>
-          <span className="text-slate-500">联系人: </span>
-          <span className="text-slate-300">{site.contact ?? '—'}</span>
+          <span className="text-slate-400 dark:text-slate-500">联系人: </span>
+          <span className="text-slate-300 dark:text-slate-600">{site.contact ?? '—'}</span>
         </div>
         <div>
-          <span className="text-slate-500">Zabbix: </span>
-          <span className="text-slate-300">{site.zabbix_version ?? '—'}</span>
+          <span className="text-slate-400 dark:text-slate-500">Zabbix: </span>
+          <span className="text-slate-300 dark:text-slate-600">{site.zabbix_version ?? '—'}</span>
         </div>
         <div>
-          <span className="text-slate-500">Bundle: </span>
-          <span className="text-slate-300 font-mono">#{site.last_bundle_seq}</span>
+          <span className="text-slate-400 dark:text-slate-500">Bundle: </span>
+          <span className="text-slate-300 dark:text-slate-600 font-mono">#{site.last_bundle_seq}</span>
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-3 border-t border-slate-800/60 text-[11px]">
-        <span className="text-slate-500">
-          最后导入 <span className="text-slate-400">{formatRelativeTime(site.last_import_at)}</span>
+      <div className="flex items-center justify-between pt-3 border-t border-slate-200/60 dark:border-slate-800/60 text-[11px]">
+        <span className="text-slate-400 dark:text-slate-500">
+          最后导入 <span className="text-slate-400 dark:text-slate-500">{formatRelativeTime(site.last_import_at)}</span>
         </span>
         <div className="flex items-center gap-3">
           {syncStatus && (
@@ -180,8 +180,8 @@ function SiteCard({
             </span>
           )}
           {syncStatus && (
-            <span className="text-slate-500">
-              包数 <span className="text-slate-300 font-mono">{syncStatus.today_package_count ?? 0}</span>
+            <span className="text-slate-400 dark:text-slate-500">
+              包数 <span className="text-slate-300 dark:text-slate-600 font-mono">{syncStatus.today_package_count ?? 0}</span>
             </span>
           )}
         </div>
@@ -275,14 +275,14 @@ function CreateSiteModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-sentinel-card border border-sentinel-border-strong rounded-2xl p-6 w-[440px] animate-rise shadow-2xl"
+        className="bg-white dark:bg-[#0b1222] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-2xl p-6 w-[440px] animate-rise shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-slate-100 text-section">新建站点</h2>
+          <h2 className="text-slate-800 dark:text-slate-100 text-section">新建站点</h2>
           <button
             onClick={onClose}
-            className="text-slate-500 hover:text-slate-300 transition p-1"
+            className="text-slate-400 dark:text-slate-500 hover:text-slate-300 dark:hover:text-slate-600 transition p-1"
           >
             <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
               <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
@@ -292,7 +292,7 @@ function CreateSiteModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1.5">
+            <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">
               站点名称 <span className="text-rose-400">*</span>
             </label>
             <input
@@ -300,43 +300,43 @@ function CreateSiteModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="如: 上海机房"
-              className="w-full bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
+              className="w-full bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
               required
               autoFocus
             />
           </div>
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1.5">区域</label>
+            <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">区域</label>
             <input
               type="text"
               value={region}
               onChange={(e) => setRegion(e.target.value)}
               placeholder="如: 华东"
-              className="w-full bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
+              className="w-full bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
             />
           </div>
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1.5">联系人</label>
+            <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">联系人</label>
             <input
               type="text"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="如: 张三 / 运维组"
-              className="w-full bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
+              className="w-full bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
             />
           </div>
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1.5">Zabbix 版本</label>
+            <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">Zabbix 版本</label>
             <input
               type="text"
               value={zabbixVersion}
               onChange={(e) => setZabbixVersion(e.target.value)}
               placeholder="如: 6.0 LTS"
-              className="w-full bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
+              className="w-full bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
             />
           </div>
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1.5">地图定位（可选）</label>
+            <label className="block text-[11px] text-slate-400 dark:text-slate-500 mb-1.5">地图定位（可选）</label>
             <select
               onChange={(e) => {
                 const preset = CITY_PRESETS.find((c) => c.name === e.target.value)
@@ -345,7 +345,7 @@ function CreateSiteModal({
                   setMapLng(String(preset.lng))
                 }
               }}
-              className="w-full bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-slate-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition mb-2"
+              className="w-full bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition mb-2"
               defaultValue=""
             >
               <option value="" disabled>常用城市预设...</option>
@@ -362,7 +362,7 @@ function CreateSiteModal({
                 step="0.01"
                 min="-90"
                 max="90"
-                className="w-full bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
+                className="w-full bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
               />
               <input
                 type="number"
@@ -372,13 +372,13 @@ function CreateSiteModal({
                 step="0.01"
                 min="-180"
                 max="180"
-                className="w-full bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
+                className="w-full bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
               />
             </div>
           </div>
 
           {error && (
-            <div className="text-rose-300 text-[11px] bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
+            <div className="text-rose-600 dark:text-rose-300 text-[11px] bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
               {error}
             </div>
           )}
@@ -387,14 +387,14 @@ function CreateSiteModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-lg text-[13px] text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition"
+              className="px-4 py-2.5 rounded-lg text-[13px] text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition"
             >
               取消
             </button>
             <button
               type="submit"
               disabled={!name.trim() || loading}
-              className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[13px] font-medium transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -437,7 +437,7 @@ function CreateResultDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-sentinel-card border border-sentinel-border-strong rounded-2xl p-6 w-[480px] animate-rise shadow-2xl"
+        className="bg-white dark:bg-[#0b1222] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-2xl p-6 w-[480px] animate-rise shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
@@ -451,34 +451,34 @@ function CreateResultDialog({
                 />
               </svg>
             </div>
-            <h2 className="text-slate-100 text-section">站点创建成功</h2>
+            <h2 className="text-slate-800 dark:text-slate-100 text-section">站点创建成功</h2>
           </div>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-300 transition p-1">
+          <button onClick={onClose} className="text-slate-400 dark:text-slate-500 hover:text-slate-300 dark:hover:text-slate-600 transition p-1">
             <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
               <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
             </svg>
           </button>
         </div>
 
-        <p className="text-[11px] text-slate-400 mb-5">
+        <p className="text-[11px] text-slate-400 dark:text-slate-500 mb-5">
           请将以下信息提供给站点负责人，用于配置 sentinel-edge-exporter。Token 仅显示一次，请妥善保存。
         </p>
 
         <div className="space-y-3">
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] text-slate-400">站点名称</span>
+              <span className="text-[11px] text-slate-400 dark:text-slate-500">站点名称</span>
             </div>
-            <div className="bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-slate-200 font-mono">
+            <div className="bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-slate-700 dark:text-slate-200 font-mono">
               {result.siteName}
             </div>
           </div>
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] text-slate-400">站点 ID</span>
+              <span className="text-[11px] text-slate-400 dark:text-slate-500">站点 ID</span>
               <button
                 onClick={() => copyToClipboard(result.siteId, 'id')}
-                className="text-[10px] text-slate-500 hover:text-cyan-400 transition flex items-center gap-1"
+                className="text-[10px] text-slate-400 dark:text-slate-500 hover:text-cyan-400 transition flex items-center gap-1"
               >
                 <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1zm0 3v-.379a1.5 1.5 0 00-.379.094L3.5 7.879A1.5 1.5 0 003 9v5.5A1.5 1.5 0 004.5 16h5a1.5 1.5 0 001.5-1.5V9a1.5 1.5 0 00-1.5-1.5H7z" />
@@ -486,16 +486,16 @@ function CreateResultDialog({
                 {copied === 'id' ? '已复制' : '复制'}
               </button>
             </div>
-            <div className="bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-cyan-300 font-mono">
+            <div className="bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-cyan-600 dark:text-cyan-300 font-mono">
               {result.siteId}
             </div>
           </div>
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] text-slate-400">站点 Token</span>
+              <span className="text-[11px] text-slate-400 dark:text-slate-500">站点 Token</span>
               <button
                 onClick={() => copyToClipboard(result.siteToken, 'token')}
-                className="text-[10px] text-slate-500 hover:text-cyan-400 transition flex items-center gap-1"
+                className="text-[10px] text-slate-400 dark:text-slate-500 hover:text-cyan-400 transition flex items-center gap-1"
               >
                 <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1zm0 3v-.379a1.5 1.5 0 00-.379.094L3.5 7.879A1.5 1.5 0 003 9v5.5A1.5 1.5 0 004.5 16h5a1.5 1.5 0 001.5-1.5V9a1.5 1.5 0 00-1.5-1.5H7z" />
@@ -503,7 +503,7 @@ function CreateResultDialog({
                 {copied === 'token' ? '已复制' : '复制'}
               </button>
             </div>
-            <div className="bg-sentinel-bg border border-sentinel-border-strong rounded-lg px-3 py-2.5 text-[13px] text-emerald-300 font-mono break-all">
+            <div className="bg-slate-50 dark:bg-[#060b18] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-lg px-3 py-2.5 text-[13px] text-emerald-600 dark:text-emerald-300 font-mono break-all">
               {result.siteToken}
             </div>
           </div>
@@ -512,7 +512,7 @@ function CreateResultDialog({
         <div className="mt-5 flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[13px] font-medium transition"
+            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition"
           >
             完成
           </button>
@@ -536,7 +536,7 @@ function DeleteConfirmModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-sentinel-card border border-sentinel-border-strong rounded-2xl p-6 w-[420px] animate-rise shadow-2xl"
+        className="bg-white dark:bg-[#0b1222] border border-slate-300 dark:border-[rgba(148,163,184,0.20)] rounded-2xl p-6 w-[420px] animate-rise shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 mb-4">
@@ -549,11 +549,11 @@ function DeleteConfirmModal({
               />
             </svg>
           </div>
-          <h2 className="text-slate-100 text-section">确认删除</h2>
+          <h2 className="text-slate-800 dark:text-slate-100 text-section">确认删除</h2>
         </div>
 
-        <p className="text-[13px] text-slate-400 mb-6 leading-relaxed">
-          确定要删除站点 <span className="text-slate-200 font-medium">{siteName}</span> 吗？此操作将删除该站点的所有告警、监控项和导入记录，且不可恢复。
+        <p className="text-[13px] text-slate-400 dark:text-slate-500 mb-6 leading-relaxed">
+          确定要删除站点 <span className="text-slate-700 dark:text-slate-200 font-medium">{siteName}</span> 吗？此操作将删除该站点的所有告警、监控项和导入记录，且不可恢复。
         </p>
 
         <div className="flex items-center justify-end gap-3">
@@ -561,7 +561,7 @@ function DeleteConfirmModal({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2.5 rounded-lg text-[13px] text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition disabled:opacity-40"
+            className="px-4 py-2.5 rounded-lg text-[13px] text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition disabled:opacity-40"
           >
             取消
           </button>
@@ -569,7 +569,7 @@ function DeleteConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className="px-4 py-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 hover:bg-rose-500/25 text-rose-300 text-[13px] font-medium transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 text-[13px] font-medium transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {loading ? (
               <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -770,8 +770,8 @@ function Sites() {
       {/* Header */}
       <div className="flex items-end justify-between animate-rise">
         <div>
-          <h1 className="text-slate-100 text-page-title">站点管理</h1>
-          <p className="text-slate-500 text-body mt-1">
+          <h1 className="text-slate-800 dark:text-slate-100 text-page-title">站点管理</h1>
+          <p className="text-slate-400 dark:text-slate-500 text-body mt-1">
             {loading
               ? '加载中...'
               : `已接入 ${total} 个站点 · 管理站点信息和导出器配置`}
@@ -779,7 +779,7 @@ function Sites() {
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[13px] font-medium transition flex items-center gap-2"
+          className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition flex items-center gap-2"
         >
           <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
@@ -792,7 +792,7 @@ function Sites() {
       <div className="flex items-center gap-3 animate-rise" style={{ animationDelay: '0.1s' }}>
         <form onSubmit={handleSearch} className="relative flex-1 max-w-xs">
           <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-slate-500"
             viewBox="0 0 20 20"
             fill="currentColor"
           >
@@ -807,14 +807,14 @@ function Sites() {
             value={nameFilter}
             onChange={(e) => setNameFilter(e.target.value)}
             placeholder="搜索站点名称..."
-            className="w-full bg-sentinel-card border border-sentinel-border rounded-lg pl-9 pr-3 py-2 text-[13px] text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
+            className="w-full bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-lg pl-9 pr-3 py-2 text-[13px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition"
           />
         </form>
 
         <select
           value={regionFilter}
           onChange={(e) => setRegionFilter(e.target.value)}
-          className="bg-sentinel-card border border-sentinel-border rounded-lg px-3 py-2 text-[13px] text-slate-300 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition cursor-pointer"
+          className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-lg px-3 py-2 text-[13px] text-slate-300 dark:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition cursor-pointer"
         >
           <option value="">全部区域</option>
           {regions.map((r) => (
@@ -827,7 +827,7 @@ function Sites() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as Site['status'] | '')}
-          className="bg-sentinel-card border border-sentinel-border rounded-lg px-3 py-2 text-[13px] text-slate-300 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition cursor-pointer"
+          className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-lg px-3 py-2 text-[13px] text-slate-300 dark:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition cursor-pointer"
         >
           {statusOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -839,7 +839,7 @@ function Sites() {
 
       {/* Content */}
       {error && (
-        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise">
+        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-600 dark:text-rose-300 text-[13px] animate-rise">
           {error}
         </div>
       )}
@@ -849,28 +849,28 @@ function Sites() {
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="bg-sentinel-card rounded-2xl p-5 border border-sentinel-border animate-pulse"
+              className="bg-white dark:bg-[#0b1222] rounded-2xl p-5 border border-slate-200 dark:border-[rgba(148,163,184,0.10)] animate-pulse"
               style={{ animationDelay: `${i * 0.05}s` }}
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-800/60" />
+                <div className="w-10 h-10 rounded-xl bg-slate-200/60 dark:bg-slate-800/60" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-3.5 bg-slate-800/60 rounded w-24" />
-                  <div className="h-2.5 bg-slate-800/60 rounded w-16" />
+                  <div className="h-3.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-24" />
+                  <div className="h-2.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-16" />
                 </div>
               </div>
               <div className="space-y-2 mb-3">
-                <div className="h-2.5 bg-slate-800/60 rounded w-full" />
-                <div className="h-2.5 bg-slate-800/60 rounded w-3/4" />
+                <div className="h-2.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-full" />
+                <div className="h-2.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-3/4" />
               </div>
-              <div className="h-2.5 bg-slate-800/60 rounded w-1/2 pt-3" />
+              <div className="h-2.5 bg-slate-200/60 dark:bg-slate-800/60 rounded w-1/2 pt-3" />
             </div>
           ))}
         </div>
       ) : sites.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 animate-rise">
-          <div className="w-16 h-16 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-center mb-4">
-            <svg className="w-6 h-6 text-slate-500" viewBox="0 0 20 20" fill="currentColor">
+          <div className="w-16 h-16 rounded-2xl bg-slate-200/60 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 flex items-center justify-center mb-4">
+            <svg className="w-6 h-6 text-slate-400 dark:text-slate-500" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fillRule="evenodd"
                 d="M2 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm14 1a1 1 0 11-2 0 1 1 0 012 0zM2 13a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2v-2zm14 1a1 1 0 11-2 0 1 1 0 012 0z"
@@ -878,8 +878,8 @@ function Sites() {
               />
             </svg>
           </div>
-          <p className="text-slate-500 text-[13px] mb-1">暂无站点数据</p>
-          <p className="text-slate-600 text-[11px]">
+          <p className="text-slate-400 dark:text-slate-500 text-[13px] mb-1">暂无站点数据</p>
+          <p className="text-slate-300 dark:text-slate-600 text-[11px]">
             {nameFilter || regionFilter || statusFilter
               ? '调整筛选条件或清除过滤器'
               : '点击右上角「新建站点」接入第一个站点'}
@@ -916,7 +916,7 @@ function Sites() {
 
       {/* Delete Success Message */}
       {deleteSuccess && (
-        <div className="fixed bottom-6 right-6 z-50 bg-emerald-500/15 border border-emerald-500/25 rounded-xl px-4 py-3 text-emerald-300 text-[13px] animate-rise shadow-lg">
+        <div className="fixed bottom-6 right-6 z-50 bg-emerald-500/15 border border-emerald-500/25 rounded-xl px-4 py-3 text-emerald-600 dark:text-emerald-300 text-[13px] animate-rise shadow-lg">
           <div className="flex items-center gap-2">
             <svg className="w-4 h-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
               <path
@@ -942,14 +942,14 @@ function Sites() {
 
       {/* Delete Error */}
       {deleteError && (
-        <div className="fixed bottom-6 right-6 z-50 bg-rose-500/15 border border-rose-500/25 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise shadow-lg">
+        <div className="fixed bottom-6 right-6 z-50 bg-rose-500/15 border border-rose-500/25 rounded-xl px-4 py-3 text-rose-600 dark:text-rose-300 text-[13px] animate-rise shadow-lg">
           {deleteError}
         </div>
       )}
 
       {/* Download Success */}
       {downloadSuccess && (
-        <div className="fixed bottom-6 right-6 z-50 bg-emerald-500/15 border border-emerald-500/25 rounded-xl px-4 py-3 text-emerald-300 text-[13px] animate-rise shadow-lg">
+        <div className="fixed bottom-6 right-6 z-50 bg-emerald-500/15 border border-emerald-500/25 rounded-xl px-4 py-3 text-emerald-600 dark:text-emerald-300 text-[13px] animate-rise shadow-lg">
           <div className="flex items-center gap-2">
             <svg className="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
               <path
@@ -965,14 +965,14 @@ function Sites() {
 
       {/* Download Error */}
       {downloadError && (
-        <div className="fixed bottom-6 right-6 z-50 bg-rose-500/15 border border-rose-500/25 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise shadow-lg">
+        <div className="fixed bottom-6 right-6 z-50 bg-rose-500/15 border border-rose-500/25 rounded-xl px-4 py-3 text-rose-600 dark:text-rose-300 text-[13px] animate-rise shadow-lg">
           {downloadError}
         </div>
       )}
 
       {/* Downloading indicator */}
       {downloadingExporter && (
-        <div className="fixed bottom-6 right-6 z-50 bg-cyan-500/15 border border-cyan-500/25 rounded-xl px-4 py-3 text-cyan-300 text-[13px] animate-rise shadow-lg flex items-center gap-2">
+        <div className="fixed bottom-6 right-6 z-50 bg-cyan-500/15 border border-cyan-500/25 rounded-xl px-4 py-3 text-cyan-600 dark:text-cyan-300 text-[13px] animate-rise shadow-lg flex items-center gap-2">
           <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />

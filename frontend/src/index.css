@@ -2,17 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: dark;
-}
-
 body {
-  background-color: #060b18;
-  color: #cbd5e1;
+  background-color: #f8fafc;
+  color: #334155;
   font-family: 'PingFang SC', 'HarmonyOS Sans', -apple-system, 'Microsoft YaHei', sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   min-height: 100vh;
+}
+
+/* ── Theme-aware CSS variables ── */
+:root {
+  /* China map — light mode: darker slate tones for visibility on light bg */
+  --map-province-fill: rgba(100,116,139,0.15);
+  --map-province-stroke: rgba(71,85,105,0.50);
+  --map-province-stroke-width: 0.8;
+  --map-center-stroke: #0891b2;
+  --map-center-fill: rgba(8,145,178,0.12);
+  --map-center-ring1: rgba(8,145,178,0.25);
+  --map-center-ring2: rgba(8,145,178,0.10);
+  --map-center-text: #0891b2;
+  --map-node-label: #334155;
+  --map-line-ok: rgba(5,150,105,0.55);
+  --map-line-warn: rgba(217,119,6,0.55);
+  --map-line-bad: rgba(220,38,38,0.55);
+  --map-node-ok-stroke: #059669;
+  --map-node-ok-fill: rgba(5,150,105,0.10);
+  --map-node-warn-stroke: #d97706;
+  --map-node-warn-fill: rgba(217,119,6,0.10);
+  --map-node-critical-stroke: #ea580c;
+  --map-node-critical-fill: rgba(234,88,12,0.10);
+  --map-node-lost-stroke: #dc2626;
+  --map-node-lost-fill: rgba(220,38,38,0.08);
+}
+
+.dark body {
+  background-color: #060b18;
+  color: #cbd5e1;
+}
+
+.dark {
+  /* China map — dark mode: cyan tones (original) */
+  --map-province-fill: rgba(34,211,238,0.04);
+  --map-province-stroke: rgba(34,211,238,0.15);
+  --map-province-stroke-width: 0.5;
+  --map-center-stroke: #22d3ee;
+  --map-center-fill: rgba(34,211,238,0.12);
+  --map-center-ring1: rgba(34,211,238,0.20);
+  --map-center-ring2: rgba(34,211,238,0.10);
+  --map-center-text: #22d3ee;
+  --map-node-label: #94a3b8;
+  --map-line-ok: rgba(34,211,238,0.4);
+  --map-line-warn: rgba(234,179,8,0.4);
+  --map-line-bad: rgba(239,68,68,0.4);
+  --map-node-ok-stroke: #34d399;
+  --map-node-ok-fill: rgba(52,211,153,0.10);
+  --map-node-warn-stroke: #fbbf24;
+  --map-node-warn-fill: rgba(251,191,36,0.10);
+  --map-node-critical-stroke: #f97316;
+  --map-node-critical-fill: rgba(249,115,22,0.10);
+  --map-node-lost-stroke: #f87171;
+  --map-node-lost-fill: rgba(248,113,113,0.06);
 }
 
 /* Scrollbar */
@@ -24,10 +74,18 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #cbd5e1;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+.dark ::-webkit-scrollbar-thumb,
+.dark::-webkit-scrollbar-thumb {
+  background: #1e293b;
+}
+.dark ::-webkit-scrollbar-thumb:hover,
+.dark::-webkit-scrollbar-thumb:hover {
   background: #334155;
 }
 

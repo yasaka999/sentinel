@@ -19,28 +19,28 @@ interface StatusStyle {
 const statusConfig: Record<SyncStatus, StatusStyle> = {
   ok: {
     dot: 'bg-emerald-400',
-    text: 'text-emerald-300',
+    text: 'text-emerald-600 dark:text-emerald-300',
     bg: 'bg-emerald-500/10',
     border: 'border-emerald-500/20',
     label: '正常',
   },
   warning: {
     dot: 'bg-amber-400',
-    text: 'text-amber-300',
+    text: 'text-amber-600 dark:text-amber-300',
     bg: 'bg-amber-500/10',
     border: 'border-amber-500/20',
     label: '延迟',
   },
   critical: {
     dot: 'bg-rose-400',
-    text: 'text-rose-300',
+    text: 'text-rose-600 dark:text-rose-300',
     bg: 'bg-rose-500/10',
     border: 'border-rose-500/20',
     label: '异常',
   },
   lost: {
     dot: 'bg-rose-400',
-    text: 'text-rose-300',
+    text: 'text-rose-600 dark:text-rose-300',
     bg: 'bg-rose-500/10',
     border: 'border-rose-500/20',
     label: '失联',
@@ -54,10 +54,10 @@ function formatNumber(n: number): string {
 }
 
 function getDelayColor(minutes: number | null, label: string): string {
-  if (label === '失联' || minutes === null) return 'text-rose-300';
-  if (minutes > 120) return 'text-rose-300';
-  if (minutes > 10) return 'text-amber-300';
-  return 'text-slate-300';
+  if (label === '失联' || minutes === null) return 'text-rose-600 dark:text-rose-300';
+  if (minutes > 120) return 'text-rose-600 dark:text-rose-300';
+  if (minutes > 10) return 'text-amber-600 dark:text-amber-300';
+  return 'text-slate-300 dark:text-slate-600';
 }
 
 
@@ -278,12 +278,12 @@ function Sync() {
         {/* Skeleton header */}
         <div className="flex items-end justify-between animate-rise">
           <div>
-            <div className="h-6 w-40 bg-slate-800/60 rounded animate-pulse" />
-            <div className="h-3 w-64 bg-slate-800/60 rounded mt-2 animate-pulse" />
+            <div className="h-6 w-40 bg-slate-200/60 dark:bg-slate-800/60 rounded animate-pulse" />
+            <div className="h-3 w-64 bg-slate-200/60 dark:bg-slate-800/60 rounded mt-2 animate-pulse" />
           </div>
           <div className="flex gap-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="h-7 w-20 bg-slate-800/60 rounded-lg animate-pulse" />
+              <div key={i} className="h-7 w-20 bg-slate-200/60 dark:bg-slate-800/60 rounded-lg animate-pulse" />
             ))}
           </div>
         </div>
@@ -292,20 +292,20 @@ function Sync() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-pulse"
+              className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-5 animate-pulse"
             >
-              <div className="h-3 w-20 bg-slate-800/60 rounded mb-3" />
-              <div className="h-8 w-24 bg-slate-800/60 rounded mb-2" />
-              <div className="h-3 w-32 bg-slate-800/60 rounded" />
+              <div className="h-3 w-20 bg-slate-200/60 dark:bg-slate-800/60 rounded mb-3" />
+              <div className="h-8 w-24 bg-slate-200/60 dark:bg-slate-800/60 rounded mb-2" />
+              <div className="h-3 w-32 bg-slate-200/60 dark:bg-slate-800/60 rounded" />
             </div>
           ))}
         </div>
         {/* Skeleton table */}
-        <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise" style={{ animationDelay: '0.1s' }}>
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-5 animate-rise" style={{ animationDelay: '0.1s' }}>
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="flex gap-4 py-3 border-b border-slate-800/40 last:border-0">
+            <div key={i} className="flex gap-4 py-3 border-b border-slate-200/40 dark:border-slate-800/40 last:border-0">
               {Array.from({ length: 8 }).map((_, j) => (
-                <div key={j} className="h-3 bg-slate-800/60 rounded animate-pulse flex-1" />
+                <div key={j} className="h-3 bg-slate-200/60 dark:bg-slate-800/60 rounded animate-pulse flex-1" />
               ))}
             </div>
           ))}
@@ -316,7 +316,7 @@ function Sync() {
 
   if (error) {
     return (
-      <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-300 text-[13px] animate-rise">
+      <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl px-4 py-3 text-rose-600 dark:text-rose-300 text-[13px] animate-rise">
         {error}
       </div>
     );
@@ -331,27 +331,27 @@ function Sync() {
       {/* Header */}
       <div className="flex items-end justify-between animate-rise">
         <div>
-          <h1 className="text-slate-100 text-page-title">站点同步监控</h1>
-          <p className="text-slate-500 text-[13px] mt-1">
+          <h1 className="text-slate-800 dark:text-slate-100 text-page-title">站点同步监控</h1>
+          <p className="text-slate-400 dark:text-slate-500 text-[13px] mt-1">
             各站点离线包同步健康度 · 序列号连续性 · 数据延迟监控
           </p>
         </div>
         <div className="flex items-center gap-3 text-[12px]">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span className="text-emerald-300">
+            <span className="text-emerald-600 dark:text-emerald-300">
               正常 <span className="font-mono">{overview.normal_sites}</span>
             </span>
           </div>
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-blink" />
-            <span className="text-amber-300">
+            <span className="text-amber-600 dark:text-amber-300">
               延迟 <span className="font-mono">{overview.warning_sites}</span>
             </span>
           </div>
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-blink" />
-            <span className="text-rose-300">
+            <span className="text-rose-600 dark:text-rose-300">
               失联 <span className="font-mono">{overview.lost_sites}</span>
             </span>
           </div>
@@ -361,42 +361,42 @@ function Sync() {
       {/* KPI Row */}
       <div className="grid grid-cols-4 gap-4">
         {/* 今日已收包 */}
-        <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise">
-          <div className="flex items-center gap-2 text-slate-400 text-[12px] mb-2">
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-5 animate-rise">
+          <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500 text-[12px] mb-2">
             <PackageIcon />
             今日已收包
           </div>
-          <div className="font-mono text-3xl font-bold text-slate-100">
+          <div className="font-mono text-3xl font-bold text-slate-800 dark:text-slate-100">
             {formatNumber(overview.today_total_packages)}
           </div>
-          <div className="text-[11px] text-slate-500 mt-2">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-2">
             成功{' '}
-            <span className="text-emerald-300 font-mono">
+            <span className="text-emerald-600 dark:text-emerald-300 font-mono">
               {formatNumber(overview.today_success_packages)}
             </span>
             {' · '}
             失败{' '}
-            <span className="text-rose-300 font-mono">
+            <span className="text-rose-600 dark:text-rose-300 font-mono">
               {formatNumber(overview.today_failed_packages)}
             </span>
           </div>
         </div>
 
         {/* 序列号断号 */}
-        <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise" style={{ animationDelay: '0.05s' }}>
-          <div className="flex items-center gap-2 text-slate-400 text-[12px] mb-2">
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-5 animate-rise" style={{ animationDelay: '0.05s' }}>
+          <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500 text-[12px] mb-2">
             <ExclamationIcon />
             序列号断号
           </div>
-          <div className={`font-mono text-3xl font-bold ${overview.total_seq_gaps > 0 ? 'text-rose-300' : 'text-slate-100'}`}>
+          <div className={`font-mono text-3xl font-bold ${overview.total_seq_gaps > 0 ? 'text-rose-600 dark:text-rose-300' : 'text-slate-800 dark:text-slate-100'}`}>
             {overview.total_seq_gaps}
           </div>
-          <div className="text-[11px] text-slate-500 mt-2">{gapSitesText}</div>
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-2">{gapSitesText}</div>
         </div>
 
         {/* 最大同步延迟 */}
-        <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise" style={{ animationDelay: '0.1s' }}>
-          <div className="flex items-center gap-2 text-slate-400 text-[12px] mb-2">
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-5 animate-rise" style={{ animationDelay: '0.1s' }}>
+          <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500 text-[12px] mb-2">
             <ClockIcon />
             最大同步延迟
           </div>
@@ -404,34 +404,34 @@ function Sync() {
             <span
               className={`font-mono text-3xl font-bold ${
                 overview.max_delay_minutes !== null && overview.max_delay_minutes > 120
-                  ? 'text-rose-300'
+                  ? 'text-rose-600 dark:text-rose-300'
                   : overview.max_delay_minutes !== null && overview.max_delay_minutes > 10
-                    ? 'text-amber-300'
-                    : 'text-slate-100'
+                    ? 'text-amber-600 dark:text-amber-300'
+                    : 'text-slate-800 dark:text-slate-100'
               }`}
             >
               {overview.max_delay_minutes !== null
                 ? Math.round(overview.max_delay_minutes)
                 : '—'}
             </span>
-            <span className="text-[12px] text-slate-500">分钟</span>
+            <span className="text-[12px] text-slate-400 dark:text-slate-500">分钟</span>
           </div>
-          <div className="text-[11px] text-slate-500 mt-2">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-2">
             {overview.max_delay_site ?? '—'} · 阈值 10 min
           </div>
         </div>
 
         {/* 导入成功率 */}
-        <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-5 animate-rise" style={{ animationDelay: '0.15s' }}>
-          <div className="flex items-center gap-2 text-slate-400 text-[12px] mb-2">
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-5 animate-rise" style={{ animationDelay: '0.15s' }}>
+          <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500 text-[12px] mb-2">
             <CheckIcon />
             导入成功率
           </div>
-          <div className="font-mono text-3xl font-bold text-emerald-300">
+          <div className="font-mono text-3xl font-bold text-emerald-600 dark:text-emerald-300">
             {overview.overall_success_rate.toFixed(1)}
             <span className="text-[14px]">%</span>
           </div>
-          <div className="text-[11px] text-slate-500 mt-2">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-2">
             {formatNumber(overview.today_success_packages)} / {formatNumber(overview.today_total_packages)} 包
             {overview.today_failed_packages > 0 && (
               <> · {formatNumber(overview.today_failed_packages)} 包失败</>
@@ -442,26 +442,26 @@ function Sync() {
 
       {/* Empty state */}
       {isEmpty && (
-        <div className="flex flex-col items-center justify-center py-20 bg-sentinel-card border border-sentinel-border rounded-2xl animate-rise" style={{ animationDelay: '0.2s' }}>
-          <div className="w-16 h-16 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-center mb-4">
-            <ServerIcon className="text-slate-500" />
+        <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl animate-rise" style={{ animationDelay: '0.2s' }}>
+          <div className="w-16 h-16 rounded-2xl bg-slate-200/60 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 flex items-center justify-center mb-4">
+            <ServerIcon className="text-slate-400 dark:text-slate-500" />
           </div>
-          <p className="text-slate-500 text-[13px] mb-1">暂无站点数据</p>
-          <p className="text-slate-600 text-[11px]">请先注册站点</p>
+          <p className="text-slate-400 dark:text-slate-500 text-[13px] mb-1">暂无站点数据</p>
+          <p className="text-slate-300 dark:text-slate-600 text-[11px]">请先注册站点</p>
         </div>
       )}
 
       {/* Site sync status table */}
       {!isEmpty && (
-        <div className="bg-sentinel-card border border-sentinel-border rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.2s' }}>
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.2s' }}>
           {/* Table header with filters */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/60">
-            <h2 className="text-slate-100 font-semibold text-[15px]">站点同步状态明细</h2>
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200/60 dark:border-slate-800/60">
+            <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px]">站点同步状态明细</h2>
             <div className="flex items-center gap-2 text-[12px]">
               <select
                 value={regionFilter}
                 onChange={(e) => setRegionFilter(e.target.value)}
-                className="bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-1.5 text-slate-400 focus:outline-none focus:border-cyan-500/50 transition"
+                className="bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-slate-400 dark:text-slate-500 focus:outline-none focus:border-cyan-500/50 transition"
               >
                 <option value="">全部区域</option>
                 {regions.map((r) => (
@@ -471,7 +471,7 @@ function Sync() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as SyncStatus | '')}
-                className="bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-1.5 text-slate-400 focus:outline-none focus:border-cyan-500/50 transition"
+                className="bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-slate-400 dark:text-slate-500 focus:outline-none focus:border-cyan-500/50 transition"
               >
                 {statusFilterOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -483,7 +483,7 @@ function Sync() {
           {/* Table */}
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+              <tr className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-800/60">
                 <th className="px-6 py-3 text-left">站点</th>
                 <th className="px-6 py-3 text-left">通道</th>
                 <th className="px-6 py-3 text-left">最后同步</th>
@@ -499,8 +499,8 @@ function Sync() {
               {filteredSites.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="px-6 py-12 text-center">
-                    <p className="text-slate-500 text-[13px]">无匹配站点</p>
-                    <p className="text-slate-600 text-[11px] mt-0.5">调整筛选条件</p>
+                    <p className="text-slate-400 dark:text-slate-500 text-[13px]">无匹配站点</p>
+                    <p className="text-slate-300 dark:text-slate-600 text-[11px] mt-0.5">调整筛选条件</p>
                   </td>
                 </tr>
               ) : (
@@ -511,8 +511,8 @@ function Sync() {
                     <tr
                       key={site.site_id}
                       onClick={() => handleRowClick(site.site_id)}
-                      className={`border-b border-slate-800/40 hover:bg-slate-800/20 transition cursor-pointer animate-rise group ${
-                        isSelected ? 'bg-slate-800/15' : ''
+                      className={`border-b border-slate-200/40 dark:border-slate-800/40 hover:bg-slate-200/20 dark:hover:bg-slate-800/20 transition cursor-pointer animate-rise group ${
+                        isSelected ? 'bg-slate-200/15 dark:bg-slate-800/15' : ''
                       }`}
                       style={{ animationDelay: `${i * 0.03}s` }}
                     >
@@ -523,10 +523,10 @@ function Sync() {
                             <ServerIcon className={st.text} />
                           </div>
                           <div>
-                            <div className="text-slate-200 font-medium text-[13px]">
+                            <div className="text-slate-700 dark:text-slate-200 font-medium text-[13px]">
                               {site.site_name}
                             </div>
-                            <div className="text-[10px] text-slate-500">
+                            <div className="text-[10px] text-slate-400 dark:text-slate-500">
                               {site.region} · {site.level}
                             </div>
                           </div>
@@ -535,8 +535,8 @@ function Sync() {
 
                       {/* 通道 */}
                       <td className="px-6 py-3.5">
-                        <span className="flex items-center gap-1.5 text-slate-400 text-[12px]">
-                          <svg className="w-2.5 h-2.5 text-slate-600" viewBox="0 0 20 20" fill="currentColor">
+                        <span className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500 text-[12px]">
+                          <svg className="w-2.5 h-2.5 text-slate-300 dark:text-slate-600" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M3.5 2A1.5 1.5 0 002 3.5V5c0 1.149.499 2.669 1.37 4.092C4.252 10.53 5.416 12.024 6.65 13.267c1.234 1.243 2.728 2.407 4.166 3.289C12.241 17.511 13.86 18 15 18h1.5a1.5 1.5 0 001.5-1.5V15a1.5 1.5 0 00-1.5-1.5h-1c-.446 0-.996-.166-1.71-.482a10.67 10.67 0 01-2.52-1.63 10.61 10.61 0 01-2.376-2.375A10.67 10.67 0 017.48 6.71C7.166 5.996 7 5.446 7 5V4a1.5 1.5 0 00-1.5-1.5h-2z" />
                           </svg>
                           Web 上传
@@ -544,7 +544,7 @@ function Sync() {
                       </td>
 
                       {/* 最后同步 */}
-                      <td className="px-6 py-3.5 font-mono text-slate-400 text-[12px]">
+                      <td className="px-6 py-3.5 font-mono text-slate-400 dark:text-slate-500 text-[12px]">
                         {site.last_sync}
                       </td>
 
@@ -556,7 +556,7 @@ function Sync() {
                       {/* 序列号 */}
                       <td className="px-6 py-3.5">
                         {site.seq_gap > 0 ? (
-                          <span className="text-rose-300 font-mono font-medium text-[12px]">
+                          <span className="text-rose-600 dark:text-rose-300 font-mono font-medium text-[12px]">
                             {site.last_bundle_seq ?? '—'}
                             <svg className="w-2.5 h-2.5 inline ml-0.5" viewBox="0 0 20 20" fill="currentColor">
                               <path
@@ -568,7 +568,7 @@ function Sync() {
                             {' '}断 {site.seq_gap}
                           </span>
                         ) : (
-                          <span className="text-slate-300 font-mono text-[12px]">
+                          <span className="text-slate-300 dark:text-slate-600 font-mono text-[12px]">
                             {site.last_bundle_seq ?? '—'}
                           </span>
                         )}
@@ -577,12 +577,12 @@ function Sync() {
                       {/* 连续性 */}
                       <td className="px-6 py-3.5">
                         {site.seq_continuous ? (
-                          <span className="text-emerald-300 text-[12px] flex items-center gap-1">
+                          <span className="text-emerald-600 dark:text-emerald-300 text-[12px] flex items-center gap-1">
                             <CircleCheckSmall />
                             连续
                           </span>
                         ) : (
-                          <span className="text-rose-300 text-[12px] flex items-center gap-1">
+                          <span className="text-rose-600 dark:text-rose-300 text-[12px] flex items-center gap-1">
                             <CircleXSmall />
                             断号 {site.seq_gap}
                           </span>
@@ -590,7 +590,7 @@ function Sync() {
                       </td>
 
                       {/* 今日包数 */}
-                      <td className="px-6 py-3.5 font-mono text-slate-400 text-[12px]">
+                      <td className="px-6 py-3.5 font-mono text-slate-400 dark:text-slate-500 text-[12px]">
                         {site.today_package_count}
                       </td>
 
@@ -613,7 +613,7 @@ function Sync() {
                             e.stopPropagation();
                             handleRowClick(site.site_id);
                           }}
-                          className="text-slate-500 hover:text-cyan-400 text-[12px] transition"
+                          className="text-slate-400 dark:text-slate-500 hover:text-cyan-400 text-[12px] transition"
                           title="查看时序"
                         >
                           <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -637,10 +637,10 @@ function Sync() {
 
       {/* 24h Timeline Chart */}
       {!isEmpty && (
-        <div className="bg-sentinel-card border border-sentinel-border rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.25s' }}>
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl p-6 animate-rise" style={{ animationDelay: '0.25s' }}>
           {/* Chart header */}
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-slate-100 font-semibold text-[15px] flex items-center gap-2">
+            <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px] flex items-center gap-2">
               <ChartIcon />
               24 小时同步包到达时序
             </h2>
@@ -649,7 +649,7 @@ function Sync() {
               <select
                 value={selectedSiteId}
                 onChange={(e) => setSelectedSiteId(e.target.value)}
-                className="bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-1.5 text-[12px] text-slate-300 focus:outline-none focus:border-cyan-500/50 transition"
+                className="bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-[12px] text-slate-300 dark:text-slate-600 focus:outline-none focus:border-cyan-500/50 transition"
               >
                 {overview.site_statuses.map((site) => (
                   <option key={site.site_id} value={site.site_id}>
@@ -658,7 +658,7 @@ function Sync() {
                 ))}
               </select>
               {/* Legend */}
-              <div className="flex items-center gap-3 text-[11px] text-slate-400">
+              <div className="flex items-center gap-3 text-[11px] text-slate-400 dark:text-slate-500">
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-sm bg-cyan-400" />
                   正常到达
@@ -681,7 +681,7 @@ function Sync() {
               {Array.from({ length: 24 }).map((_, i) => (
                 <div
                   key={i}
-                  className="flex-1 bg-slate-800/40 rounded-sm animate-pulse"
+                  className="flex-1 bg-slate-200/40 dark:bg-slate-800/40 rounded-sm animate-pulse"
                   style={{ height: `${20 + Math.random() * 60}%` }}
                 />
               ))}
@@ -719,7 +719,7 @@ function Sync() {
                 })}
               </div>
               {/* X-axis labels */}
-              <div className="flex justify-between mt-2 text-[10px] text-slate-600 font-mono">
+              <div className="flex justify-between mt-2 text-[10px] text-slate-300 dark:text-slate-600 font-mono">
                 <span>00:00</span>
                 <span>04:00</span>
                 <span>08:00</span>
@@ -729,22 +729,22 @@ function Sync() {
                 <span>24:00</span>
               </div>
               {/* Summary */}
-              <div className="flex items-center gap-4 mt-3 pt-3 border-t border-slate-800/40 text-[11px] text-slate-500">
+              <div className="flex items-center gap-4 mt-3 pt-3 border-t border-slate-200/40 dark:border-slate-800/40 text-[11px] text-slate-400 dark:text-slate-500">
                 <span>
                   {selectedSiteName} · {timeline.date}
                 </span>
                 <span>
-                  总计 <span className="text-slate-300 font-mono">{timeline.total_packages}</span> 包
+                  总计 <span className="text-slate-300 dark:text-slate-600 font-mono">{timeline.total_packages}</span> 包
                 </span>
                 {timeline.total_alerts > 0 && (
                   <span>
-                    告警 <span className="text-amber-300 font-mono">{timeline.total_alerts}</span>
+                    告警 <span className="text-amber-600 dark:text-amber-300 font-mono">{timeline.total_alerts}</span>
                   </span>
                 )}
               </div>
             </>
           ) : (
-            <div className="flex items-center justify-center h-32 text-slate-500 text-[13px]">
+            <div className="flex items-center justify-center h-32 text-slate-400 dark:text-slate-500 text-[13px]">
               选择站点查看时序数据
             </div>
           )}

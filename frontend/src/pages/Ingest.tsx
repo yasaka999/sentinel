@@ -152,19 +152,19 @@ const statusBadge: Record<
   success: {
     bg: 'bg-emerald-500/10',
     border: 'border-emerald-500/20',
-    text: 'text-emerald-300',
+    text: 'text-emerald-600 dark:text-emerald-300',
     label: '成功',
   },
   failed: {
     bg: 'bg-rose-500/10',
     border: 'border-rose-500/20',
-    text: 'text-rose-300',
+    text: 'text-rose-600 dark:text-rose-300',
     label: '失败',
   },
   duplicate: {
     bg: 'bg-amber-500/10',
     border: 'border-amber-500/20',
-    text: 'text-amber-300',
+    text: 'text-amber-600 dark:text-amber-300',
     label: '重复',
   },
 }
@@ -223,7 +223,7 @@ function UploadZone({
   )
 
   return (
-    <div className="bg-sentinel-card rounded-2xl p-8 border border-sentinel-border animate-rise" style={{ animationDelay: '0.05s' }}>
+    <div className="bg-white dark:bg-[#0b1222] rounded-2xl p-8 border border-slate-200 dark:border-[rgba(148,163,184,0.10)] animate-rise" style={{ animationDelay: '0.05s' }}>
       <div
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setDragActive(true) }}
@@ -232,17 +232,17 @@ function UploadZone({
         className={`border-2 border-dashed rounded-2xl py-14 text-center cursor-pointer group transition ${
           dragActive
             ? 'border-cyan-500/60 bg-cyan-500/10'
-            : 'border-slate-700/60 hover:border-cyan-500/50 hover:bg-cyan-500/5'
+            : 'border-slate-300/60 dark:border-slate-700/60 hover:border-cyan-500/50 hover:bg-cyan-500/5'
         }`}
       >
         <div className="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition">
           <IconUpload className="w-6 h-6 text-cyan-400" />
         </div>
-        <h3 className="text-slate-200 font-semibold text-[15px] mb-1">拖拽 .spkg 文件到此处</h3>
-        <p className="text-slate-500 text-[12px]">
+        <h3 className="text-slate-700 dark:text-slate-200 font-semibold text-[15px] mb-1">拖拽 .spkg 文件到此处</h3>
+        <p className="text-slate-400 dark:text-slate-500 text-[12px]">
           或 <span className="text-cyan-400">点击选择文件</span> · 支持 .spkg / .tar.gz 格式 · 单文件最大 50MB
         </p>
-        <div className="flex items-center justify-center gap-4 mt-5 text-[11px] text-slate-600">
+        <div className="flex items-center justify-center gap-4 mt-5 text-[11px] text-slate-300 dark:text-slate-600">
           <span className="flex items-center gap-1"><IconShield className="w-3 h-3 text-cyan-500" />SHA256 校验</span>
           <span className="flex items-center gap-1"><IconLock className="w-3 h-3 text-cyan-500" />Token 认证</span>
           <span className="flex items-center gap-1"><IconFingerprint className="w-3 h-3 text-cyan-500" />序列号对账</span>
@@ -279,17 +279,17 @@ function PreviewCard({
   const isValid = preview.validation_status === 'valid'
 
   return (
-    <div className="bg-sentinel-card rounded-2xl p-6 border border-sentinel-border animate-rise">
+    <div className="bg-white dark:bg-[#0b1222] rounded-2xl p-6 border border-slate-200 dark:border-[rgba(148,163,184,0.10)] animate-rise">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-slate-100 font-semibold text-[15px] flex items-center gap-2">
+        <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px] flex items-center gap-2">
           <IconFileZip className="w-3.5 h-3.5 text-cyan-400" />
           包预览 · {file.name}
-          <span className="text-slate-500 text-[11px] font-normal">({formatFileSize(file.size)})</span>
+          <span className="text-slate-400 dark:text-slate-500 text-[11px] font-normal">({formatFileSize(file.size)})</span>
         </h2>
         <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] ${
           isValid
-            ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300'
-            : 'bg-rose-500/10 border-rose-500/20 text-rose-300'
+            ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-300'
+            : 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-300'
         }`}>
           {isValid ? <IconCheck className="w-2.5 h-2.5" /> : <IconX className="w-2.5 h-2.5" />}
           {isValid ? '校验通过' : '校验失败'}
@@ -297,21 +297,21 @@ function PreviewCard({
       </div>
 
       <div className="grid grid-cols-4 gap-3 mb-4">
-        <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60">
-          <div className="text-[11px] text-slate-500 mb-1">站点</div>
-          <div className="text-[13px] text-slate-200">{preview.site_name}</div>
+        <div className="bg-slate-100/40 dark:bg-slate-900/40 rounded-xl p-3 border border-slate-200/60 dark:border-slate-800/60">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">站点</div>
+          <div className="text-[13px] text-slate-700 dark:text-slate-200">{preview.site_name}</div>
         </div>
-        <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60">
-          <div className="text-[11px] text-slate-500 mb-1">序列号</div>
-          <div className="text-[13px] text-slate-200 font-mono">#{preview.bundle_seq}</div>
+        <div className="bg-slate-100/40 dark:bg-slate-900/40 rounded-xl p-3 border border-slate-200/60 dark:border-slate-800/60">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">序列号</div>
+          <div className="text-[13px] text-slate-700 dark:text-slate-200 font-mono">#{preview.bundle_seq}</div>
         </div>
-        <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60">
-          <div className="text-[11px] text-slate-500 mb-1">告警条数</div>
-          <div className="text-[13px] text-slate-200 font-mono">{preview.alerts_count} 条</div>
+        <div className="bg-slate-100/40 dark:bg-slate-900/40 rounded-xl p-3 border border-slate-200/60 dark:border-slate-800/60">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">告警条数</div>
+          <div className="text-[13px] text-slate-700 dark:text-slate-200 font-mono">{preview.alerts_count} 条</div>
         </div>
-        <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60">
-          <div className="text-[11px] text-slate-500 mb-1">事件 ID 范围</div>
-          <div className="text-[11px] text-slate-200 font-mono truncate" title={`${preview.cursor_range.first_eventid} ~ ${preview.cursor_range.last_eventid}`}>
+        <div className="bg-slate-100/40 dark:bg-slate-900/40 rounded-xl p-3 border border-slate-200/60 dark:border-slate-800/60">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">事件 ID 范围</div>
+          <div className="text-[11px] text-slate-700 dark:text-slate-200 font-mono truncate" title={`${preview.cursor_range.first_eventid} ~ ${preview.cursor_range.last_eventid}`}>
             {preview.cursor_range.first_eventid.slice(0, 8)} ~ {preview.cursor_range.last_eventid.slice(0, 8)}
           </div>
         </div>
@@ -321,7 +321,7 @@ function PreviewCard({
         <div className="bg-rose-500/5 border border-rose-500/15 rounded-xl p-3 mb-4">
           <div className="text-[11px] text-rose-400 font-medium mb-1.5">校验错误</div>
           {preview.validation_errors.map((err, i) => (
-            <div key={i} className="text-[11px] text-rose-300/80 flex items-start gap-1.5">
+            <div key={i} className="text-[11px] text-rose-600 dark:text-rose-300/80 flex items-start gap-1.5">
               <IconX className="w-3 h-3 mt-0.5 shrink-0" />
               <span>{err}</span>
             </div>
@@ -329,14 +329,14 @@ function PreviewCard({
         </div>
       )}
 
-      <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60 mb-4">
+      <div className="bg-slate-100/40 dark:bg-slate-900/40 rounded-xl p-3 border border-slate-200/60 dark:border-slate-800/60 mb-4">
         <div className="flex items-center justify-between text-[12px] mb-2">
-          <span className="text-slate-500">校验进度</span>
-          <span className={isValid ? 'text-emerald-300' : 'text-rose-300'}>
+          <span className="text-slate-400 dark:text-slate-500">校验进度</span>
+          <span className={isValid ? 'text-emerald-600 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300'}>
             {isValid ? '100%' : '失败'}
           </span>
         </div>
-        <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full ${
               isValid
@@ -352,7 +352,7 @@ function PreviewCard({
         <button
           onClick={onConfirm}
           disabled={!isValid || loading}
-          className="flex-1 px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-[13px] font-medium transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex-1 px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {loading ? <Spinner className="w-3.5 h-3.5" /> : <IconCheck className="w-3.5 h-3.5" />}
           {loading ? '导入中...' : '确认导入'}
@@ -360,7 +360,7 @@ function PreviewCard({
         <button
           onClick={onCancel}
           disabled={loading}
-          className="px-4 py-2.5 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 text-[13px] transition disabled:opacity-40"
+          className="px-4 py-2.5 rounded-lg bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-[13px] transition disabled:opacity-40"
         >
           取消
         </button>
@@ -386,7 +386,7 @@ function IngestResultCard({
   const isDuplicate = result?.status === 'duplicate'
 
   return (
-    <div className={`bg-sentinel-card rounded-2xl p-6 border animate-rise ${
+    <div className={`bg-white dark:bg-[#0b1222] rounded-2xl p-6 border animate-rise ${
       isSuccess || isDuplicate
         ? 'border-emerald-500/20'
         : 'border-rose-500/20'
@@ -405,33 +405,33 @@ function IngestResultCard({
               }
             </div>
             <div>
-              <h2 className="text-slate-100 font-semibold text-[15px]">
+              <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px]">
                 {isSuccess ? '导入成功' : isDuplicate ? '重复导入' : '导入失败'}
               </h2>
-              <p className="text-slate-500 text-[11px]">
+              <p className="text-slate-400 dark:text-slate-500 text-[11px]">
                 站点 {result.site_id} · 序列号 #{result.bundle_seq}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3 mb-4">
-            <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60">
-              <div className="text-[11px] text-slate-500 mb-1">新增告警</div>
-              <div className="text-[15px] text-slate-200 font-mono">{result.alerts_imported}</div>
+            <div className="bg-slate-100/40 dark:bg-slate-900/40 rounded-xl p-3 border border-slate-200/60 dark:border-slate-800/60">
+              <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">新增告警</div>
+              <div className="text-[15px] text-slate-700 dark:text-slate-200 font-mono">{result.alerts_imported}</div>
             </div>
-            <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60">
-              <div className="text-[11px] text-slate-500 mb-1">更新告警</div>
-              <div className="text-[15px] text-slate-200 font-mono">{result.alerts_updated}</div>
+            <div className="bg-slate-100/40 dark:bg-slate-900/40 rounded-xl p-3 border border-slate-200/60 dark:border-slate-800/60">
+              <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">更新告警</div>
+              <div className="text-[15px] text-slate-700 dark:text-slate-200 font-mono">{result.alerts_updated}</div>
             </div>
-            <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/60">
-              <div className="text-[11px] text-slate-500 mb-1">库存导入</div>
-              <div className="text-[15px] text-slate-200 font-mono">{result.inventory_imported}</div>
+            <div className="bg-slate-100/40 dark:bg-slate-900/40 rounded-xl p-3 border border-slate-200/60 dark:border-slate-800/60">
+              <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">库存导入</div>
+              <div className="text-[15px] text-slate-700 dark:text-slate-200 font-mono">{result.inventory_imported}</div>
             </div>
           </div>
 
           {result.sequence_gap && (
             <div className="bg-amber-500/5 border border-amber-500/15 rounded-xl p-3 mb-4">
-              <div className="text-[11px] text-amber-300 flex items-center gap-1.5">
+              <div className="text-[11px] text-amber-600 dark:text-amber-300 flex items-center gap-1.5">
                 <IconWarning className="w-3.5 h-3.5" />
                 序列号跳号: {result.sequence_gap}
               </div>
@@ -444,15 +444,15 @@ function IngestResultCard({
             <IconX className="w-5 h-5 text-rose-400" />
           </div>
           <div>
-            <h2 className="text-slate-100 font-semibold text-[15px]">导入失败</h2>
-            <p className="text-rose-300 text-[12px] mt-0.5">{error}</p>
+            <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px]">导入失败</h2>
+            <p className="text-rose-600 dark:text-rose-300 text-[12px] mt-0.5">{error}</p>
           </div>
         </div>
       ) : null}
 
       <button
         onClick={onReset}
-        className="w-full px-4 py-2.5 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-200 text-[13px] transition"
+        className="w-full px-4 py-2.5 rounded-lg bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-[13px] transition"
       >
         返回上传
       </button>
@@ -484,13 +484,13 @@ function ImportHistory({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
-    <div className="bg-sentinel-card rounded-2xl overflow-hidden border border-sentinel-border animate-rise" style={{ animationDelay: '0.15s' }}>
-      <div className="px-6 py-4 border-b border-slate-800/60 flex items-center justify-between">
-        <h2 className="text-slate-100 font-semibold text-[15px]">导入历史</h2>
+    <div className="bg-white dark:bg-[#0b1222] rounded-2xl overflow-hidden border border-slate-200 dark:border-[rgba(148,163,184,0.10)] animate-rise" style={{ animationDelay: '0.15s' }}>
+      <div className="px-6 py-4 border-b border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between">
+        <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[15px]">导入历史</h2>
         <select
           value={timeFilter}
           onChange={(e) => onFilterChange(e.target.value as TimeFilter)}
-          className="bg-sentinel-bg border border-sentinel-border rounded-lg px-3 py-1.5 text-[12px] text-slate-400 focus:outline-none focus:border-cyan-500/50 transition cursor-pointer"
+          className="bg-slate-50 dark:bg-[#060b18] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-lg px-3 py-1.5 text-[12px] text-slate-400 dark:text-slate-500 focus:outline-none focus:border-cyan-500/50 transition cursor-pointer"
         >
           <option value="24h">最近 24 小时</option>
           <option value="7d">最近 7 天</option>
@@ -502,12 +502,12 @@ function ImportHistory({
           <Spinner className="w-5 h-5 text-cyan-400" />
         </div>
       ) : logs.length === 0 ? (
-        <div className="p-8 text-center text-slate-500 text-[13px]">暂无导入记录</div>
+        <div className="p-8 text-center text-slate-400 dark:text-slate-500 text-[13px]">暂无导入记录</div>
       ) : (
         <>
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-800/60">
+              <tr className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-800/60">
                 <th className="px-6 py-3 text-left font-medium">文件名</th>
                 <th className="px-6 py-3 text-left font-medium">站点</th>
                 <th className="px-6 py-3 text-left font-medium">序列号</th>
@@ -520,19 +520,19 @@ function ImportHistory({
               {logs.map((log) => {
                 const badge = statusBadge[log.status]
                 return (
-                  <tr key={log.id} className="border-b border-slate-800/40 hover:bg-slate-800/20 transition">
+                  <tr key={log.id} className="border-b border-slate-200/40 dark:border-slate-800/40 hover:bg-slate-200/20 dark:hover:bg-slate-800/20 transition">
                     <td className="px-6 py-3">
                       <div className="flex items-center gap-2">
-                        <IconFileZip className="w-3 h-3 text-slate-600" />
-                        <span className="text-slate-300 text-[12px] font-mono truncate max-w-[200px]" title={extractFileName(log.file_path)}>
+                        <IconFileZip className="w-3 h-3 text-slate-300 dark:text-slate-600" />
+                        <span className="text-slate-300 dark:text-slate-600 text-[12px] font-mono truncate max-w-[200px]" title={extractFileName(log.file_path)}>
                           {extractFileName(log.file_path)}
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-3 text-slate-400 text-[12px]">{log.site_id}</td>
-                    <td className="px-6 py-3 text-slate-400 text-[12px] font-mono">#{log.bundle_seq}</td>
-                    <td className="px-6 py-3 text-slate-400 text-[12px] font-mono">{log.alerts_count}</td>
-                    <td className="px-6 py-3 text-slate-400 text-[12px]" title={formatRelativeTime(log.imported_at)}>
+                    <td className="px-6 py-3 text-slate-400 dark:text-slate-500 text-[12px]">{log.site_id}</td>
+                    <td className="px-6 py-3 text-slate-400 dark:text-slate-500 text-[12px] font-mono">#{log.bundle_seq}</td>
+                    <td className="px-6 py-3 text-slate-400 dark:text-slate-500 text-[12px] font-mono">{log.alerts_count}</td>
+                    <td className="px-6 py-3 text-slate-400 dark:text-slate-500 text-[12px]" title={formatRelativeTime(log.imported_at)}>
                       {formatTime(log.imported_at)}
                     </td>
                     <td className="px-6 py-3">
@@ -555,22 +555,22 @@ function ImportHistory({
           </table>
 
           {totalPages > 1 && (
-            <div className="px-6 py-3 border-t border-slate-800/60 flex items-center justify-between">
-              <span className="text-[11px] text-slate-500">
+            <div className="px-6 py-3 border-t border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between">
+              <span className="text-[11px] text-slate-400 dark:text-slate-500">
                 共 {total} 条 · 第 {page}/{totalPages} 页
               </span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => onPageChange(page - 1)}
                   disabled={page <= 1}
-                  className="px-3 py-1.5 rounded-lg text-[11px] text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-3 py-1.5 rounded-lg text-[11px] text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   上一页
                 </button>
                 <button
                   onClick={() => onPageChange(page + 1)}
                   disabled={page >= totalPages}
-                  className="px-3 py-1.5 rounded-lg text-[11px] text-slate-400 hover:text-slate-200 bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-3 py-1.5 rounded-lg text-[11px] text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   下一页
                 </button>
@@ -589,12 +589,12 @@ function ImportHistory({
 
 function FlowDescription() {
   return (
-    <div className="bg-sentinel-card rounded-2xl p-5 border border-sentinel-border animate-rise" style={{ animationDelay: '0.05s' }}>
-      <h2 className="text-slate-100 font-semibold text-[14px] mb-3 flex items-center gap-2">
+    <div className="bg-white dark:bg-[#0b1222] rounded-2xl p-5 border border-slate-200 dark:border-[rgba(148,163,184,0.10)] animate-rise" style={{ animationDelay: '0.05s' }}>
+      <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[14px] mb-3 flex items-center gap-2">
         <IconInfo className="w-3 h-3 text-cyan-400" />
         导入流程说明
       </h2>
-      <div className="space-y-2.5 text-[12px] text-slate-400">
+      <div className="space-y-2.5 text-[12px] text-slate-400 dark:text-slate-500">
         <div className="flex gap-3">
           <span className="text-cyan-400 font-semibold shrink-0">1.</span>
           <span>站点导出器生成 .spkg 数据包（告警增量 / 监控项快照）</span>
@@ -632,8 +632,8 @@ function RecentFailures({
   loading: boolean
 }) {
   return (
-    <div className="bg-sentinel-card rounded-2xl p-5 border border-sentinel-border animate-rise" style={{ animationDelay: '0.1s' }}>
-      <h2 className="text-slate-100 font-semibold text-[14px] mb-3 flex items-center gap-2">
+    <div className="bg-white dark:bg-[#0b1222] rounded-2xl p-5 border border-slate-200 dark:border-[rgba(148,163,184,0.10)] animate-rise" style={{ animationDelay: '0.1s' }}>
+      <h2 className="text-slate-800 dark:text-slate-100 font-semibold text-[14px] mb-3 flex items-center gap-2">
         <IconWarning className="w-3 h-3 text-amber-400" />
         最近失败
       </h2>
@@ -642,21 +642,21 @@ function RecentFailures({
           <Spinner className="w-4 h-4 text-cyan-400" />
         </div>
       ) : failures.length === 0 ? (
-        <p className="text-[12px] text-slate-600 py-2">暂无失败记录</p>
+        <p className="text-[12px] text-slate-300 dark:text-slate-600 py-2">暂无失败记录</p>
       ) : (
         <div className="space-y-2">
           {failures.map((log) => (
             <div key={log.id} className="flex items-center gap-3 p-2.5 rounded-lg bg-rose-500/5 border border-rose-500/15">
               <IconX className="w-3 h-3 text-rose-400 shrink-0" />
               <div className="flex-1 min-w-0">
-                <div className="text-slate-300 text-[12px] truncate">
+                <div className="text-slate-300 dark:text-slate-600 text-[12px] truncate">
                   {extractFileName(log.file_path)}
                 </div>
                 <div className="text-[10px] text-rose-400">
                   {log.failure_reason ?? '未知错误'}
                 </div>
               </div>
-              <button className="flex items-center gap-1 text-[11px] text-cyan-400 hover:text-cyan-300 shrink-0">
+              <button className="flex items-center gap-1 text-[11px] text-cyan-400 hover:text-cyan-600 dark:text-cyan-300 shrink-0">
                 <IconRetry className="w-3 h-3" />
                 重试
               </button>
@@ -801,8 +801,8 @@ function Ingest() {
     <div className="space-y-5">
       {/* Header */}
       <div className="animate-rise">
-        <h1 className="text-slate-100 text-page-title">数据导入</h1>
-        <p className="text-slate-500 text-body mt-1">
+        <h1 className="text-slate-800 dark:text-slate-100 text-page-title">数据导入</h1>
+        <p className="text-slate-400 dark:text-slate-500 text-body mt-1">
           人工上传离线告警包 (.spkg) · 支持校验预览、确认导入、失败重试
         </p>
       </div>
