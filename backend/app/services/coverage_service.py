@@ -857,6 +857,7 @@ def get_inventory_list(
     host: str | None = None,
     metric_category: str | None = None,
     item_key: str | None = None,
+    has_trigger: bool | None = None,
     page: int = 1,
     page_size: int = 20,
     include_removed: bool = False,
@@ -877,6 +878,10 @@ def get_inventory_list(
         query = query.filter(InventoryItem.metric_category == metric_category)
     if item_key:
         query = query.filter(InventoryItem.item_key.ilike(f"%{item_key}%"))
+    if has_trigger is True:
+        query = query.filter(InventoryItem.thresholds.isnot(None))
+    elif has_trigger is False:
+        query = query.filter(InventoryItem.thresholds.is_(None))
 
     total = query.count()
     pages = max(1, math.ceil(total / page_size)) if page_size else 1
