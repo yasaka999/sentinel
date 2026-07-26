@@ -19,7 +19,7 @@ router = APIRouter()
 
 
 @router.get(
-    "/",
+    "",
     response_model=AlertListResponse,
     summary="告警列表",
 )

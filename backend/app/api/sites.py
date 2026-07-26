@@ -78,7 +78,7 @@ def _get_site_or_404(db: Session, site_id: str) -> Site:
 
 
 @router.post(
-    "/",
+    "",
     response_model=SiteResponse,
     status_code=status.HTTP_201_CREATED,
     summary="创建站点",
@@ -90,7 +90,7 @@ def create_site(data: SiteCreate, db: Session = Depends(get_db)) -> SiteResponse
 
 
 @router.get(
-    "/",
+    "",
     response_model=SiteListResponse,
     summary="站点列表",
 )

@@ -30,7 +30,7 @@ async def preview_upload(
 
 
 @router.post(
-    "/",
+    "",
     response_model=IngestResultResponse,
     status_code=status.HTTP_201_CREATED,
     summary="导入数据包",
