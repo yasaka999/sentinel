@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import Sites from './Sites'
 import type {
   BaselineConfig,
   BaselineConfigCreateInput,
@@ -27,7 +28,7 @@ import {
 
 /* ── Constants ─────────────────────────────────────────── */
 
-type SettingsTab = 'groups' | 'categories'
+type SettingsTab = 'sites' | 'groups' | 'categories'
 
 const COLOR_OPTIONS = [
   { value: 'cyan', bg: 'bg-cyan-400', ring: 'ring-cyan-400/40', dot: '#22d3ee' },
@@ -1109,7 +1110,7 @@ function MetricCategoriesTab({ groups }: { groups: MetricGroup[] }) {
 /* ── Main Settings Page ────────────────────────────────── */
 
 function Settings() {
-  const [activeTab, setActiveTab] = useState<SettingsTab>('groups')
+  const [activeTab, setActiveTab] = useState<SettingsTab>('sites')
   const [groups, setGroups] = useState<MetricGroup[]>([])
 
   // Fetch groups once for use in categories tab (group dropdown)
@@ -1127,6 +1128,7 @@ function Settings() {
   }, [fetchGroups])
 
   const tabs: { key: SettingsTab; label: string }[] = [
+    { key: 'sites', label: '站点管理' },
     { key: 'groups', label: '指标分组' },
     { key: 'categories', label: '指标类别' },
   ]
@@ -1137,7 +1139,7 @@ function Settings() {
       <div className="animate-rise">
         <h1 className="text-slate-800 dark:text-slate-100 text-page-title">系统设置</h1>
         <p className="text-slate-400 dark:text-slate-500 text-body mt-1">
-          管理指标分组与基线监控指标配置
+          管理站点、指标分组与基线监控指标配置
         </p>
       </div>
 
@@ -1159,7 +1161,9 @@ function Settings() {
       </div>
 
       {/* Tab Content */}
-      {activeTab === 'groups' ? (
+      {activeTab === 'sites' ? (
+        <Sites embedded />
+      ) : activeTab === 'groups' ? (
         <MetricGroupsTab />
       ) : (
         <MetricCategoriesTab groups={groups} />
