@@ -147,6 +147,10 @@ class ZabbixClient:
 
         If api_token is provided (Zabbix 5.4+), use it directly.
         Otherwise use user/password to obtain a session token.
+
+        Auto-detects Zabbix version to use the correct user.login parameter:
+        - Zabbix 5.4+ uses "username"
+        - Zabbix 5.0 and earlier (3.x, 4.x) use "user"
         """
         if self.api_token:
             self.auth_token = self.api_token
@@ -159,8 +163,27 @@ class ZabbixClient:
             log.info("Authenticated with API token")
         elif self.user:
             try:
+                # Detect Zabbix version to use correct login parameter
+                try:
+                    version_str = self.get_version()
+                    major = int(version_str.split(".", 1)[0])
+                    if major >= 6:
+                        login_param = "username"
+                    elif major == 5:
+                        # Zabbix 5.0 uses "user", 5.4 uses "username"
+                        minor = int(version_str.split(".", 2)[1]) if "." in version_str else 0
+                        login_param = "username" if minor >= 4 else "user"
+                    else:
+                        login_param = "user"
+                    log.debug("Zabbix version %s, using login param '%s'",
+                              version_str, login_param)
+                except Exception:
+                    # If version detection fails, try "username" first
+                    # (Zabbix 5.4+ is most common in modern deployments)
+                    login_param = "username"
+
                 result = self._call("user.login", {
-                    "username": self.user,
+                    login_param: self.user,
                     "password": self.password or "",
                 })
                 self.auth_token = result
@@ -257,6 +280,54 @@ class ZabbixClient:
             all_problems = filtered
 
         log.debug("Total problems after filtering: %d", len(all_problems))
+
+        # Zabbix 3.x: problem.get returns events, not problems — same trigger
+        # can produce multiple events. Deduplicate by objectid (trigger ID),
+        # keeping only the latest event (highest eventid) per trigger.
+        if self.zabbix_version and all_problems:
+            try:
+                major = int(self.zabbix_version.split(".", 1)[0])
+            except (ValueError, IndexError):
+                major = 99
+            if major < 4:
+                seen = {}
+                for p in all_problems:
+                    oid = p.get("objectid", "")
+                    eid = int(p.get("eventid", "0"))
+                    if oid not in seen or eid > seen[oid][0]:
+                        seen[oid] = (eid, p)
+                before = len(all_problems)
+                all_problems = [v[1] for v in seen.values()]
+                if len(all_problems) != before:
+                    log.info("Zabbix 3.x dedup: %d → %d (removed %d duplicate trigger events)",
+                             before, len(all_problems), before - len(all_problems))
+
+                # Zabbix 3.x: problem.get does not track recovery (r_eventid/r_clock always 0).
+                # A disabled trigger or unmonitored host should not produce active alerts.
+                # Use trigger.get(monitored:true, filter:{value:1}) to get the set of
+                # active monitored triggers, then mark problems whose trigger is not
+                # in that set as recovered.
+                mt_resp = self._call("trigger.get", {
+                    "output": ["triggerid"],
+                    "monitored": True,
+                    "filter": {"value": 1},
+                    "limit": 10000,
+                })
+                monitored_trigger_ids = set(str(t["triggerid"]) for t in mt_resp)
+
+                prob_count = 0
+                rec_count = 0
+                for p in all_problems:
+                    oid = p.get("objectid", "")
+                    if str(oid) in monitored_trigger_ids:
+                        prob_count += 1
+                    else:
+                        p["r_eventid"] = "1"
+                        p["r_clock"] = p.get("clock", "0")
+                        rec_count += 1
+                log.info("Zabbix 3.x trigger value check: %d active, %d recovered (patched from trigger value)",
+                         prob_count, rec_count)
+
         return all_problems
 
     def get_hosts(self):
@@ -333,7 +404,17 @@ class ZabbixClient:
         if triggerids:
             for i in range(0, len(triggerids), 500):
                 chunk = triggerids[i:i + 500]
-                p = dict(base_params, triggerids=chunk, limit=10000)
+                # When fetching by specific trigger IDs (alert path), do NOT
+                # filter by monitored/active — problems may reference triggers
+                # that are disabled or belong to unmonitored hosts.
+                p = {
+                    "output": "extend",
+                    "selectItems": ["itemid", "key_", "name", "lastvalue",
+                                     "value_type", "units"],
+                    "selectHosts": ["hostid", "host", "name"],
+                    "triggerids": chunk,
+                    "limit": 10000,
+                }
                 page = self._call("trigger.get", p)
                 for t in (page or []):
                     tid = str(t.get("triggerid", ""))
@@ -754,7 +835,11 @@ class SentinelExporter:
             host_name = "unknown"
             trigger_hosts = trigger.get("hosts", [])
             if trigger_hosts:
-                host_name = trigger_hosts[0].get("host", "unknown")
+                host_name = trigger_hosts[0].get("name") or trigger_hosts[0].get("host", "unknown")
+                host_ip = ""
+                interfaces = trigger_hosts[0].get("interfaces", [])
+                if interfaces:
+                    host_ip = interfaces[0].get("ip", "")
 
             # Determine item_key and item_name from trigger → items
             item_key = "unknown"
@@ -788,11 +873,12 @@ class SentinelExporter:
                 "source_system": "zbx",
                 "source_eventid": eventid,
                 "host": host_name,
+                "host_ip": host_ip,
                 "item_key": item_key,
                 "item_name": item_name,
-                "severity": int(prob.get("severity", 0)),
+                "severity": int(trigger.get("priority") or prob.get("severity", 0)),
                 "status": status,
-                "message": item_name,
+                "message": trigger.get("description") or item_name,
                 "first_seen_at": event_time,
                 "last_seen_at": event_time,
                 "recovered_at": (
@@ -824,8 +910,11 @@ class SentinelExporter:
         for item in items:
             hostid = str(item.get("hostid", ""))
             host_obj = hosts_by_id.get(hostid, {})
-            host_name = host_obj.get("host",
-                                     host_obj.get("name", "unknown"))
+            host_name = host_obj.get("name") or host_obj.get("host", "unknown")
+            host_ip = ""
+            interfaces = host_obj.get("interfaces", [])
+            if interfaces:
+                host_ip = interfaces[0].get("ip", "")
             key_ = item.get("key_", "unknown")
             name = item.get("name", key_)
 
@@ -860,6 +949,7 @@ class SentinelExporter:
 
             inv_item = {
                 "host": host_name,
+                "host_ip": host_ip,
                 "item_key": key_,
                 "item_name": name,
                 "item_type": item_type_str,
@@ -1015,6 +1105,13 @@ class SentinelExporter:
                 try:
                     items = zabbix.get_items()
                     all_triggers = zabbix.get_triggers()
+
+                    # Populate hosts_by_id for inventory host name resolution.
+                    # When alerts path has no hosts (no active alerts), hosts_by_id
+                    # is empty — causing all inventory items to show host="unknown".
+                    all_hosts = zabbix.get_hosts()
+                    for h in (all_hosts or []):
+                        hosts_by_id[str(h.get("hostid", ""))] = h
 
                     # Build triggers_by_key lookup for thresholds
                     triggers_by_key = {}
