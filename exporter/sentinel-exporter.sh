@@ -501,8 +501,8 @@ fetch_triggers_by_hosts() {
         local batch
         batch=$(echo "$hostids_array" | jq -c --argjson s $((b * batch_size)) '.[$s:($s+'$batch_size')]')
         local params
-        params=$(jq -n --argjson hids "$batch" \
-            '{output:"extend","selectItems":["itemid","key_","name","lastvalue","value_type","units"],"selectHosts":["hostid","host","name"],"monitored":true,"active":true,"hostids":$hids,"limit":10000}')
+        params=$(jq -n --argjson hids "$batch" --argjson exp "$([[ $ZBX_MAJOR -ge 4 ]] && echo true || echo false)" \
+            '{output:"extend","selectItems":["itemid","key_","name","lastvalue","value_type","units"],"selectHosts":["hostid","host","name"],"monitored":true,"active":true,"hostids":$hids,"limit":10000} + if $exp then {"expandExpression":true} else {} end')
         local resp
         resp=$(zabbix_call "trigger.get" "$AUTH_TOKEN" "$params") || die "trigger.get by hosts failed" $EXIT_API
         local page
