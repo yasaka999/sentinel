@@ -54,3 +54,8 @@ types = both
 #   24 = daily (with 5-min alert interval)
 #   0  = only on first run, then never
 inventory_interval = 6
+
+# Only export items that have associated triggers (true/false).
+# Items without triggers cannot generate alerts and are typically excluded
+# from the coverage audit. Set to false to export all monitored items.
+inventory_trigger_only = true

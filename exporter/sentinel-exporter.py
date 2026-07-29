@@ -979,6 +979,9 @@ class SentinelExporter:
         export_types = self._get_config("export", "types", fallback="both")
         inventory_interval = self._get_config("export", "inventory_interval",
                                               fallback=6, type_fn=int)
+        inventory_trigger_only = self._get_config(
+            "export", "inventory_trigger_only", fallback=True, type_fn=bool
+        )
 
         # 2. Connect to Zabbix and verify
         log.info("Connecting to Zabbix API at %s",
@@ -1129,6 +1132,24 @@ class SentinelExporter:
                                     (hostid, key_),
                                     {"thresholds": {}}
                                 )["thresholds"][severity] = str(threshold_val)
+
+                    # Filter items: only keep those with associated triggers
+                    if inventory_trigger_only:
+                        trigger_item_ids = set()
+                        for t in all_triggers:
+                            for item in t.get("items", []):
+                                iid = item.get("itemid")
+                                if iid:
+                                    trigger_item_ids.add(str(iid))
+                        before_count = len(items)
+                        items = [
+                            it for it in items
+                            if str(it.get("itemid", "")) in trigger_item_ids
+                        ]
+                        log.info("Inventory trigger filter: %d → %d items "
+                                 "(%d without triggers excluded)",
+                                 before_count, len(items),
+                                 before_count - len(items))
 
                     inventory = self._build_inventory(
                         items, triggers_by_key, hosts_by_id

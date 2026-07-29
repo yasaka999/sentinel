@@ -109,6 +109,7 @@ CURSOR_FILE="${cfg[sentinel.cursor_file]:-./cursor.json}"
 EXPORT_MODE="${cfg[export.mode]:-once}"
 EXPORT_TYPES="${cfg[export.types]:-both}"
 INVENTORY_INTERVAL="${cfg[export.inventory_interval]:-6}"
+INVENTORY_TRIGGER_ONLY="${cfg[export.inventory_trigger_only]:-true}"
 
 # Validate required
 [[ -n "$ZBX_URL" ]]   || die "Missing [zabbix] url" $EXIT_CONFIG
@@ -659,15 +660,18 @@ build_inventory() {
             # Find matching triggers for this (hostid, item_key)
             ([$tt[0][] | select(.hostid == $item.hostid and .key_ == $item.key_)] | sort_by(.priority) | reverse) as $matches |
             # Extract threshold value from expression
+            # NOTE: [><=]? NOT <[>=]? - jq 1.6 Oniguruma engine misinterprets
+            # `<(` as a named capture group start. Reordering avoids this.
+            # `\)*` handles compound expressions with trailing `)`, e.g. `(({A}>5) and ({B}>10))`
             ([$matches[].expr |
-                (match("<[>=]?\\s*(?<val>[0-9.]+)\\s*$"; "m") // {}).captures // [] |
+                (match("[><=]?[ ]*(?<val>[0-9.]+)[ ]*\\)*[ ]*$"; "m") // {}).captures // [] |
                 .[0].string // ""
             ] | .[0] // "") as $main_threshold |
             # Build thresholds dict: severity_label → threshold_value
             (reduce $matches[] as $m ({};
                 .[$m.sev_label] = (
                     ($m.expr |
-                        (match("<[>=]?\\s*(?<val>[0-9.]+)\\s*$"; "m") // {}).captures // [] |
+                        (match("[><=]?[ ]*(?<val>[0-9.]+)[ ]*\\)*[ ]*$"; "m") // {}).captures // [] |
                         .[0].string // ""
                     )
                 )
@@ -882,6 +886,19 @@ main() {
 
             local all_triggers
             all_triggers=$(fetch_triggers_by_hosts "$hostids_json")
+
+            # Filter items: only keep those with associated triggers
+            INVENTORY_TRIGGER_ONLY="${INVENTORY_TRIGGER_ONLY,,}"
+            if [[ "$INVENTORY_TRIGGER_ONLY" == "true" ]] || [[ "$INVENTORY_TRIGGER_ONLY" == "1" ]]; then
+                local trigger_item_ids
+                trigger_item_ids=$(echo "$all_triggers" | jq -c '[.[].items[].itemid | tostring] | unique')
+                local before_count
+                before_count=$(echo "$items_json" | jq 'length')
+                items_json=$(echo "$items_json" | jq -c --slurpfile tiids <(echo "$trigger_item_ids") '[.[] | select(.itemid | tostring | IN($tiids[0][]))]')
+                local after_count
+                after_count=$(echo "$items_json" | jq 'length')
+                info "Inventory trigger filter: $before_count → $after_count items ($((before_count - after_count)) without triggers excluded)"
+            fi
 
             inventory_jsonl=$(build_inventory "$ALL_HOSTS" "$items_json" "$all_triggers")
             inventory_count=$(echo "$items_json" | jq 'length')

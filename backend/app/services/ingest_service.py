@@ -7,7 +7,7 @@ import json
 import tarfile
 import tempfile
 from pathlib import Path
-from datetime import datetime as dt
+from datetime import datetime as dt, timezone
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import desc, func
