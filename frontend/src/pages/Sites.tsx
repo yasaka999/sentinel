@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Site, SiteSyncStatus, SiteCreateInput, SiteListParams } from '../types/site'
-import { listSites, createSite, getSiteSyncStatus, deleteSite, getExporterConfig, getExporterScript } from '../api/sites'
+import { listSites, createSite, getSiteSyncStatus, deleteSite, getExporterConfig, getExporterScript, getExporterShellScript } from '../api/sites'
 import { downloadBlob } from '../utils/download'
 
 function formatRelativeTime(dateStr: string | null): string {
@@ -593,7 +593,7 @@ function DeleteConfirmModal({
   )
 }
 
-function Sites() {
+function Sites({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate()
   const [sites, setSites] = useState<Site[]>([])
   const [total, setTotal] = useState(0)
@@ -741,14 +741,18 @@ function Sites() {
     setDownloadingExporter(true)
     setDownloadError(null)
     try {
-      const [configBlob, scriptBlob] = await Promise.all([
+      const [configBlob, scriptBlob, shellBlob] = await Promise.all([
         getExporterConfig(siteId),
         getExporterScript(siteId),
+        getExporterShellScript(siteId),
       ])
       downloadBlob(configBlob, 'sentinel-exporter.conf')
       setTimeout(() => {
         downloadBlob(scriptBlob, 'sentinel-exporter.py')
       }, 300)
+      setTimeout(() => {
+        downloadBlob(shellBlob, 'sentinel-exporter.sh')
+      }, 600)
       setDownloadSuccess('导出脚本已下载，请修改配置文件中的 Zabbix 连接信息后使用')
     } catch (err) {
       setDownloadError(err instanceof Error ? err.message : '下载导出脚本失败')
@@ -767,26 +771,46 @@ function Sites() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex items-end justify-between animate-rise">
-        <div>
-          <h1 className="text-slate-800 dark:text-slate-100 text-page-title">站点管理</h1>
-          <p className="text-slate-400 dark:text-slate-500 text-body mt-1">
-            {loading
-              ? '加载中...'
-              : `已接入 ${total} 个站点 · 管理站点信息和导出器配置`}
-          </p>
+      {/* Header — hidden in embedded mode (used as Settings tab) */}
+      {!embedded && (
+        <div className="flex items-end justify-between animate-rise">
+          <div>
+            <h1 className="text-slate-800 dark:text-slate-100 text-page-title">站点管理</h1>
+            <p className="text-slate-400 dark:text-slate-500 text-body mt-1">
+              {loading
+                ? '加载中...'
+                : `已接入 ${total} 个站点 · 管理站点信息和导出器配置`}
+            </p>
+          </div>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition flex items-center gap-2"
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+            </svg>
+            新建站点
+          </button>
         </div>
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition flex items-center gap-2"
-        >
-          <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
-          </svg>
-          新建站点
-        </button>
-      </div>
+      )}
+
+      {/* "新建站点" button in embedded mode — compact toolbar */}
+      {embedded && (
+        <div className="flex items-center justify-between animate-rise" style={{ animationDelay: '0.1s' }}>
+          <p className="text-slate-400 dark:text-slate-500 text-[13px]">
+            {loading ? '加载中...' : `共 ${total} 个站点`}
+          </p>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="px-4 py-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-300 text-[13px] font-medium transition flex items-center gap-2"
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+            </svg>
+            新建站点
+          </button>
+        </div>
+      )}
 
       {/* Filter bar */}
       <div className="flex items-center gap-3 animate-rise" style={{ animationDelay: '0.1s' }}>

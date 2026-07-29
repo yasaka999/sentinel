@@ -55,3 +55,10 @@ export async function getExporterScript(siteId: string): Promise<Blob> {
   })
   return response.data
 }
+
+export async function getExporterShellScript(siteId: string): Promise<Blob> {
+  const response = await apiClient.get<Blob>(`/sites/${siteId}/exporter-script-shell`, {
+    responseType: 'blob',
+  })
+  return response.data
+}

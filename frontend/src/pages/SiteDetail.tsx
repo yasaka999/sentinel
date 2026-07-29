@@ -9,6 +9,7 @@ import {
   resetSiteToken,
   getExporterConfig,
   getExporterScript,
+  getExporterShellScript,
 } from '../api/sites'
 import { listImportLogs } from '../api/ingest'
 import { downloadBlob } from '../utils/download'
@@ -480,14 +481,18 @@ function SiteDetail() {
     setDownloadingExporter(true)
     setDownloadError(null)
     try {
-      const [configBlob, scriptBlob] = await Promise.all([
+      const [configBlob, scriptBlob, shellBlob] = await Promise.all([
         getExporterConfig(siteId),
         getExporterScript(siteId),
+        getExporterShellScript(siteId),
       ])
       downloadBlob(configBlob, 'sentinel-exporter.conf')
       setTimeout(() => {
         downloadBlob(scriptBlob, 'sentinel-exporter.py')
       }, 300)
+      setTimeout(() => {
+        downloadBlob(shellBlob, 'sentinel-exporter.sh')
+      }, 600)
       setDownloadSuccess('导出脚本已下载，请修改配置文件中的 Zabbix 连接信息后使用')
     } catch (err) {
       setDownloadError(err instanceof Error ? err.message : '下载导出脚本失败')
