@@ -21,6 +21,7 @@ class AlertImportRow(BaseModel):
 
     source_eventid: str
     host: Optional[str] = None
+    host_ip: Optional[str] = None
     item_key: Optional[str] = None
     severity: int
     status: str
@@ -34,6 +35,7 @@ class InventoryImportRow(BaseModel):
     """Single inventory row from inventory.jsonl."""
 
     host: str
+    host_ip: Optional[str] = None
     item_key: str
     item_name: Optional[str] = None
     item_type: Optional[str] = None
@@ -78,6 +80,7 @@ class IngestPreviewResponse(BaseModel):
     cursor_range: CursorRange
     validation_status: str  # "valid" | "invalid"
     validation_errors: list[str] = []
+    sequence_gap: Optional[str] = None
 
 
 class IngestResultResponse(BaseModel):

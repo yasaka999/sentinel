@@ -20,6 +20,7 @@ class InventoryItem(Base, TimestampMixin):
         String(36), ForeignKey("sites.id"), nullable=False, index=True
     )
     host: Mapped[str] = mapped_column(String(200), nullable=False)
+    host_ip: Mapped[Optional[str]] = mapped_column(String(45), default=None)
     item_key: Mapped[str] = mapped_column(String(200), nullable=False)
     item_name: Mapped[Optional[str]] = mapped_column(String(200), default=None)
     item_type: Mapped[Optional[int]] = mapped_column(Integer, default=None)

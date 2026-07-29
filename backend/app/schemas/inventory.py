@@ -14,6 +14,7 @@ class InventoryItemResponse(BaseModel):
     site_id: str
     site_name: str
     host: str
+    host_ip: Optional[str] = None
     item_key: str
     item_name: Optional[str] = None
     item_type: Optional[int] = None

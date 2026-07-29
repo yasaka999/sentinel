@@ -23,6 +23,7 @@ class Alert(Base, TimestampMixin):
     source_system: Mapped[str] = mapped_column(String(20), default="zabbix")
     source_eventid: Mapped[str] = mapped_column(String(50), nullable=False)
     host: Mapped[Optional[str]] = mapped_column(String(200), default=None)
+    host_ip: Mapped[Optional[str]] = mapped_column(String(45), default=None)
     item_key: Mapped[Optional[str]] = mapped_column(String(200), default=None)
     severity: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[str] = mapped_column(String(20), default="problem")

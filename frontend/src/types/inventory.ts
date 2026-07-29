@@ -3,6 +3,7 @@ export interface InventoryItem {
   site_id: string
   site_name: string
   host: string
+  host_ip: string | null
   item_key: string
   item_name: string | null
   item_type: number | null

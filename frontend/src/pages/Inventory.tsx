@@ -320,7 +320,12 @@ function Inventory() {
                     <span className={`${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-600 dark:text-slate-300'}`}>{item.site_name}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`font-medium ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-200'}`}>{item.host}</span>
+                    <div>
+                      <span className={`font-medium ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-200'}`}>{item.host}</span>
+                      {item.host_ip && (
+                        <span className={`block text-[11px] ${isRemoved ? 'text-slate-400 dark:text-slate-500' : 'text-slate-400 dark:text-slate-500'}`}>{item.host_ip}</span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     <CategoryBadge name={item.metric_category} />

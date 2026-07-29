@@ -8,6 +8,7 @@ export interface IngestPreview {
   cursor_range: { first_eventid: string; last_eventid: string }
   validation_status: 'valid' | 'invalid'
   validation_errors: string[]
+  sequence_gap: string | null
 }
 
 export interface IngestResult {

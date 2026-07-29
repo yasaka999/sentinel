@@ -63,6 +63,7 @@ class AlertResponse(BaseModel):
     source_system: str
     source_eventid: str
     host: Optional[str] = None
+    host_ip: Optional[str] = None
     item_key: Optional[str] = None
     severity: int
     severity_label: str = ""

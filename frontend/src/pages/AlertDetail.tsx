@@ -499,6 +499,7 @@ function AlertDetail() {
                   <path fillRule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm14 1a1 1 0 11-2 0 1 1 0 012 0zM2 13a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2v-2zm14 1a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
                 </svg>
                 主机上下文 · {alert.host}
+                {alert.host_ip && <span className="text-slate-400 dark:text-slate-500 font-normal ml-1.5 text-[13px]">{alert.host_ip}</span>}
               </h2>
               {alert.related_alerts.length > 0 ? (
                 <>

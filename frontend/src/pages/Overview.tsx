@@ -433,7 +433,9 @@ function AlertFeed({
                     <span className="text-[10px] text-slate-300 dark:text-slate-600 font-mono ml-auto">{relativeTime(alert.last_seen_at)}</span>
                   </div>
                   <div className="text-body text-slate-700 dark:text-slate-200 font-medium truncate">
-                    {alert.host ?? '—'} · {alert.message ?? alert.item_key ?? '未知告警'}
+                    {alert.host ?? '—'}
+                    {alert.host_ip && <span className="text-slate-400 dark:text-slate-500 ml-1">{alert.host_ip}</span>}
+                     · {alert.message ?? alert.item_key ?? '未知告警'}
                   </div>
                   {alert.message && (
                     <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">

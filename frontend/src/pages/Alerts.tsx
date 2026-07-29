@@ -562,7 +562,12 @@ function Alerts() {
                     <span className="text-slate-300 dark:text-slate-600">{alert.site_name}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="text-slate-700 dark:text-slate-200 font-medium">{alert.host ?? '—'}</span>
+                    <div>
+                      <span className="text-slate-700 dark:text-slate-200 font-medium">{alert.host ?? '—'}</span>
+                      {alert.host_ip && (
+                        <span className="block text-[11px] text-slate-400 dark:text-slate-500">{alert.host_ip}</span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3 max-w-[280px]">
                     <button

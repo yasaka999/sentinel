@@ -191,6 +191,7 @@ def import_alerts(
                 source_system="zabbix",
                 source_eventid=row.source_eventid,
                 host=row.host,
+                host_ip=row.host_ip,
                 item_key=row.item_key,
                 severity=row.severity,
                 status=row.status,
@@ -264,6 +265,7 @@ def import_alerts(
             existing.last_seen_at = row.last_seen_at
             existing.severity = row.severity
             existing.host = row.host
+            existing.host_ip = row.host_ip
             existing.item_key = row.item_key
             if row.message is not None:
                 existing.message = row.message
@@ -370,6 +372,7 @@ def import_inventory(
                 InventoryItem(
                     site_id=site_id,
                     host=row.host,
+                    host_ip=row.host_ip,
                     item_key=row.item_key,
                     item_name=row.item_name,
                     item_type=item_type_int,
@@ -402,6 +405,7 @@ def import_inventory(
             existing.units = row.units
             existing.item_type = item_type_int
             existing.last_value = row.last_value
+            existing.host_ip = row.host_ip
             existing.thresholds = thresholds_json
             existing.metric_category = map_item_key_to_category(row.item_key, db)
             existing.snapshot_at = now
@@ -444,7 +448,7 @@ def process_ingest(
 
     Returns IngestResultResponse.
     """
-    now = dt.now(ZoneInfo("Asia/Shanghai"))
+    now = dt.now(timezone.utc)
 
     try:
         # 1. Parse
@@ -626,13 +630,14 @@ def preview_package(
     if not checksum_ok:
         errors.append(checksum_error)
 
-    # Sequence check (preview only: don't block, just warn)
+    # Sequence check
+    preview_sequence_gap: str | None = None
     if site is not None:
         seq_status, gap_desc = check_sequence(db, site, manifest.bundle_seq)
         if seq_status == "duplicate":
             errors.append(f"重复包 (bundle_seq={manifest.bundle_seq} <= {site.last_bundle_seq})")
         elif seq_status == "gap":
-            errors.append(gap_desc or "序列断号")
+            preview_sequence_gap = gap_desc or "序列断号"
 
     return IngestPreviewResponse(
         site_id=manifest.site_id,
@@ -644,6 +649,7 @@ def preview_package(
         cursor_range=manifest.cursor_range,
         validation_status="valid" if len(errors) == 0 else "invalid",
         validation_errors=errors,
+        sequence_gap=preview_sequence_gap,
     )
 
 

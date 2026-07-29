@@ -17,6 +17,7 @@ export interface Alert {
   source_system: string;
   source_eventid: string;
   host: string | null;
+  host_ip: string | null;
   item_key: string | null;
   severity: Severity;
   severity_label: string;
