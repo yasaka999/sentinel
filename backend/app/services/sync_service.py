@@ -148,7 +148,7 @@ def _compute_site_status(db: Session, site: Site, today_start) -> SyncSiteStatus
         level=_derive_level(site),
         channel="Web上传",
         last_sync=_format_relative_time(site.last_import_at),
-        last_sync_at=site.last_import_at,
+        last_sync_at=site.last_import_at.replace(tzinfo=timezone.utc) if site.last_import_at and site.last_import_at.tzinfo is None else site.last_import_at,
         data_delay_minutes=data_delay_minutes,
         data_delay_label=_format_delay(data_delay_minutes),
         last_bundle_seq=site.last_bundle_seq or None,

@@ -317,6 +317,13 @@ function PreviewCard({
         </div>
       </div>
 
+      {preview.sequence_gap && (
+        <div className="bg-amber-500/5 border border-amber-500/15 rounded-xl p-3 mb-4">
+          <div className="text-[11px] text-amber-500 font-medium mb-1">序列不连续</div>
+          <div className="text-[11px] text-amber-600 dark:text-amber-300/80">{preview.sequence_gap}</div>
+        </div>
+      )}
+
       {preview.validation_errors.length > 0 && (
         <div className="bg-rose-500/5 border border-rose-500/15 rounded-xl p-3 mb-4">
           <div className="text-[11px] text-rose-400 font-medium mb-1.5">校验错误</div>

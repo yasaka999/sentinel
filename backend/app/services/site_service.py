@@ -2,8 +2,11 @@
 
 import secrets
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+
+_UTC = timezone.utc
+_CST = ZoneInfo("Asia/Shanghai")
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -161,7 +164,7 @@ def get_sync_status(db: Session, site_id: str) -> SiteSyncStatus | None:
         site_id=site.id,
         name=site.name,
         status=site.status,
-        last_import_at=site.last_import_at,
+        last_import_at=site.last_import_at.replace(tzinfo=_UTC) if site.last_import_at and site.last_import_at.tzinfo is None else site.last_import_at,
         last_bundle_seq=site.last_bundle_seq,
         data_delay_minutes=data_delay_minutes,
         active_alerts_count=active_alerts_count,
