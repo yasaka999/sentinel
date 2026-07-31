@@ -38,17 +38,22 @@ function getCategoryColor(name: string) {
 /* ── Change Type Badge ──────────────────────────────── */
 
 const changeTypeConfig: Record<string, { bg: string; text: string; label: string }> = {
-  'new':     { bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-300', label: '新增' },
-  'changed': { bg: 'bg-amber-500/15',   text: 'text-amber-600 dark:text-amber-300',   label: '变更' },
-  'removed': { bg: 'bg-rose-500/15',    text: 'text-rose-600 dark:text-rose-300',    label: '移除' },
+  'new':            { bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-300', label: '新增' },
+  'changed':        { bg: 'bg-amber-500/15',   text: 'text-amber-600 dark:text-amber-300',   label: '变更' },
+  'value_changed':  { bg: 'bg-amber-500/15',   text: 'text-amber-600 dark:text-amber-300',   label: '值变更' },
+  'status_changed': { bg: 'bg-sky-500/15',     text: 'text-sky-600 dark:text-sky-300',       label: '状态变更' },
+  'removed':        { bg: 'bg-rose-500/15',    text: 'text-rose-600 dark:text-rose-300',     label: '移除' },
+  'unchanged':      { bg: 'bg-slate-500/15',   text: 'text-slate-500 dark:text-slate-400',   label: '无变化' },
+  'same':           { bg: 'bg-slate-500/15',   text: 'text-slate-500 dark:text-slate-400',   label: '无变化' },
 }
 
 function ChangeTypeBadge({ type }: { type: string }) {
   const cfg = changeTypeConfig[type]
   if (!cfg) {
+    const fallbackLabels: Record<string, string> = { 'none': '无', 'stable': '无变化' }
     return (
       <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-400 dark:text-slate-500">
-        {type || '-'}
+        {fallbackLabels[type] || type || '-'}
       </span>
     )
   }
@@ -76,7 +81,66 @@ function formatTimestamp(dateStr: string): string {
   if (!dateStr) return '-'
   const d = new Date(dateStr)
   const pad = (n: number) => n.toString().padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
+/* ── Threshold Cell ─────────────────────────────────── */
+
+const thresholdLevelConfig: Record<string, { bg: string; text: string; label: string }> = {
+  'high':          { bg: 'bg-rose-500/15',    text: 'text-rose-600 dark:text-rose-300',    label: '高' },
+  'warning':       { bg: 'bg-amber-500/15',   text: 'text-amber-600 dark:text-amber-300',  label: '警' },
+  'average':       { bg: 'bg-sky-500/15',     text: 'text-sky-600 dark:text-sky-300',      label: '均' },
+  'low':           { bg: 'bg-teal-500/15',    text: 'text-teal-600 dark:text-teal-300',    label: '低' },
+  'disaster':      { bg: 'bg-red-600/15',     text: 'text-red-600 dark:text-red-300',      label: '灾' },
+  'information':   { bg: 'bg-slate-500/15',   text: 'text-slate-600 dark:text-slate-300',  label: '信' },
+}
+
+function ThresholdCell({ thresholds, isRemoved }: { thresholds: string | null | undefined; isRemoved: boolean }) {
+  if (!thresholds) {
+    return <span className="text-slate-400 dark:text-slate-500">-</span>
+  }
+
+  let parsed: Record<string, string>
+  try {
+    parsed = JSON.parse(thresholds)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error()
+  } catch {
+    // Not valid JSON — show as-is (no truncation)
+    return (
+      <span className={`font-mono text-[11px] break-all ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-500 dark:text-slate-400'}`}>
+        {thresholds}
+      </span>
+    )
+  }
+
+  const entries = Object.entries(parsed)
+  if (entries.length === 0) {
+    return <span className="text-slate-400 dark:text-slate-500">-</span>
+  }
+
+  return (
+    <div className="flex flex-col gap-0.5">
+      {entries.map(([level, value]) => {
+        const cfg = thresholdLevelConfig[level]
+        return (
+          <div key={level} className="flex items-center gap-1.5">
+            {cfg ? (
+              <span className={`text-[10px] px-1 py-px rounded ${cfg.bg} ${cfg.text} font-medium shrink-0`}>
+                {cfg.label}
+              </span>
+            ) : (
+              <span className="text-[10px] px-1 py-px rounded bg-slate-500/15 text-slate-500 dark:text-slate-400 shrink-0">
+                {level}
+              </span>
+            )}
+            <span className={`font-mono text-[11px] ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-600 dark:text-slate-300'}`}>
+              {value}
+            </span>
+          </div>
+        )
+      })}
+    </div>
+  )
 }
 
 /* ── Main Inventory Page ────────────────────────────── */
@@ -266,8 +330,8 @@ function Inventory() {
       )}
 
       {/* Table */}
-      <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl overflow-hidden animate-rise" style={{ animationDelay: '0.05s' }}>
-        <table className="w-full text-[13px]">
+      <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl overflow-x-auto animate-rise" style={{ animationDelay: '0.05s' }}>
+        <table className="w-full min-w-[1100px] text-[13px]">
           <thead>
             <tr className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-800/60">
               <th className="px-4 py-3 text-left">站点</th>
@@ -346,12 +410,10 @@ function Inventory() {
                   <td className="px-4 py-3">
                     <span className={`text-[12px] ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-400 dark:text-slate-500'}`}>{item.units || '-'}</span>
                   </td>
-                  <td className="px-4 py-3 max-w-[180px]">
-                    <span className={`font-mono text-[11px] truncate block ${isRemoved ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-400 dark:text-slate-500'}`} title={item.thresholds ?? ''}>
-                      {item.thresholds || '-'}
-                    </span>
-                  </td>
                   <td className="px-4 py-3">
+                    <ThresholdCell thresholds={item.thresholds} isRemoved={isRemoved} />
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
                     <span className={`font-mono text-[11px] ${isRemoved ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'}`}>
                       {formatTimestamp(item.snapshot_at)}
                     </span>
