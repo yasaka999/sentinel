@@ -120,3 +120,33 @@ export interface GroupSummary {
   category_count: number
   avg_coverage_rate: number
 }
+
+export interface ComplianceItem {
+  metric_category: string
+  group_name: string | null
+  status: 'compliant' | 'missing' | 'partial' | 'deviation'
+  baseline_threshold: string
+  actual_threshold: string | null
+  covered_hosts: number
+  total_hosts: number
+}
+
+export interface SiteCompliance {
+  site_id: string
+  site_name: string
+  total_items: number
+  compliant_count: number
+  missing_count: number
+  partial_count: number
+  deviation_count: number
+  compliance_rate: number
+  non_compliant_items: ComplianceItem[]
+}
+
+export interface ComplianceResponse {
+  total_sites: number
+  total_baseline_items: number
+  overall_compliance_rate: number
+  fully_compliant_sites: number
+  sites: SiteCompliance[]
+}

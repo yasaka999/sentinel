@@ -8,6 +8,7 @@ import type {
   CellDetailResponse,
   GroupedCoverageMatrixResponse,
   GroupSummary,
+  ComplianceResponse,
 } from '../types/coverage'
 
 export async function getCoverageOverview(): Promise<CoverageOverview> {
@@ -62,5 +63,12 @@ export async function getCellDetail(siteId: string, metricCategory: string): Pro
   const res = await apiClient.get('/coverage/cell-detail', {
     params: { site_id: siteId, metric_category: metricCategory },
   })
+  return res.data
+}
+
+export async function getCompliance(siteId?: string): Promise<ComplianceResponse> {
+  const params: Record<string, string> = {}
+  if (siteId) params.site_id = siteId
+  const res = await apiClient.get('/coverage/compliance', { params })
   return res.data
 }

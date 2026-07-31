@@ -6,6 +6,7 @@ import {
   getThresholdDeviations,
   getUnmappedKeys,
   getCellDetail,
+  getCompliance,
 } from '../api/coverage'
 import type {
   CoverageOverview,
@@ -17,9 +18,11 @@ import type {
   CellDetailResponse,
   GroupedCoverageMatrixResponse,
   GroupedMatrixGroup,
+  SiteCompliance,
+  ComplianceItem,
 } from '../types/coverage'
 
-type TabKey = 'matrix' | 'groups' | 'thresholds' | 'changes'
+type TabKey = 'matrix' | 'groups' | 'thresholds' | 'changes' | 'compliance'
 
 /* ── Inline SVG Icons ──────────────────────────────────── */
 
@@ -385,6 +388,217 @@ function EmptyState({ message, hint }: { message: string; hint?: string }) {
   )
 }
 
+/* ── Compliance Panel ─────────────────────────────────── */
+
+const complianceStatusConfig: Record<string, { label: string; text: string; bg: string; border: string }> = {
+  missing: { label: '缺失', text: 'text-rose-600 dark:text-rose-300', bg: 'bg-rose-500/10', border: 'border-rose-500/30' },
+  partial: { label: '部分覆盖', text: 'text-amber-600 dark:text-amber-300', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
+  deviation: { label: '阈值偏差', text: 'text-orange-600 dark:text-orange-300', bg: 'bg-orange-500/10', border: 'border-orange-500/30' },
+}
+
+function getComplianceStatus(status: string): { label: string; text: string; bg: string; border: string } {
+  return complianceStatusConfig[status] ?? { label: '未知', text: 'text-slate-400', bg: 'bg-slate-500/10', border: 'border-slate-500/30' }
+}
+
+function rateColor(rate: number): string {
+  if (rate >= 0.9) return 'bg-emerald-500'
+  if (rate >= 0.7) return 'bg-amber-500'
+  return 'bg-rose-500'
+}
+
+function rateTextColor(rate: number): string {
+  if (rate >= 0.9) return 'text-emerald-600 dark:text-emerald-300'
+  if (rate >= 0.7) return 'text-amber-600 dark:text-amber-300'
+  return 'text-rose-600 dark:text-rose-300'
+}
+
+function ComplianceItemRow({ item }: { item: ComplianceItem }) {
+  const cfg = getComplianceStatus(item.status)
+  return (
+    <div className="flex items-start gap-3 px-4 py-2.5 border-b border-slate-200/40 dark:border-slate-800/40 last:border-0">
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-slate-700 dark:text-slate-200 text-[13px] font-medium">{item.metric_category}</span>
+          <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${cfg.bg} ${cfg.text} border ${cfg.border}`}>
+            {cfg.label}
+          </span>
+          {item.group_name && (
+            <span className="text-[10px] text-slate-400 dark:text-slate-500">{item.group_name}</span>
+          )}
+        </div>
+        <div className="flex items-center gap-4 text-[11px] text-slate-400 dark:text-slate-500">
+          <span>
+            基线 <span className="text-violet-600 dark:text-violet-300 font-mono">{item.baseline_threshold}</span>
+          </span>
+          {item.actual_threshold && (
+            <span>
+              实际 <span className="text-orange-600 dark:text-orange-300 font-mono">{item.actual_threshold}</span>
+            </span>
+          )}
+          <span>
+            主机覆盖 <span className="font-mono text-slate-300 dark:text-slate-600">{item.covered_hosts}/{item.total_hosts}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function CompliancePanel({
+  loading,
+  sites,
+  expandedSite,
+  onToggleExpand,
+}: {
+  loading: boolean
+  sites: SiteCompliance[] | null
+  expandedSite: string | null
+  onToggleExpand: (id: string | null) => void
+}) {
+  if (loading) {
+    return (
+      <div className="space-y-3">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="h-14 bg-slate-200/40 dark:bg-slate-800/40 rounded-xl animate-pulse" style={{ animationDelay: `${i * 0.05}s` }} />
+        ))}
+      </div>
+    )
+  }
+
+  if (!sites || sites.length === 0) {
+    return <EmptyState message="暂无合规数据" hint="请先导入站点快照" />
+  }
+
+  const sorted = [...sites].sort((a, b) => a.compliance_rate - b.compliance_rate)
+  const totalItems = sites[0]?.total_items ?? 0
+  const overallRate = sites.length > 0
+    ? sites.reduce((sum, s) => sum + s.compliance_rate, 0) / sites.length
+    : 0
+  const fullyCompliant = sites.filter((s) => s.missing_count === 0 && s.partial_count === 0 && s.deviation_count === 0).length
+  const totalMissing = sites.reduce((sum, s) => sum + s.missing_count, 0)
+  const totalPartial = sites.reduce((sum, s) => sum + s.partial_count, 0)
+  const totalDeviation = sites.reduce((sum, s) => sum + s.deviation_count, 0)
+
+  return (
+    <div className="space-y-4 animate-rise" style={{ animationDelay: '0.25s' }}>
+      {/* Summary cards */}
+      <div className="grid grid-cols-5 gap-3">
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-xl p-4">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">基准指标</div>
+          <div className="text-[20px] font-bold text-slate-800 dark:text-slate-100 font-mono">{totalItems}</div>
+        </div>
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-xl p-4">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">总体合规率</div>
+          <div className={`text-[20px] font-bold font-mono ${rateTextColor(overallRate)}`}>
+            {(overallRate * 100).toFixed(1)}%
+          </div>
+        </div>
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-xl p-4">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">完全合规站点</div>
+          <div className="text-[20px] font-bold text-emerald-600 dark:text-emerald-300 font-mono">{fullyCompliant}/{sites.length}</div>
+        </div>
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-xl p-4">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">缺失项合计</div>
+          <div className="text-[20px] font-bold text-rose-600 dark:text-rose-300 font-mono">{totalMissing}</div>
+        </div>
+        <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-xl p-4">
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 mb-1">偏差项合计</div>
+          <div className="text-[20px] font-bold text-orange-600 dark:text-orange-300 font-mono">{totalDeviation + totalPartial}</div>
+        </div>
+      </div>
+
+      {/* Site compliance table */}
+      <div className="bg-white dark:bg-[#0b1222] border border-slate-200 dark:border-[rgba(148,163,184,0.10)] rounded-2xl overflow-hidden">
+        <table className="w-full text-[13px]">
+          <thead>
+            <tr className="text-[11px] text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-800/60">
+              <th className="px-4 py-2.5 text-left">站点</th>
+              <th className="px-4 py-2.5 text-left w-[200px]">合规率</th>
+              <th className="px-4 py-2.5 text-center">合规/总数</th>
+              <th className="px-4 py-2.5 text-center">缺失</th>
+              <th className="px-4 py-2.5 text-center">部分</th>
+              <th className="px-4 py-2.5 text-center">偏差</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((site, i) => {
+              const isExpanded = expandedSite === site.site_id
+              const hasIssues = site.non_compliant_items.length > 0
+              return (
+              <React.Fragment key={site.site_id}>
+                <tr
+                  className={`border-b border-slate-200/40 dark:border-slate-800/40 transition animate-rise ${hasIssues ? 'cursor-pointer hover:bg-slate-200/20 dark:hover:bg-slate-800/20' : ''}`}
+                  style={{ animationDelay: `${i * 0.02}s` }}
+                  onClick={() => hasIssues && onToggleExpand(isExpanded ? null : site.site_id)}
+                >
+                  <td className="px-4 py-3 text-slate-700 dark:text-slate-200 font-medium">
+                    {site.site_name}
+                    {!hasIssues && (
+                      <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-400 inline-block ml-2" />
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-2 rounded-full bg-slate-200/60 dark:bg-slate-800/60 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all ${rateColor(site.compliance_rate)}`}
+                          style={{ width: `${site.compliance_rate * 100}%` }}
+                        />
+                      </div>
+                      <span className={`text-[12px] font-mono font-medium ${rateTextColor(site.compliance_rate)}`}>
+                        {(site.compliance_rate * 100).toFixed(0)}%
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-slate-300 dark:text-slate-600">
+                    {site.compliant_count}/{site.total_items}
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    {site.missing_count > 0 ? (
+                      <span className="text-rose-600 dark:text-rose-300 font-mono font-medium">{site.missing_count}</span>
+                    ) : (
+                      <span className="text-slate-300 dark:text-slate-600">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    {site.partial_count > 0 ? (
+                      <span className="text-amber-600 dark:text-amber-300 font-mono font-medium">{site.partial_count}</span>
+                    ) : (
+                      <span className="text-slate-300 dark:text-slate-600">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    {site.deviation_count > 0 ? (
+                      <span className="text-orange-600 dark:text-orange-300 font-mono font-medium">{site.deviation_count}</span>
+                    ) : (
+                      <span className="text-slate-300 dark:text-slate-600">—</span>
+                    )}
+                  </td>
+                </tr>
+                {isExpanded && hasIssues && (
+                  <tr>
+                    <td colSpan={6} className="p-0">
+                      <div className="bg-slate-50/50 dark:bg-slate-900/30 border-t border-slate-200/40 dark:border-slate-800/40">
+                        <div className="px-4 py-2 text-[11px] text-slate-400 dark:text-slate-500 border-b border-slate-200/40 dark:border-slate-800/40">
+                          不合规项 ({site.non_compliant_items.length})
+                        </div>
+                        {site.non_compliant_items.map((item) => (
+                          <ComplianceItemRow key={`${site.site_id}-${item.metric_category}`} item={item} />
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 /* ── Group Color Map ───────────────────────────────────── */
 
 const GROUP_COLOR_MAP: Record<string, { text: string; dot: string; bg: string }> = {
@@ -416,6 +630,11 @@ function Coverage() {
   const [unmapped, setUnmapped] = useState<UnmappedKey[]>([])
   const [loadingThresholds, setLoadingThresholds] = useState(false)
   const [loadingUnmapped, setLoadingUnmapped] = useState(false)
+
+  // Compliance tab data
+  const [compliance, setCompliance] = useState<SiteCompliance[] | null>(null)
+  const [loadingCompliance, setLoadingCompliance] = useState(false)
+  const [expandedComplianceSite, setExpandedComplianceSite] = useState<string | null>(null)
 
   // Tooltip state
   const [tooltip, setTooltip] = useState<{ data: TooltipData; x: number; y: number } | null>(null)
@@ -491,6 +710,16 @@ function Coverage() {
         .finally(() => setLoadingUnmapped(false))
     }
   }, [activeTab, unmapped.length])
+
+  useEffect(() => {
+    if (activeTab === 'compliance' && compliance === null) {
+      setLoadingCompliance(true)
+      getCompliance()
+        .then((res) => setCompliance(res.sites))
+        .catch(() => { /* silent fail */ })
+        .finally(() => setLoadingCompliance(false))
+    }
+  }, [activeTab, compliance])
 
   useEffect(() => {
     if ((activeTab === 'matrix' || activeTab === 'groups') && !groupedMatrix) {
@@ -591,6 +820,7 @@ function Coverage() {
     { key: 'groups', label: '分组视图' },
     { key: 'thresholds', label: '阈值偏差' },
     { key: 'changes', label: '变更追踪' },
+    { key: 'compliance', label: '合规督查' },
   ]
 
   return (
@@ -1263,6 +1493,15 @@ function Coverage() {
                 )}
               </div>
             </div>
+          )}
+
+          {activeTab === 'compliance' && (
+            <CompliancePanel
+              loading={loadingCompliance}
+              sites={compliance}
+              expandedSite={expandedComplianceSite}
+              onToggleExpand={setExpandedComplianceSite}
+            />
           )}
         </>
       )}
