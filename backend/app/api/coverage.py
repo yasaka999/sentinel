@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.schemas.coverage import (
     CellDetailResponse,
+    ComplianceResponse,
     CoverageGapListResponse,
     CoverageMatrixResponse,
     GroupedCoverageMatrixResponse,
@@ -25,8 +26,20 @@ router = APIRouter()
     summary="覆盖概览",
 )
 def get_overview(db: Session = Depends(get_db)) -> GroupedCoverageOverviewResponse:
-    """Get aggregate coverage statistics across all sites, with group_summary."""
     return coverage_service.get_coverage_overview(db)
+
+
+@router.get(
+    "/compliance",
+    response_model=ComplianceResponse,
+    summary="合规督查",
+)
+def get_compliance(
+    site_id: str | None = Query(default=None, description="站点 ID（可选）"),
+    db: Session = Depends(get_db),
+) -> ComplianceResponse:
+    """Per-site baseline deployment compliance with non-compliant item list."""
+    return coverage_service.get_site_compliance(db, site_id=site_id)
 
 
 @router.get(

@@ -213,3 +213,42 @@ class CellDetailResponse(BaseModel):
     total_hosts: int
     covered_hosts: int
     hosts: list[CellHostDetail]
+
+
+# ── Compliance (per-site baseline deployment) schemas ───────────────────
+
+
+class ComplianceItem(BaseModel):
+    """One baseline metric category's compliance status for a site."""
+
+    metric_category: str
+    group_name: str | None = None
+    status: str  # "compliant" | "missing" | "partial" | "deviation"
+    baseline_threshold: str
+    actual_threshold: str | None = None
+    covered_hosts: int = 0
+    total_hosts: int = 0
+
+
+class SiteCompliance(BaseModel):
+    """Per-site baseline compliance summary with item-level breakdown."""
+
+    site_id: str
+    site_name: str
+    total_items: int
+    compliant_count: int
+    missing_count: int
+    partial_count: int
+    deviation_count: int
+    compliance_rate: float
+    non_compliant_items: list[ComplianceItem]
+
+
+class ComplianceResponse(BaseModel):
+    """Compliance overview across all sites, with per-site breakdown."""
+
+    total_sites: int
+    total_baseline_items: int
+    overall_compliance_rate: float
+    fully_compliant_sites: int
+    sites: list[SiteCompliance]

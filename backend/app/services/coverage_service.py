@@ -13,6 +13,8 @@ from app.models.site import Site
 from app.schemas.coverage import (
     CellDetailResponse,
     CellHostDetail,
+    ComplianceItem,
+    ComplianceResponse,
     CoverageGap,
     CoverageGapListResponse,
     CoverageMatrixResponse,
@@ -23,6 +25,7 @@ from app.schemas.coverage import (
     GroupSummary,
     MatrixCell,
     MatrixSite,
+    SiteCompliance,
     SiteCoverageSummary,
     ThresholdDeviation,
     ThresholdDeviationEntry,
@@ -845,6 +848,114 @@ def get_coverage_overview(db: Session) -> GroupedCoverageOverviewResponse:
             for s in site_stats.values()
         ],
         group_summary=group_summary,
+    )
+
+
+# ── Compliance (per-site baseline deployment) ───────────────────────────
+
+
+def get_site_compliance(db: Session, site_id: str | None = None) -> ComplianceResponse:
+    """Per-site baseline deployment compliance.
+
+    Reuses the coverage matrix to produce, for each site:
+      - compliance_rate (compliant_items / total_baseline_items)
+      - non_compliant_items: list of missing / partial / deviation items
+        with baseline threshold and host coverage ratio
+    """
+    from app.models.baseline_config import BaselineConfig
+
+    matrix = get_coverage_matrix(db, site_ids=[site_id] if site_id else None)
+    categories = get_all_categories(db)
+
+    category_group_map: dict[str, int] = {}
+    group_name_map: dict[str, str] = {}
+    active_configs = (
+        db.query(BaselineConfig, MetricGroup)
+        .outerjoin(MetricGroup, BaselineConfig.group_id == MetricGroup.id)
+        .filter(BaselineConfig.is_enabled == True)
+        .all()
+    )
+    for cfg, grp in active_configs:
+        if cfg.group_id is not None:
+            category_group_map[cfg.metric_category] = cfg.group_id
+            group_name_map[cfg.metric_category] = grp.display_name if grp else None
+
+    sites_compliance: list[SiteCompliance] = []
+    total_compliant_cells = 0
+    total_cells = 0
+    fully_compliant = 0
+
+    for site in matrix.sites:
+        site_idx = matrix.sites.index(site)
+        compliant = missing = partial = deviation = 0
+        non_compliant: list[ComplianceItem] = []
+
+        for cat_idx, cat_name in enumerate(categories):
+            cell = matrix.matrix[cat_idx][site_idx] if cat_idx < len(matrix.matrix) else None
+            baseline = matrix.baseline_thresholds[cat_idx] if cat_idx < len(matrix.baseline_thresholds) else "—"
+            total_cells += 1
+
+            if cell is None or cell.status == "missing":
+                missing += 1
+                non_compliant.append(ComplianceItem(
+                    metric_category=cat_name,
+                    group_name=group_name_map.get(cat_name),
+                    status="missing",
+                    baseline_threshold=baseline,
+                    actual_threshold=None,
+                    covered_hosts=cell.covered_hosts if cell else 0,
+                    total_hosts=cell.total_hosts if cell else 0,
+                ))
+            elif cell.status == "partial":
+                partial += 1
+                non_compliant.append(ComplianceItem(
+                    metric_category=cat_name,
+                    group_name=group_name_map.get(cat_name),
+                    status="partial",
+                    baseline_threshold=baseline,
+                    actual_threshold=cell.value,
+                    covered_hosts=cell.covered_hosts,
+                    total_hosts=cell.total_hosts,
+                ))
+            elif cell.status == "deviation":
+                deviation += 1
+                non_compliant.append(ComplianceItem(
+                    metric_category=cat_name,
+                    group_name=group_name_map.get(cat_name),
+                    status="deviation",
+                    baseline_threshold=baseline,
+                    actual_threshold=cell.value,
+                    covered_hosts=cell.covered_hosts,
+                    total_hosts=cell.total_hosts,
+                ))
+            else:
+                compliant += 1
+                total_compliant_cells += 1
+
+        rate = round(compliant / len(categories), 4) if categories else 0.0
+        if missing == 0 and deviation == 0 and partial == 0:
+            fully_compliant += 1
+
+        sites_compliance.append(SiteCompliance(
+            site_id=site.site_id,
+            site_name=site.site_name,
+            total_items=len(categories),
+            compliant_count=compliant,
+            missing_count=missing,
+            partial_count=partial,
+            deviation_count=deviation,
+            compliance_rate=rate,
+            non_compliant_items=non_compliant,
+        ))
+
+    overall_rate = round(total_compliant_cells / total_cells, 4) if total_cells else 0.0
+
+    return ComplianceResponse(
+        total_sites=len(matrix.sites),
+        total_baseline_items=len(categories),
+        overall_compliance_rate=overall_rate,
+        fully_compliant_sites=fully_compliant,
+        sites=sites_compliance,
     )
 
 
