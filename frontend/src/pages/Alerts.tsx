@@ -221,7 +221,7 @@ function Alerts() {
   // Filter state
   const [siteId, setSiteId] = useState('');
   const [selectedSeverities, setSelectedSeverities] = useState<Severity[]>([]);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState('problem');
   const [host, setHost] = useState('');
   const [timeRange, setTimeRange] = useState('');
   const [keyword, setKeyword] = useState('');
